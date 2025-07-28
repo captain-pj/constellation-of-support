@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Andromeda Galaxy",
+    "image": "https://images-assets.nasa.gov/image/PIA12348/PIA12348~small.jpg",
+    "fullImage": "https://images-assets.nasa.gov/image/PIA12348/PIA12348~orig.jpg"
+  },
+  {
+    "name": "Whirlpool Galaxy",
+    "image": "https://images-assets.nasa.gov/image/PIA23645/PIA23645~small.jpg",
+    "fullImage": "https://images-assets.nasa.gov/image/PIA23645/PIA23645~orig.jpg"
+  },
+  {
+    "name": "Sombrero Galaxy",
+    "image": "https://images-assets.nasa.gov/image/PIA21474/PIA21474~small.jpg",
+    "fullImage": "https://images-assets.nasa.gov/image/PIA21474/PIA21474~orig.jpg"
+  },
+  {
+    "name": "Pinwheel Galaxy",
+    "image": "https://images-assets.nasa.gov/image/PIA12348/PIA12348~small.jpg",
+    "fullImage": "https://images-assets.nasa.gov/image/PIA12348/PIA12348~orig.jpg"
+  },
+  {
+    "name": "Triangulum Galaxy",
+    "image": "https://images-assets.nasa.gov/image/PIA23645/PIA23645~small.jpg",
+    "fullImage": "https://images-assets.nasa.gov/image/PIA23645/PIA23645~orig.jpg"
+  },
+  {
+    "name": "Black Eye Galaxy",
+    "image": "https://images-assets.nasa.gov/image/PIA21474/PIA21474~small.jpg",
+    "fullImage": "https://images-assets.nasa.gov/image/PIA21474/PIA21474~orig.jpg"
+  },
+  {
+    "name": "Cartwheel Galaxy",
+    "image": "https://images-assets.nasa.gov/image/PIA12348/PIA12348~small.jpg",
+    "fullImage": "https://images-assets.nasa.gov/image/PIA12348/PIA12348~orig.jpg"
+  },
+  {
+    "name": "Centaurus A",
+    "image": "https://images-assets.nasa.gov/image/PIA23645/PIA23645~small.jpg",
+    "fullImage": "https://images-assets.nasa.gov/image/PIA23645/PIA23645~orig.jpg"
+  }
+] 

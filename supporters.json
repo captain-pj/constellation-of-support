@@ -1,0 +1,189 @@
+[
+  {
+    "id": "supporter-1",
+    "x": 3718.81,
+    "y": 1083.4,
+    "backer": {
+      "name": "Test Nova",
+      "tier": "nova",
+      "socialhandle": "@testnova",
+      "socialplatform": "instagram"
+    }
+  },
+  {
+    "id": "supporter-2", 
+    "x": 2636.94,
+    "y": 1606.11,
+    "backer": {
+      "name": "Test Supernova",
+      "tier": "supernova",
+      "socialhandle": "@testsupernova",
+      "socialplatform": "x"
+    }
+  },
+  {
+    "id": "supporter-3",
+    "x": 710.8,
+    "y": 524.25,
+    "backer": {
+      "name": "Test Star",
+      "tier": "star",
+      "socialhandle": "@teststar",
+      "socialplatform": "instagram"
+    }
+  },
+  {
+    "id": "supporter-4",
+    "x": 3605.27,
+    "y": 1064.31,
+    "backer": {
+      "name": "Test Nebula",
+      "tier": "nebula",
+      "socialhandle": "@testnebula",
+      "socialplatform": "instagram"
+    }
+  },
+  {
+    "id": "supporter-5",
+    "x": 1757.76,
+    "y": 1031.34,
+    "backer": {
+      "name": "Test Galaxy",
+      "tier": "galaxy",
+      "socialhandle": "@testgalaxy",
+      "socialplatform": "instagram"
+    }
+  },
+  {
+    "id": "supporter-6",
+    "x": 1200,
+    "y": 800,
+    "backer": {
+      "name": "Test Comet",
+      "tier": "comet",
+      "socialhandle": "@testcomet",
+      "socialplatform": "instagram"
+    }
+  },
+  {
+    "id": "supporter-7",
+    "x": 2000,
+    "y": 400,
+    "backer": {
+      "name": "Test UFO",
+      "tier": "ufo",
+      "socialhandle": "@testufo",
+      "socialplatform": "x"
+    }
+  },
+  {
+    "id": "supporter-8",
+    "x": 2800,
+    "y": 1200,
+    "backer": {
+      "name": "YouTube Creator",
+      "tier": "star",
+      "socialhandle": "@youtubecreator",
+      "socialplatform": "youtube"
+    }
+  },
+  {
+    "id": "supporter-9",
+    "x": 1500,
+    "y": 1800,
+    "backer": {
+      "name": "TikTok Star",
+      "tier": "star",
+      "socialhandle": "@tiktokstar",
+      "socialplatform": "tiktok"
+    }
+  },
+  {
+    "id": "supporter-10",
+    "x": 3200,
+    "y": 600,
+    "backer": {
+      "name": "LinkedIn Pro",
+      "tier": "galaxy",
+      "socialhandle": "@linkedinpro",
+      "socialplatform": "linkedin"
+    }
+  },
+  {
+    "id": "supporter-11",
+    "x": 800,
+    "y": 1400,
+    "backer": {
+      "name": "Facebook Friend",
+      "tier": "star",
+      "socialhandle": "@facebookfriend",
+      "socialplatform": "facebook"
+    }
+  },
+  {
+    "id": "supporter-12",
+    "x": 2400,
+    "y": 900,
+    "backer": {
+      "name": "Bluesky User",
+      "tier": "nebula",
+      "socialhandle": "@blueskyuser",
+      "socialplatform": "bluesky"
+    }
+  },
+  {
+    "id": "supporter-13",
+    "x": 1800,
+    "y": 1600,
+    "backer": {
+      "name": "Snapchat Story",
+      "tier": "comet",
+      "socialhandle": "@snapchatstory",
+      "socialplatform": "snapchat"
+    }
+  },
+  {
+    "id": "supporter-14",
+    "x": 1000,
+    "y": 200,
+    "backer": {
+      "name": "Twitch Streamer",
+      "tier": "ufo",
+      "socialhandle": "@twitchstreamer",
+      "socialplatform": "twitch"
+    }
+  },
+  {
+    "id": "supporter-15",
+    "x": 3000,
+    "y": 1400,
+    "backer": {
+      "name": "Discord Mod",
+      "tier": "star",
+      "socialhandle": "@discordmod",
+      "socialplatform": "discord"
+    }
+  },
+  {
+    "id": "supporter-16",
+    "x": 600,
+    "y": 1000,
+    "backer": {
+      "name": "Mystery Platform",
+      "tier": "star",
+      "socialhandle": "@mysteryuser",
+      "socialplatform": "unknown"
+    }
+  },
+  {
+    "id": "supporter-17",
+    "x": 2200,
+    "y": 300,
+    "backer": {
+      "name": "Another YouTube",
+      "tier": "star",
+      "socialhandle": "@anotheryoutube",
+      "socialplatform": "youtube"
+    }
+  }
+]

@@ -1,0 +1,23 @@
+{
+  "name": "constellation-of-support",
+  "version": "1.0.0",
+  "description": "Interactive starfield visualization for thanking campaign donors",
+  "main": "generate_starfield.js",
+  "scripts": {
+    "generate": "node generate_starfield.js",
+    "serve": "python3 -m http.server 8000",
+    "dev": "python3 -m http.server 8000"
+  },
+  "dependencies": {
+    "googleapis": "^128.0.0"
+  },
+  "keywords": [
+    "starfield",
+    "donors",
+    "visualization",
+    "interactive",
+    "canvas"
+  ],
+  "author": "Your Name",
+  "license": "MIT"
+}

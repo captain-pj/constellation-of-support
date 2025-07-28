@@ -1,0 +1,1857 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Starfield</title>
+    <link rel="stylesheet" href="styles/main.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+  </head>
+  <body>
+    <div id="canvas-wrapper">
+      <canvas id="starCanvas"></canvas>
+    </div>
+    <div id="tooltip"></div>
+
+    <script type="module">
+      import Tooltip from './scripts/ui/Tooltip.js';
+      import {
+        generateBackgroundStars,
+        layers,
+      } from './scripts/scene/BackgroundStars.js';
+      import {
+        drawDesert,
+        updateDesertScroll,
+      } from './scripts/scene/DesertScene.js';
+      import { starSupporter } from './scripts/supporters/Stars.js';
+
+      const canvas = document.getElementById('starCanvas');
+      const ctx = canvas.getContext('2d');
+      const wrapper = document.getElementById('canvas-wrapper');
+      const tooltip = document.getElementById('tooltip');
+
+      // Mouse tracking
+      const mouse = { x: 0, y: 0 };
+
+      // Canvas setup
+      const width = 3400;
+      const height = 1200;
+      canvas.width = width;
+      canvas.height = height;
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+
+      // Parallax layers
+      layers.push({ stars: [], depth: 0.9, name: 'foreground' });
+
+      // Color palette for supporters - muted, pleasant colors
+      const supporterColors = [
+        '#d4a5a5', // muted red
+        '#d4b8a5', // muted orange
+        '#a5d4b8', // muted green
+        '#a5d4d4', // muted teal
+        '#a5c4d4', // muted blue
+        '#d4a5d4', // muted purple
+        '#a5b8d4', // muted indigo
+        '#d4a5c4', // muted pink
+        '#b8a5d4', // muted lavender
+        '#c4a5d4', // muted violet
+        '#a5d4c4', // muted mint
+        '#d4a5b8', // muted rose
+        '#b8a5c4', // muted plum
+        '#d4c4a5', // muted cream
+      ];
+
+      // Function to assign color to supporter
+      function getSupporterColor(supporterId) {
+        const id = parseInt(supporterId.replace('supporter-', ''));
+        return supporterColors[id % supporterColors.length];
+      }
+
+      // Nebula database - loaded dynamically
+      let nebulaDatabase = [];
+
+      // Galaxy database - loaded dynamically
+      let galaxyDatabase = [];
+
+      // Loading state tracking
+      let loadingStates = {
+        nebulas: new Map(),
+        galaxies: new Map(),
+      };
+
+      // Performance monitoring
+      let performanceStats = {
+        imagesLoaded: 0,
+        totalImages: 0,
+        renderTime: 0,
+        lastFrameTime: 0,
+      };
+
+      // Performance optimizations for scale
+      let viewportBounds = { left: 0, top: 0, right: 0, bottom: 0 };
+      const imageCache = new Map(); // Cache for lazy-loaded images
+      const loadedImages = new Set(); // Track which images are loaded
+
+      // Update viewport bounds for culling
+      function updateViewportBounds() {
+        const rect = canvas.getBoundingClientRect();
+        const scrollX = wrapper.scrollLeft;
+        const scrollY = wrapper.scrollTop;
+        const parallaxStrength = 0.8;
+
+        viewportBounds = {
+          left: scrollX * 0.9 * parallaxStrength - 100,
+          top: scrollY * 0.9 * parallaxStrength - 100,
+          right: scrollX * 0.9 * parallaxStrength + rect.width + 100,
+          bottom: scrollY * 0.9 * parallaxStrength + rect.height + 100,
+        };
+      }
+
+      // Lazy load images only when needed
+      function lazyLoadImage(imageUrl, type, index) {
+        if (loadedImages.has(imageUrl)) {
+          return Promise.resolve(imageCache.get(imageUrl));
+        }
+
+        // Set loading state
+        const loadingKey = `${type}-${index}`;
+        if (type === 'nebula') {
+          loadingStates.nebulas.set(loadingKey, true);
+        } else if (type === 'galaxy') {
+          loadingStates.galaxies.set(loadingKey, true);
+        }
+
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            imageCache.set(imageUrl, img);
+            loadedImages.add(imageUrl);
+
+            // Clear loading state
+            if (type === 'nebula') {
+              loadingStates.nebulas.set(loadingKey, false);
+            } else if (type === 'galaxy') {
+              loadingStates.galaxies.set(loadingKey, false);
+            }
+
+            console.log(`Lazy loaded ${type} image ${index + 1}`);
+            resolve(img);
+          };
+          img.onerror = () => {
+            console.warn(`Failed to load ${type} image: ${imageUrl}`);
+
+            // Clear loading state on error
+            if (type === 'nebula') {
+              loadingStates.nebulas.set(loadingKey, false);
+            } else if (type === 'galaxy') {
+              loadingStates.galaxies.set(loadingKey, false);
+            }
+
+            reject(new Error(`Failed to load ${imageUrl}`));
+          };
+          img.src = imageUrl;
+        });
+      }
+
+      // Draw loading animation for nebula/galaxy while image loads
+      function drawLoadingAnimation(ctx, x, y, radius, type, index) {
+        const time = Date.now() * 0.003;
+        const loadingKey = `${type}-${index}`;
+        const isLoading =
+          type === 'nebula'
+            ? loadingStates.nebulas.get(loadingKey)
+            : loadingStates.galaxies.get(loadingKey);
+
+        if (!isLoading) return;
+
+        // Pulsing glow effect
+        const pulseRadius = radius * (1.2 + 0.3 * Math.sin(time * 2));
+        const gradient = ctx.createRadialGradient(x, y, 0, x, y, pulseRadius);
+
+        if (type === 'nebula') {
+          gradient.addColorStop(0, 'rgba(255, 100, 150, 0.8)');
+          gradient.addColorStop(0.5, 'rgba(255, 100, 150, 0.4)');
+        } else {
+          gradient.addColorStop(0, 'rgba(100, 150, 255, 0.8)');
+          gradient.addColorStop(0.5, 'rgba(100, 150, 255, 0.4)');
+        }
+        gradient.addColorStop(1, 'transparent');
+
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(x, y, pulseRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rotating dots indicator
+        const dotCount = 6;
+        const dotRadius = 2;
+        const orbitRadius = radius * 0.8;
+
+        for (let i = 0; i < dotCount; i++) {
+          const angle = (time + (i * Math.PI * 2) / dotCount) % (Math.PI * 2);
+          const dotX = x + Math.cos(angle) * orbitRadius;
+          const dotY = y + Math.sin(angle) * orbitRadius;
+          const alpha = 0.3 + 0.7 * Math.sin(time * 3 + i);
+
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(dotX, dotY, dotRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Check if a star is visible in viewport
+      function isStarVisible(star) {
+        return (
+          star.x >= viewportBounds.left &&
+          star.x <= viewportBounds.right &&
+          star.y >= viewportBounds.top &&
+          star.y <= viewportBounds.bottom
+        );
+      }
+
+      // Preload nebula images
+      const nebulaImages = [];
+      function preloadNebulaImages() {
+        // Only preload first 4 images for faster initial load
+        const imagesToPreload = nebulaDatabase.slice(0, 4);
+        imagesToPreload.forEach((nebula, index) => {
+          const img = new Image();
+          img.onload = () => {
+            nebulaImages[index] = img;
+            imageCache.set(nebula.thumbnail_filename, img);
+            loadedImages.add(nebula.thumbnail_filename);
+            console.log(`Preloaded nebula image: ${nebula.name}`);
+          };
+          img.onerror = () => {
+            console.warn(`Failed to load nebula image: ${nebula.name}`);
+            nebulaImages[index] = null;
+          };
+          img.src = nebula.thumbnail_filename;
+        });
+      }
+
+      // Preload galaxy images
+      const galaxyImages = [];
+      function preloadGalaxyImages() {
+        // Only preload first 4 images for faster initial load
+        const imagesToPreload = galaxyDatabase.slice(0, 4);
+        imagesToPreload.forEach((galaxy, index) => {
+          const img = new Image();
+          img.onload = () => {
+            galaxyImages[index] = img;
+            imageCache.set(galaxy.image, img);
+            loadedImages.add(galaxy.image);
+            console.log(`Preloaded galaxy image: ${galaxy.name}`);
+          };
+          img.onerror = () => {
+            console.warn(`Failed to load galaxy image: ${galaxy.name}`);
+            galaxyImages[index] = null;
+          };
+          img.src = galaxy.image;
+        });
+      }
+
+      // Draw nebula cloud
+      function drawNebulaCloud(
+        ctx,
+        x,
+        y,
+        radius,
+        star,
+        hoveredStar,
+        pinnedStar
+      ) {
+        // Skip if not visible in viewport (performance optimization)
+        if (!isStarVisible(star)) {
+          return;
+        }
+
+        // Calculate target zoom factor based on hover/pin state
+        let targetZoomFactor = 1;
+        if (star === hoveredStar || star === Tooltip.pinnedStar) {
+          targetZoomFactor = 2.5; // Zoom in significantly when hovered or pinned
+        }
+
+        // Smooth zoom animation
+        if (!star.currentZoomFactor) {
+          star.currentZoomFactor = 1;
+        }
+
+        const zoomSpeed = 0.15; // Adjust for faster/slower animation
+        star.currentZoomFactor +=
+          (targetZoomFactor - star.currentZoomFactor) * zoomSpeed;
+
+        const displayRadius = radius * star.currentZoomFactor;
+        const size = displayRadius * 3;
+
+        // Try to use real nebula image if available
+        if (star.nebulaImage) {
+          const nebulaData = nebulaDatabase[star.nebulaIndex];
+          const imageUrl = nebulaData.thumbnail_filename;
+
+          // Check if image is already loaded
+          let img = imageCache.get(imageUrl);
+
+          if (img) {
+            // Image is loaded, draw it
+            drawNebulaWithImage(ctx, x, y, displayRadius, size, img, star);
+          } else if (!star.loadingImage) {
+            // Start lazy loading the image
+            star.loadingImage = true;
+            lazyLoadImage(imageUrl, 'nebula', star.nebulaIndex)
+              .then((loadedImg) => {
+                drawNebulaWithImage(
+                  ctx,
+                  x,
+                  y,
+                  displayRadius,
+                  size,
+                  loadedImg,
+                  star
+                );
+              })
+              .catch(() => {
+                // Fallback to generated nebula
+                drawGeneratedNebula(ctx, x, y, displayRadius);
+              })
+              .finally(() => {
+                star.loadingImage = false;
+              });
+          }
+
+          // Show loading animation or fallback while loading
+          if (!img) {
+            if (star.loadingImage) {
+              // Show loading animation
+              drawLoadingAnimation(
+                ctx,
+                x,
+                y,
+                displayRadius,
+                'nebula',
+                star.nebulaIndex
+              );
+            } else {
+              // Show fallback
+              drawGeneratedNebula(ctx, x, y, displayRadius);
+            }
+          }
+        } else {
+          // Fallback to generated nebula
+          drawGeneratedNebula(ctx, x, y, displayRadius);
+        }
+      }
+
+      // Helper function to draw nebula with loaded image
+      function drawNebulaWithImage(ctx, x, y, displayRadius, size, img, star) {
+        // Create a blob-like splat shape using bezier curves
+        ctx.save();
+        ctx.beginPath();
+
+        // Simple organic blob using multiple overlapping circles directly on main canvas
+        ctx.save();
+
+        // Create a seed for consistent randomness per nebula
+        const seed = star.nebulaIndex * 1000;
+
+        // Create the blob shape for clipping (no background drawing)
+        const numCircles = 12;
+        const baseRadius = displayRadius * 1.2; // Bigger radius to show more image
+
+        // --- Blur effect for gaseous edges (only when zoomed) ---
+        if (star.currentZoomFactor > 1.1) {
+          ctx.save();
+          ctx.filter = 'blur(12px)';
+          ctx.globalAlpha = 0.35;
+          ctx.beginPath();
+          for (let i = 0; i < numCircles; i++) {
+            const randomAngle = (Math.sin(seed + i * 137.5) + 1) * Math.PI * 2;
+            const randomDistance = (Math.sin(seed + i * 97.3) + 1) * 0.3;
+            const circleRadius = Math.max(
+              baseRadius * 0.15,
+              baseRadius * (0.4 + Math.sin(seed + i * 23.7) * 0.3)
+            );
+            const circleX =
+              x + Math.cos(randomAngle) * baseRadius * randomDistance;
+            const circleY =
+              y + Math.sin(randomAngle) * baseRadius * randomDistance;
+            ctx.moveTo(circleX + circleRadius * 1.2, circleY);
+            ctx.arc(circleX, circleY, circleRadius * 1.2, 0, Math.PI * 2);
+          }
+          ctx.arc(x, y, baseRadius * 0.75, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.fillStyle = '#fff';
+          ctx.fill();
+          ctx.filter = 'none';
+          ctx.globalAlpha = 1.0;
+          ctx.restore();
+        }
+
+        // --- Inkblot clipping path and image drawing (existing code) ---
+
+        // Create an inkblot clipping path using the same blob shape
+        ctx.beginPath();
+
+        // Use the same circle positions to create a clipping path
+        for (let i = 0; i < numCircles; i++) {
+          const randomAngle = (Math.sin(seed + i * 137.5) + 1) * Math.PI * 2;
+          const randomDistance = (Math.sin(seed + i * 97.3) + 1) * 0.3;
+          const circleRadius = Math.max(
+            baseRadius * 0.15,
+            baseRadius * (0.4 + Math.sin(seed + i * 23.7) * 0.3)
+          );
+
+          const circleX =
+            x + Math.cos(randomAngle) * baseRadius * randomDistance;
+          const circleY =
+            y + Math.sin(randomAngle) * baseRadius * randomDistance;
+
+          if (i === 0) {
+            ctx.moveTo(circleX + circleRadius, circleY);
+          }
+          ctx.arc(circleX, circleY, circleRadius, 0, Math.PI * 2);
+        }
+
+        // Add the central circle (bigger)
+        ctx.arc(x, y, baseRadius * 1.0, 0, Math.PI * 2);
+
+        ctx.closePath();
+        ctx.clip();
+
+        // Draw the NASA nebula image
+        ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
+
+        ctx.restore();
+
+        // Restore context
+        ctx.restore();
+
+        // No glow effect for nebulas - they blend naturally with the starfield
+      }
+
+      // Draw galaxy cloud (works exactly like nebula)
+      function drawGalaxyCloud(
+        ctx,
+        x,
+        y,
+        radius,
+        star,
+        hoveredStar,
+        pinnedStar
+      ) {
+        // Skip if not visible in viewport (performance optimization)
+        if (!isStarVisible(star)) {
+          return;
+        }
+
+        // Calculate target zoom factor based on hover/pin state
+        let targetZoomFactor = 1;
+        if (star === hoveredStar || star === Tooltip.pinnedStar) {
+          targetZoomFactor = 2.5; // Zoom in significantly when hovered or pinned
+        }
+
+        // Smooth zoom animation
+        if (!star.currentZoomFactor) {
+          star.currentZoomFactor = 1;
+        }
+
+        const zoomSpeed = 0.15; // Adjust for faster/slower animation
+        star.currentZoomFactor +=
+          (targetZoomFactor - star.currentZoomFactor) * zoomSpeed;
+
+        const displayRadius = radius * star.currentZoomFactor;
+        const size = displayRadius * 3;
+
+        // Try to use real galaxy image if available
+        if (star.galaxyImage) {
+          const galaxyData = galaxyDatabase[star.galaxyIndex];
+          const imageUrl = galaxyData.image;
+
+          // Check if image is already loaded
+          let img = imageCache.get(imageUrl);
+
+          if (img) {
+            // Image is loaded, draw it
+            drawGalaxyWithImage(ctx, x, y, displayRadius, size, img, star);
+          } else if (!star.loadingGalaxyImage) {
+            // Start lazy loading the image
+            star.loadingGalaxyImage = true;
+            lazyLoadImage(imageUrl, 'galaxy', star.galaxyIndex)
+              .then((loadedImg) => {
+                drawGalaxyWithImage(
+                  ctx,
+                  x,
+                  y,
+                  displayRadius,
+                  size,
+                  loadedImg,
+                  star
+                );
+              })
+              .catch(() => {
+                // Fallback to generated galaxy
+                drawGeneratedGalaxy(ctx, x, y, displayRadius);
+              })
+              .finally(() => {
+                star.loadingGalaxyImage = false;
+              });
+          }
+
+          // Show loading animation or fallback while loading
+          if (!img) {
+            if (star.loadingGalaxyImage) {
+              // Show loading animation
+              drawLoadingAnimation(
+                ctx,
+                x,
+                y,
+                displayRadius,
+                'galaxy',
+                star.galaxyIndex
+              );
+            } else {
+              // Show fallback
+              drawGeneratedGalaxy(ctx, x, y, displayRadius);
+            }
+          }
+        } else {
+          // Fallback to generated galaxy
+          drawGeneratedGalaxy(ctx, x, y, displayRadius);
+        }
+      }
+
+      // Helper function to draw galaxy with loaded image
+      function drawGalaxyWithImage(ctx, x, y, displayRadius, size, img, star) {
+        // Create a blob-like splat shape using bezier curves
+        ctx.save();
+        ctx.beginPath();
+
+        // Simple organic blob using multiple overlapping circles directly on main canvas
+        ctx.save();
+
+        // Create a seed for consistent randomness per galaxy
+        const seed = star.galaxyIndex * 1000;
+
+        // Create the blob shape for clipping (no background drawing)
+        const numCircles = 12;
+        const baseRadius = displayRadius * 1.2; // Bigger radius to show more image
+
+        // --- Blur effect for gaseous edges (only when zoomed) ---
+        if (star.currentZoomFactor > 1.1) {
+          ctx.save();
+          ctx.filter = 'blur(12px)';
+          ctx.globalAlpha = 0.35;
+          ctx.beginPath();
+          for (let i = 0; i < numCircles; i++) {
+            const randomAngle = (Math.sin(seed + i * 137.5) + 1) * Math.PI * 2;
+            const randomDistance = (Math.sin(seed + i * 97.3) + 1) * 0.3;
+            const circleRadius = Math.max(
+              baseRadius * 0.15,
+              baseRadius * (0.4 + Math.sin(seed + i * 23.7) * 0.3)
+            );
+            const circleX =
+              x + Math.cos(randomAngle) * baseRadius * randomDistance;
+            const circleY =
+              y + Math.sin(randomAngle) * baseRadius * randomDistance;
+            ctx.moveTo(circleX + circleRadius * 1.2, circleY);
+            ctx.arc(circleX, circleY, circleRadius * 1.2, 0, Math.PI * 2);
+          }
+          ctx.arc(x, y, baseRadius * 0.75, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.fillStyle = '#fff';
+          ctx.fill();
+          ctx.filter = 'none';
+          ctx.globalAlpha = 1.0;
+          ctx.restore();
+        }
+
+        // --- Inkblot clipping path and image drawing (existing code) ---
+
+        // Create an inkblot clipping path using the same blob shape
+        ctx.beginPath();
+
+        // Use the same circle positions to create a clipping path
+        for (let i = 0; i < numCircles; i++) {
+          const randomAngle = (Math.sin(seed + i * 137.5) + 1) * Math.PI * 2;
+          const randomDistance = (Math.sin(seed + i * 97.3) + 1) * 0.3;
+          const circleRadius = Math.max(
+            baseRadius * 0.15,
+            baseRadius * (0.4 + Math.sin(seed + i * 23.7) * 0.3)
+          );
+
+          const circleX =
+            x + Math.cos(randomAngle) * baseRadius * randomDistance;
+          const circleY =
+            y + Math.sin(randomAngle) * baseRadius * randomDistance;
+
+          if (i === 0) {
+            ctx.moveTo(circleX + circleRadius, circleY);
+          }
+          ctx.arc(circleX, circleY, circleRadius, 0, Math.PI * 2);
+        }
+
+        // Add the central circle (bigger)
+        ctx.arc(x, y, baseRadius * 1.0, 0, Math.PI * 2);
+
+        ctx.closePath();
+        ctx.clip();
+
+        // Draw the NASA galaxy image
+        ctx.drawImage(img, x - size / 2, y - size / 2, size, size);
+
+        ctx.restore();
+
+        // Restore context
+        ctx.restore();
+
+        // No glow effect for galaxies - they blend naturally with the starfield
+      }
+
+      // Fallback generated galaxy (original function)
+      function drawGeneratedGalaxy(ctx, x, y, radius) {
+        const time = Date.now() * 0.001;
+
+        // Create multiple overlapping circles with different colors for galaxy effect
+        const colors = [
+          'rgba(255, 100, 150, 0.6)', // Pink
+          'rgba(100, 150, 255, 0.5)', // Blue
+          'rgba(150, 255, 100, 0.4)', // Green
+          'rgba(255, 200, 100, 0.5)', // Orange
+          'rgba(200, 100, 255, 0.4)', // Purple
+        ];
+
+        // Draw multiple overlapping circles with slight movement
+        for (let i = 0; i < 5; i++) {
+          const offsetX = Math.sin(time + i * 0.5) * 3;
+          const offsetY = Math.cos(time + i * 0.7) * 3;
+          const cloudRadius = radius * (0.8 + i * 0.3);
+
+          ctx.fillStyle = colors[i];
+          ctx.beginPath();
+          ctx.arc(x + offsetX, y + offsetY, cloudRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Add some smaller, brighter spots for stars within the galaxy
+        for (let i = 0; i < 3; i++) {
+          const spotX = x + Math.sin(time * 2 + i) * radius * 0.5;
+          const spotY = y + Math.cos(time * 1.5 + i) * radius * 0.5;
+          const spotRadius = 2 + Math.sin(time * 3 + i) * 1;
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+          ctx.beginPath();
+          ctx.arc(spotX, spotY, spotRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Fallback generated nebula (original function)
+      function drawGeneratedNebula(ctx, x, y, radius) {
+        const time = Date.now() * 0.001;
+
+        // Create multiple overlapping circles with different colors for nebula effect
+        const colors = [
+          'rgba(255, 100, 150, 0.6)', // Pink
+          'rgba(100, 150, 255, 0.5)', // Blue
+          'rgba(150, 255, 100, 0.4)', // Green
+          'rgba(255, 200, 100, 0.5)', // Orange
+          'rgba(200, 100, 255, 0.4)', // Purple
+        ];
+
+        // Draw multiple overlapping circles with slight movement
+        for (let i = 0; i < 5; i++) {
+          const offsetX = Math.sin(time + i * 0.5) * 3;
+          const offsetY = Math.cos(time + i * 0.7) * 3;
+          const cloudRadius = radius * (0.8 + i * 0.3);
+
+          ctx.fillStyle = colors[i];
+          ctx.beginPath();
+          ctx.arc(x + offsetX, y + offsetY, cloudRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Add some smaller, brighter spots for stars within the nebula
+        for (let i = 0; i < 3; i++) {
+          const spotX = x + Math.sin(time * 2 + i) * radius * 0.5;
+          const spotY = y + Math.cos(time * 1.5 + i) * radius * 0.5;
+          const spotRadius = 2 + Math.sin(time * 3 + i) * 1;
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+          ctx.beginPath();
+          ctx.arc(spotX, spotY, spotRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Generate supporter stars (stub for now)
+      function generateSupporterStars() {
+        // This will be filled in with logic to add supporter stars to layers[3]
+      }
+
+      // Draw stars
+      function drawStars() {
+        ctx.clearRect(0, 0, width, height);
+
+        const scrollX = wrapper.scrollLeft;
+        const scrollY = wrapper.scrollTop;
+        const parallaxStrength = 0.8;
+
+        // Update viewport bounds for culling (performance optimization)
+        updateViewportBounds();
+
+        let hoveredStar = null;
+
+        layers.forEach(({ stars, depth }) => {
+          const offsetX = scrollX * depth * parallaxStrength;
+          const offsetY = scrollY * depth * parallaxStrength;
+
+          stars.forEach((star) => {
+            const x = star.x - offsetX;
+            const y = star.y - offsetY;
+
+            // Twinkling effect
+            let radius = star.radius;
+            if (star.backer) {
+              if (star.backer.tier === 'star') {
+                // Much more pronounced twinkling for star tier supporters - starts larger and ranges from 80% to 160%
+                const twinkle =
+                  1.2 + 0.4 * Math.sin(Date.now() * 0.001 + star.twinkle);
+                radius = star.radius * twinkle;
+              }
+              // Nebula tier supporters are static - no twinkling
+            } else {
+              // Normal twinkling for background stars
+              const twinkle =
+                0.7 + 0.3 * Math.sin(Date.now() * 0.001 + star.twinkle);
+              radius = star.radius * twinkle;
+            }
+
+            // Draw supporter stars with glow effect (except nebulae, galaxies, novae, and supernovae)
+            if (
+              star.backer &&
+              star.backer.tier !== 'nebula' &&
+              star.backer.tier !== 'galaxy' &&
+              star.backer.tier !== 'nova' &&
+              star.backer.tier !== 'supernova'
+            ) {
+              // Glow effect for supporter stars
+              const glowRadius = radius * 1.5;
+              const gradient = ctx.createRadialGradient(
+                x,
+                y,
+                0,
+                x,
+                y,
+                glowRadius
+              );
+              gradient.addColorStop(0, star.color);
+              gradient.addColorStop(0.5, star.color + '60');
+              gradient.addColorStop(1, 'transparent');
+
+              ctx.fillStyle = gradient;
+              ctx.beginPath();
+              ctx.arc(x, y, glowRadius, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Draw orange target circle for hovered or pinned stars (only for star tier)
+              if (
+                (star === hoveredStar || star === Tooltip.pinnedStar) &&
+                star.backer.tier === 'star'
+              ) {
+                const targetRadius = radius * 2.5;
+                const targetGradient = ctx.createRadialGradient(
+                  x,
+                  y,
+                  targetRadius * 0.7,
+                  x,
+                  y,
+                  targetRadius
+                );
+                targetGradient.addColorStop(0, 'rgba(255, 165, 0, 0.8)'); // Orange
+                targetGradient.addColorStop(0.5, 'rgba(255, 165, 0, 0.4)');
+                targetGradient.addColorStop(1, 'transparent');
+
+                ctx.fillStyle = targetGradient;
+                ctx.beginPath();
+                ctx.arc(x, y, targetRadius, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Add pulsing animation for pinned stars
+                if (star === Tooltip.pinnedStar) {
+                  const pulseRadius =
+                    targetRadius + Math.sin(Date.now() * 0.005) * 5; // Reduced from 10 to 5 for more subtle effect
+                  const pulseGradient = ctx.createRadialGradient(
+                    x,
+                    y,
+                    pulseRadius * 0.8, // Increased from 0.7 to 0.8 so it doesn't shrink as much
+                    x,
+                    y,
+                    pulseRadius
+                  );
+                  pulseGradient.addColorStop(0, 'rgba(255, 165, 0, 0.3)');
+                  pulseGradient.addColorStop(1, 'transparent');
+
+                  ctx.fillStyle = pulseGradient;
+                  ctx.beginPath();
+                  ctx.arc(x, y, pulseRadius, 0, Math.PI * 2);
+                  ctx.fill();
+                }
+              }
+            }
+
+            // Check for hover (for all supporter stars including nebulae, galaxies, novae, supernovae, comets, and UFOs)
+            if (star.backer) {
+              // For moving objects, use their current position
+              let checkX = x;
+              let checkY = y;
+
+              if (star.backer.tier === 'comet' || star.backer.tier === 'ufo') {
+                // Find the moving object for this star
+                const movingObject = movingObjects.find(
+                  (obj) => obj.star === star
+                );
+                if (movingObject) {
+                  const scrollX = wrapper.scrollLeft;
+                  const scrollY = wrapper.scrollTop;
+                  const parallaxStrength = 0.8;
+                  const offsetX = scrollX * 0.9 * parallaxStrength;
+                  const offsetY = scrollY * 0.9 * parallaxStrength;
+                  checkX = movingObject.currentX - offsetX;
+                  checkY = movingObject.currentY - offsetY;
+                }
+              }
+
+              const distance = Math.sqrt(
+                (mouse.x - checkX) ** 2 + (mouse.y - checkY) ** 2
+              );
+              // Use larger hover area for nebulae, galaxies, novae, supernovae, comets, and UFOs
+              const hoverRadius =
+                star.backer.tier === 'nebula' ||
+                star.backer.tier === 'galaxy' ||
+                star.backer.tier === 'nova' ||
+                star.backer.tier === 'supernova' ||
+                star.backer.tier === 'ufo'
+                  ? radius * 4 // Reduced from 6
+                  : star.backer.tier === 'comet'
+                  ? 40 // Much larger hover area for comets
+                  : radius * 1.5; // Reduced from 2
+              if (distance < hoverRadius) {
+                // Find the closest star within hover range
+                if (!hoveredStar || distance < hoveredStar.hoverDistance) {
+                  star.hoverDistance = distance; // Store distance for comparison
+                  hoveredStar = star;
+                }
+              }
+            }
+
+            // Draw star
+            if (star.backer) {
+              // Skip drawing static background stars for comets and UFOs entirely
+              if (star.backer.tier === 'comet' || star.backer.tier === 'ufo') {
+                // Don't draw anything for comets and UFOs here - they're drawn separately
+                // console.log(
+                //   'Skipping static draw for',
+                //   star.backer.tier,
+                //   'at',
+                //   { x, y }
+                // );
+                return;
+              }
+
+              // For other tiers, use their current position for drawing
+              let drawX = x;
+              let drawY = y;
+
+              if (star.backer.tier === 'star') {
+                starSupporter(
+                  ctx,
+                  drawX,
+                  drawY,
+                  radius,
+                  star.color,
+                  star,
+                  hoveredStar,
+                  Tooltip.pinnedStar
+                );
+              } else if (star.backer.tier === 'nebula') {
+                drawNebulaCloud(
+                  ctx,
+                  drawX,
+                  drawY,
+                  radius,
+                  star,
+                  hoveredStar,
+                  Tooltip.pinnedStar
+                );
+              } else if (star.backer.tier === 'galaxy') {
+                drawGalaxyCloud(
+                  ctx,
+                  drawX,
+                  drawY,
+                  radius,
+                  star,
+                  hoveredStar,
+                  Tooltip.pinnedStar
+                );
+              } else if (star.backer.tier === 'nova') {
+                drawNovaStar(
+                  ctx,
+                  drawX,
+                  drawY,
+                  radius,
+                  star,
+                  hoveredStar,
+                  Tooltip.pinnedStar
+                );
+              } else if (star.backer.tier === 'supernova') {
+                drawNovaStar(
+                  ctx,
+                  drawX,
+                  drawY,
+                  radius,
+                  star,
+                  hoveredStar,
+                  Tooltip.pinnedStar
+                );
+              }
+            } else {
+              // Only draw background stars (not comets or UFOs)
+              ctx.fillStyle = star.color;
+              ctx.beginPath();
+              ctx.arc(x, y, radius, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+        });
+
+        // Draw active supernova explosions (on top of everything)
+        activeSupernovas.forEach((explosion) => {
+          drawSupernovaExplosion(ctx, explosion);
+        });
+
+        // Draw moving objects (comets and UFOs)
+        const movingOffsetX = scrollX * 0.9 * parallaxStrength;
+        const movingOffsetY = scrollY * 0.9 * parallaxStrength;
+
+        movingObjects.forEach((object) => {
+          if (object.type === 'comet') {
+            drawComet(ctx, object, movingOffsetX, movingOffsetY);
+          } else if (object.type === 'ufo') {
+            drawUFO(ctx, object, movingOffsetX, movingOffsetY);
+          }
+        });
+
+        // Check for hover on moving objects
+        movingObjects.forEach((object) => {
+          const checkX = object.currentX - movingOffsetX;
+          const checkY = object.currentY - movingOffsetY;
+
+          const distance = Math.sqrt(
+            (mouse.x - checkX) ** 2 + (mouse.y - checkY) ** 2
+          );
+
+          // Use larger hover area for moving objects
+          const hoverRadius = object.type === 'comet' ? 40 : 30;
+
+          if (distance < hoverRadius) {
+            // Find the closest moving object within hover range
+            if (
+              !hoveredStar ||
+              distance < (hoveredStar.hoverDistance || Infinity)
+            ) {
+              object.star.hoverDistance = distance; // Store distance for comparison
+              hoveredStar = object.star;
+            }
+          }
+        });
+
+        // Update tooltip and cursor
+        Tooltip.updateTooltip(
+          hoveredStar,
+          canvas,
+          wrapper,
+          movingObjects,
+          Tooltip.getPlatformIcon
+        );
+
+        // Clear hover distance for all stars when not hovering
+        if (!hoveredStar) {
+          layers.forEach(({ stars }) => {
+            stars.forEach((star) => {
+              if (star.hoverDistance !== undefined) {
+                delete star.hoverDistance;
+              }
+            });
+          });
+        }
+
+        // Update cursor style
+        if (hoveredStar && hoveredStar.backer) {
+          canvas.style.cursor = 'pointer';
+        } else {
+          canvas.style.cursor = 'default';
+        }
+      }
+
+      // Animation loop
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        // Draw starfield and other elements first
+        // (existing code for stars, comets, UFOs, etc.)
+        updateMovingObjects(); // Update comet and UFO positions
+        drawStars();
+        drawDesert(ctx, width, height);
+        updateDesertScroll();
+        requestAnimationFrame(animate);
+      }
+
+      // Load nebula database
+      async function loadNebulaDatabase() {
+        try {
+          const response = await fetch('nebula_database.json');
+          const data = await response.json();
+          return data;
+        } catch (error) {
+          console.error('Error loading nebula database:', error);
+          return [];
+        }
+      }
+
+      // Load galaxy database
+      async function loadGalaxyDatabase() {
+        try {
+          const response = await fetch('galaxy_database.json');
+          const data = await response.json();
+          return data;
+        } catch (error) {
+          console.error('Error loading galaxy database:', error);
+          return [];
+        }
+      }
+
+      // Load supporters
+      function loadSupporters() {
+        fetch('./supporters.json?v=' + Date.now())
+          .then((response) => response.json())
+          .then((supporters) => {
+            console.log('Loaded', supporters.length, 'supporters from JSON');
+            const foregroundLayer = layers[3]; // Foreground layer
+
+            // Find the bounds of all supporter coordinates
+            let minX = Infinity,
+              maxX = -Infinity,
+              minY = Infinity,
+              maxY = -Infinity;
+            supporters.forEach((supporter) => {
+              minX = Math.min(minX, supporter.x);
+              maxX = Math.max(maxX, supporter.x);
+              minY = Math.min(minY, supporter.y);
+              maxY = Math.max(maxY, supporter.y);
+            });
+
+            // Calculate scaling factors to fit within canvas
+            const scaleX = (width - 200) / (maxX - minX); // Leave 100px margin on each side
+            const scaleY = (height - 200) / (maxY - minY);
+            const scale = Math.min(scaleX, scaleY); // Use the smaller scale to maintain aspect ratio
+
+            supporters.forEach((supporter) => {
+              // Skip supporters without required data
+              if (!supporter.backer || !supporter.backer.name) {
+                console.warn(
+                  'Skipping supporter with missing data:',
+                  supporter
+                );
+                return;
+              }
+
+              // Only show "star", "nebula", "galaxy", "nova", "supernova", "comet", and "ufo" tier supporters for now
+              if (
+                supporter.backer.tier !== 'star' &&
+                supporter.backer.tier !== 'nebula' &&
+                supporter.backer.tier !== 'galaxy' &&
+                supporter.backer.tier !== 'nova' &&
+                supporter.backer.tier !== 'supernova' &&
+                supporter.backer.tier !== 'comet' &&
+                supporter.backer.tier !== 'ufo'
+              ) {
+                return;
+              }
+
+              // Scale coordinates to fit within canvas
+              const scaledX = (supporter.x - minX) * scale + 100; // Add 100px margin
+              const scaledY = (supporter.y - minY) * scale + 100;
+
+              // Set radius based on tier
+              let radius;
+              if (supporter.backer.tier === 'star') {
+                radius = 6; // Reduced from 8
+              } else if (
+                supporter.backer.tier === 'nebula' ||
+                supporter.backer.tier === 'galaxy'
+              ) {
+                radius = 15; // Reduced from 20
+              } else if (supporter.backer.tier === 'nova') {
+                radius = 10; // Slightly larger than stars
+              } else if (supporter.backer.tier === 'supernova') {
+                radius = 12; // Larger than novae
+              } else if (supporter.backer.tier === 'comet') {
+                radius = 8; // Medium size for comets
+              } else if (supporter.backer.tier === 'ufo') {
+                radius = 12; // Larger for UFOs
+              } else {
+                radius = 6; // Default
+              }
+
+              const star = {
+                x: scaledX,
+                y: scaledY,
+                radius: radius,
+                color: getSupporterColor(supporter.id),
+                twinkle: Math.random() * Math.PI * 2,
+                backer: supporter.backer,
+                platformUrl: Tooltip.getPlatformUrl(
+                  supporter.backer.socialhandle,
+                  supporter.backer.socialplatform
+                ),
+              };
+
+              // Create moving objects for comets and UFOs
+              if (supporter.backer.tier === 'comet') {
+                console.log(
+                  `📅 Scheduling comet creation for:`,
+                  supporter.backer.name
+                );
+                // Delay comet creation for staggered entrance
+                setTimeout(() => {
+                  createMovingObjectFromSupporter(supporter, 'comet');
+                }, Math.random() * 5000); // Random delay up to 5 seconds
+              } else if (
+                supporter.backer.tier === 'ufo' &&
+                ufoCount < MAX_UFOS
+              ) {
+                console.log(
+                  `📅 Scheduling UFO creation for:`,
+                  supporter.backer.name
+                );
+                // Delay UFO creation and limit count
+                setTimeout(() => {
+                  if (ufoCount < MAX_UFOS) {
+                    createMovingObjectFromSupporter(supporter, 'ufo');
+                  }
+                }, Math.random() * 8000); // Random delay up to 8 seconds
+              }
+
+              // Only add visible stars for non-moving object tiers
+              if (
+                supporter.backer.tier !== 'comet' &&
+                supporter.backer.tier !== 'ufo'
+              ) {
+                // Assign specific nebula to each nebula tier supporter
+                if (supporter.backer.tier === 'nebula') {
+                  // Use supporter ID to consistently assign the same nebula
+                  const supporterId = parseInt(
+                    supporter.id.replace('supporter-', '')
+                  );
+                  star.nebulaIndex = supporterId % nebulaDatabase.length;
+                  star.nebulaImage = true;
+                  star.nebulaData = nebulaDatabase[star.nebulaIndex];
+                }
+
+                // Assign specific galaxy to each galaxy tier supporter
+                if (supporter.backer.tier === 'galaxy') {
+                  // Use supporter ID to consistently assign the same galaxy
+                  const supporterId = parseInt(
+                    supporter.id.replace('supporter-', '')
+                  );
+                  star.galaxyIndex = supporterId % galaxyDatabase.length;
+                  star.galaxyImage = true;
+                  star.galaxyData = galaxyDatabase[star.galaxyIndex];
+                }
+                foregroundLayer.stars.push(star);
+              }
+            });
+
+            console.log(
+              `Loaded ${foregroundLayer.stars.length} star and nebula tier supporters (scaled from ${supporters.length} total)`
+            );
+          })
+          .catch((error) => {
+            console.error('Error loading supporters:', error);
+          });
+      }
+
+      // Nova and Supernova effects
+      let activeSupernovas = [];
+      let novaPulseStates = new Map();
+
+      // Create supernova explosion effect
+      function createSupernovaExplosion(x, y, color) {
+        const explosion = {
+          x: x,
+          y: y,
+          color: color,
+          startTime: Date.now(),
+          duration: 3000, // 3 seconds
+          maxRadius: Math.max(window.innerWidth, window.innerHeight) * 0.8,
+          particles: [],
+        };
+
+        // Create particle system for explosion
+        for (let i = 0; i < 50; i++) {
+          explosion.particles.push({
+            x: x,
+            y: y,
+            vx: (Math.random() - 0.5) * 20,
+            vy: (Math.random() - 0.5) * 20,
+            life: 1.0,
+            decay: 0.02 + Math.random() * 0.03,
+            size: 2 + Math.random() * 4,
+          });
+        }
+
+        activeSupernovas.push(explosion);
+
+        // Remove after duration
+        setTimeout(() => {
+          const index = activeSupernovas.indexOf(explosion);
+          if (index > -1) {
+            activeSupernovas.splice(index, 1);
+          }
+        }, explosion.duration);
+      }
+
+      // Draw supernova explosion
+      function drawSupernovaExplosion(ctx, explosion) {
+        const elapsed = Date.now() - explosion.startTime;
+        const progress = Math.min(elapsed / explosion.duration, 1);
+
+        // Calculate current radius
+        const currentRadius = explosion.maxRadius * progress;
+
+        // Create expanding shockwave
+        const shockwaveGradient = ctx.createRadialGradient(
+          explosion.x,
+          explosion.y,
+          0,
+          explosion.x,
+          explosion.y,
+          currentRadius
+        );
+        shockwaveGradient.addColorStop(0, explosion.color);
+        shockwaveGradient.addColorStop(0.3, explosion.color + '80');
+        shockwaveGradient.addColorStop(0.6, explosion.color + '40');
+        shockwaveGradient.addColorStop(1, 'transparent');
+
+        ctx.fillStyle = shockwaveGradient;
+        ctx.beginPath();
+        ctx.arc(explosion.x, explosion.y, currentRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw particles
+        explosion.particles.forEach((particle) => {
+          particle.x += particle.vx;
+          particle.y += particle.vy;
+          particle.life -= particle.decay;
+
+          if (particle.life > 0) {
+            ctx.fillStyle =
+              explosion.color +
+              Math.floor(particle.life * 255)
+                .toString(16)
+                .padStart(2, '0');
+            ctx.beginPath();
+            ctx.arc(
+              particle.x,
+              particle.y,
+              particle.size * particle.life,
+              0,
+              Math.PI * 2
+            );
+            ctx.fill();
+          }
+        });
+
+        // Add screen flash effect
+        if (progress < 0.3) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${(0.3 - progress) * 0.3})`;
+          ctx.fillRect(0, 0, width, height);
+        }
+      }
+
+      // Draw nova star with enhanced effects
+      function drawNovaStar(ctx, x, y, radius, star, hoveredStar, pinnedStar) {
+        const time = Date.now() * 0.001;
+
+        // Enhanced pulsing for nova
+        const pulseIntensity = 1.5 + 0.8 * Math.sin(time * 3 + star.twinkle);
+        const displayRadius = radius * pulseIntensity;
+
+        // Create intense glow effect
+        const glowRadius = displayRadius * 3;
+        const gradient = ctx.createRadialGradient(x, y, 0, x, y, glowRadius);
+        gradient.addColorStop(0, star.color);
+        gradient.addColorStop(0.3, star.color + 'CC');
+        gradient.addColorStop(0.6, star.color + '66');
+        gradient.addColorStop(1, 'transparent');
+
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(x, y, glowRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw the nova star itself
+        ctx.fillStyle = star.color;
+        ctx.beginPath();
+        ctx.arc(x, y, displayRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Add sparkle effect
+        for (let i = 0; i < 4; i++) {
+          const sparkleAngle = time * 2 + (i * Math.PI) / 2;
+          const sparkleDistance = displayRadius * 1.5;
+          const sparkleX = x + Math.cos(sparkleAngle) * sparkleDistance;
+          const sparkleY = y + Math.sin(sparkleAngle) * sparkleDistance;
+          const sparkleSize = 2 + Math.sin(time * 5 + i) * 1;
+
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+          ctx.beginPath();
+          ctx.arc(sparkleX, sparkleY, sparkleSize, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Enhanced hover/pin effects
+        if (star === hoveredStar || star === Tooltip.pinnedStar) {
+          const targetRadius = displayRadius * 4;
+          const targetGradient = ctx.createRadialGradient(
+            x,
+            y,
+            targetRadius * 0.5,
+            x,
+            y,
+            targetRadius
+          );
+          targetGradient.addColorStop(0, 'rgba(255, 215, 0, 0.8)'); // Golden
+          targetGradient.addColorStop(0.5, 'rgba(255, 215, 0, 0.4)');
+          targetGradient.addColorStop(1, 'transparent');
+
+          ctx.fillStyle = targetGradient;
+          ctx.beginPath();
+          ctx.arc(x, y, targetRadius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Comet and UFO movement system
+      let movingObjects = [];
+      let ufoCount = 0;
+      const MAX_UFOS = 3;
+
+      // Create moving object from supporter data (no visible star needed)
+      function createMovingObjectFromSupporter(supporter, type) {
+        console.log(
+          `🚀 Creating ${type} for supporter:`,
+          supporter.backer.name
+        );
+
+        // Create a virtual star object for the moving object
+        const virtualStar = {
+          x: Math.random() * width, // Random starting position
+          y: Math.random() * height,
+          backer: supporter.backer,
+          radius: 2,
+          color: getSupporterColor(supporter.id),
+          twinkle: Math.random() * Math.PI * 2,
+        };
+
+        const object = {
+          star: virtualStar,
+          type: type,
+          startTime: Date.now(),
+          duration: type === 'comet' ? 180000 : 12000, // 150s for comets, 12s for UFOs
+          startX: virtualStar.x,
+          startY: virtualStar.y,
+          endX: virtualStar.x,
+          endY: virtualStar.y,
+          currentX: virtualStar.x,
+          currentY: virtualStar.y,
+          trail: [], // Store trail positions
+          maxTrailLength: type === 'comet' ? 250 : 25, // Even longer tail for dramatic effect
+          isActive: true,
+        };
+
+        // Set initial position for comets to traverse the full canvas
+        if (type === 'comet') {
+          // Pick a random edge for start, and the opposite edge for end
+          const edge = Math.floor(Math.random() * 4); // 0: top, 1: right, 2: bottom, 3: left
+          if (edge === 0) {
+            // top to bottom
+            object.startX = Math.random() * width;
+            object.startY = -100;
+            object.endX = Math.random() * width;
+            object.endY = height + 100;
+          } else if (edge === 1) {
+            // right to left
+            object.startX = width + 100;
+            object.startY = Math.random() * height;
+            object.endX = -100;
+            object.endY = Math.random() * height;
+          } else if (edge === 2) {
+            // bottom to top
+            object.startX = Math.random() * width;
+            object.startY = height + 100;
+            object.endX = Math.random() * width;
+            object.endY = -100;
+          } else if (edge === 3) {
+            // left to right
+            object.startX = -100;
+            object.startY = Math.random() * height;
+            object.endX = width + 100;
+            object.endY = Math.random() * height;
+          }
+        } else {
+          // UFOs can start from anywhere but stay within canvas bounds
+          object.startX = Math.random() * width;
+          object.startY = Math.random() * height;
+
+          // Calculate end position within canvas bounds
+          const maxDistance = 300; // Maximum distance UFO can travel
+          const angle = Math.random() * Math.PI * 2;
+          const distance = Math.random() * maxDistance;
+
+          object.endX = Math.max(
+            0,
+            Math.min(width, object.startX + Math.cos(angle) * distance)
+          );
+          object.endY = Math.max(
+            0,
+            Math.min(height, object.startY + Math.sin(angle) * distance)
+          );
+        }
+
+        object.currentX = object.startX;
+        object.currentY = object.startY;
+
+        movingObjects.push(object);
+        console.log(
+          `✅ ${type} created! Total moving objects:`,
+          movingObjects.length
+        );
+
+        // Remove after duration
+        setTimeout(() => {
+          const index = movingObjects.indexOf(object);
+          if (index > -1) {
+            movingObjects.splice(index, 1);
+            if (type === 'ufo') ufoCount--;
+            console.log(
+              `🗑️ ${type} removed. Total moving objects:`,
+              movingObjects.length
+            );
+          }
+        }, object.duration);
+
+        if (type === 'ufo') ufoCount++;
+      }
+
+      // Create moving object (comet or UFO) - kept for backward compatibility
+      function createMovingObject(star, type) {
+        const object = {
+          star: star,
+          type: type,
+          startTime: Date.now(),
+          duration: type === 'comet' ? 150000 : 12000, // 150s for comets, 12s for UFOs
+          startX: star.x,
+          startY: star.y,
+          endX: star.x,
+          endY: star.y,
+          currentX: star.x,
+          currentY: star.y,
+          trail: [], // Store trail positions
+          maxTrailLength: type === 'comet' ? 100 : 15, // Increased from 50 to 100 for longer tail
+          isActive: true,
+        };
+
+        // Set initial position for comets to traverse the full canvas
+        if (type === 'comet') {
+          // Pick a random edge for start, and the opposite edge for end
+          const edge = Math.floor(Math.random() * 4); // 0: top, 1: right, 2: bottom, 3: left
+          if (edge === 0) {
+            // top to bottom
+            object.startX = Math.random() * width;
+            object.startY = -100;
+            object.endX = Math.random() * width;
+            object.endY = height + 100;
+          } else if (edge === 1) {
+            // right to left
+            object.startX = width + 100;
+            object.startY = Math.random() * height;
+            object.endX = -100;
+            object.endY = Math.random() * height;
+          } else if (edge === 2) {
+            // bottom to top
+            object.startX = Math.random() * width;
+            object.startY = height + 100;
+            object.endX = Math.random() * width;
+            object.endY = -100;
+          } else if (edge === 3) {
+            // left to right
+            object.startX = -100;
+            object.startY = Math.random() * height;
+            object.endX = width + 100;
+            object.endY = Math.random() * height;
+          }
+        } else {
+          // UFOs can start from anywhere but stay within canvas bounds
+          object.startX = star.x;
+          object.startY = star.y;
+
+          // Calculate end position within canvas bounds
+          const maxDistance = 300; // Maximum distance UFO can travel
+          const angle = Math.random() * Math.PI * 2;
+          const distance = Math.random() * maxDistance;
+
+          object.endX = Math.max(
+            0,
+            Math.min(width, star.x + Math.cos(angle) * distance)
+          );
+          object.endY = Math.max(
+            0,
+            Math.min(height, star.y + Math.sin(angle) * distance)
+          );
+        }
+
+        object.currentX = object.startX;
+        object.currentY = object.startY;
+
+        // Remove the static star from the foreground layer
+        const foregroundLayer = layers[3];
+        const starIndex = foregroundLayer.stars.indexOf(star);
+        if (starIndex > -1) {
+          foregroundLayer.stars.splice(starIndex, 1);
+        }
+
+        movingObjects.push(object);
+
+        // Remove after duration
+        setTimeout(() => {
+          const index = movingObjects.indexOf(object);
+          if (index > -1) {
+            movingObjects.splice(index, 1);
+            if (type === 'ufo') ufoCount--;
+          }
+        }, object.duration);
+
+        if (type === 'ufo') ufoCount++;
+      }
+
+      // Update moving objects
+      function updateMovingObjects() {
+        const currentTime = Date.now();
+
+        movingObjects.forEach((object) => {
+          const elapsed = currentTime - object.startTime;
+          const progress = Math.min(elapsed / object.duration, 1);
+
+          // Smooth easing
+          const easedProgress = 1 - Math.pow(1 - progress, 3);
+
+          // Update position
+          object.currentX =
+            object.startX + (object.endX - object.startX) * easedProgress;
+          object.currentY =
+            object.startY + (object.endY - object.startY) * easedProgress;
+
+          // Add to trail
+          object.trail.push({
+            x: object.currentX,
+            y: object.currentY,
+            time: currentTime,
+          });
+
+          // Remove old trail points
+          while (object.trail.length > object.maxTrailLength) {
+            object.trail.shift();
+          }
+        });
+      }
+
+      // Draw comet with purple head and pronounced tail
+      function drawComet(ctx, object, offsetX, offsetY) {
+        // Head: smaller size, vibrant purple
+        const headSize = 6; // Reduced from 14
+        const headColor = '#b36aff';
+
+        // Apply parallax offset to current position
+        const drawX = object.currentX - offsetX;
+        const drawY = object.currentY - offsetY;
+
+        // Draw tail (trail) - make sure it's visible
+        if (object.trail.length > 1) {
+          ctx.lineCap = 'round';
+          for (let i = 0; i < object.trail.length - 1; i++) {
+            const point = object.trail[i];
+            const nextPoint = object.trail[i + 1];
+            // Tail should be widest at the far end (oldest), thinnest at the comet head (newest)
+            const alpha = i / (object.trail.length - 1);
+            const width = 2 + 12 * (1 - alpha); // Widest at the far end, thinnest at the head
+
+            ctx.strokeStyle = `rgba(179, 106, 255, ${0.2 + 0.7 * (1 - alpha)})`;
+            ctx.lineWidth = width;
+            ctx.beginPath();
+            ctx.moveTo(point.x - offsetX, point.y - offsetY);
+            ctx.lineTo(nextPoint.x - offsetX, nextPoint.y - offsetY);
+            ctx.stroke();
+          }
+        }
+
+        // Draw comet head (smaller purple blur)
+        const gradient = ctx.createRadialGradient(
+          drawX,
+          drawY,
+          0,
+          drawX,
+          drawY,
+          headSize * 2
+        );
+        gradient.addColorStop(0, headColor);
+        gradient.addColorStop(0.6, 'rgba(179, 106, 255, 0.6)');
+        gradient.addColorStop(1, 'transparent');
+
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, headSize * 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Bright purple core
+        ctx.fillStyle = headColor;
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, headSize, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Draw UFO with lights
+      function drawUFO(ctx, object, offsetX, offsetY) {
+        const time = Date.now() * 0.001;
+
+        // UFO body
+        const ufoWidth = 25;
+        const ufoHeight = 8;
+
+        // Apply parallax offset to current position
+        const drawX = object.currentX - offsetX;
+        const drawY = object.currentY - offsetY;
+
+        // Main body gradient
+        const bodyGradient = ctx.createRadialGradient(
+          drawX,
+          drawY - 2,
+          0,
+          drawX,
+          drawY - 2,
+          ufoWidth
+        );
+        bodyGradient.addColorStop(0, '#444');
+        bodyGradient.addColorStop(0.5, '#222');
+        bodyGradient.addColorStop(1, '#111');
+
+        ctx.fillStyle = bodyGradient;
+        ctx.beginPath();
+        ctx.ellipse(drawX, drawY, ufoWidth, ufoHeight, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Dome
+        const domeGradient = ctx.createRadialGradient(
+          drawX,
+          drawY - 8,
+          0,
+          drawX,
+          drawY - 8,
+          ufoWidth * 0.7
+        );
+        domeGradient.addColorStop(0, 'rgba(100, 200, 255, 0.8)');
+        domeGradient.addColorStop(0.5, 'rgba(50, 150, 255, 0.4)');
+        domeGradient.addColorStop(1, 'transparent');
+
+        ctx.fillStyle = domeGradient;
+        ctx.beginPath();
+        ctx.ellipse(
+          drawX,
+          drawY - 8,
+          ufoWidth * 0.7,
+          ufoHeight * 0.8,
+          0,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+
+        // Lights around the edge
+        const lightCount = 8;
+        for (let i = 0; i < lightCount; i++) {
+          const angle =
+            (time * 2 + (i * Math.PI * 2) / lightCount) % (Math.PI * 2);
+          const lightX = drawX + Math.cos(angle) * ufoWidth;
+          const lightY = drawY + Math.sin(angle) * ufoHeight;
+          const lightAlpha = 0.5 + 0.5 * Math.sin(time * 3 + i);
+
+          ctx.fillStyle = `rgba(255, 255, 100, ${lightAlpha})`;
+          ctx.beginPath();
+          ctx.arc(lightX, lightY, 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Beam effect (occasionally)
+        if (Math.sin(time * 0.5) > 0.7) {
+          const beamGradient = ctx.createLinearGradient(
+            drawX,
+            drawY + ufoHeight,
+            drawX,
+            drawY + 100
+          );
+          beamGradient.addColorStop(0, 'rgba(255, 255, 100, 0.3)');
+          beamGradient.addColorStop(1, 'transparent');
+
+          ctx.fillStyle = beamGradient;
+          ctx.beginPath();
+          ctx.rect(drawX - 5, drawY + ufoHeight, 10, 100);
+          ctx.fill();
+        }
+      }
+
+      // Initialize
+      // generateStars();
+      generateBackgroundStars(width, height);
+      generateSupporterStars();
+      Tooltip.preloadIcons();
+
+      // Center the view immediately (before animation starts)
+      wrapper.scrollLeft = (width - window.innerWidth) / 2;
+      wrapper.scrollTop = (height - window.innerHeight) / 2;
+
+      // Load nebula and galaxy databases first, then supporters
+      Promise.all([loadNebulaDatabase(), loadGalaxyDatabase()]).then(
+        ([nebulaData, galaxyData]) => {
+          nebulaDatabase = nebulaData;
+          galaxyDatabase = galaxyData;
+          preloadNebulaImages();
+          preloadGalaxyImages();
+          loadSupporters();
+        }
+      );
+      // Start animation
+      animate();
+
+      // Handle mouse movement for tooltips
+      canvas.addEventListener('mousemove', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        mouse.x = e.clientX - rect.left;
+        mouse.y = e.clientY - rect.top;
+      });
+
+      // Handle clicks on supporter stars
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const clickY = e.clientY - rect.top;
+
+        const scrollX = wrapper.scrollLeft;
+        const scrollY = wrapper.scrollTop;
+        const parallaxStrength = 0.8;
+
+        // Check foreground layer (supporter stars)
+        const foregroundLayer = layers[3];
+        const offsetX = scrollX * 0.9 * parallaxStrength;
+        const offsetY = scrollY * 0.9 * parallaxStrength;
+
+        let clickedStar = null;
+
+        // First check moving objects (comets and UFOs)
+        movingObjects.forEach((object) => {
+          const x = object.currentX - offsetX;
+          const y = object.currentY - offsetY;
+          const clickableRadius = 30; // Larger clickable area for moving objects
+
+          const distance = Math.sqrt((clickX - x) ** 2 + (clickY - y) ** 2);
+          if (distance < clickableRadius) {
+            clickedStar = object.star;
+            // Debug: Log when we click on a moving object
+            console.log('🎯 Clicked on moving object:', {
+              tier: object.star.backer.tier,
+              name: object.star.backer.name,
+              distance: Math.round(distance),
+              clickableRadius,
+              originalPos: { x: object.star.x, y: object.star.y },
+              currentPos: { x: object.currentX, y: object.currentY },
+              screenPos: { x, y },
+              clickPos: { x: clickX, y: clickY },
+              movingObjectsCount: movingObjects.length,
+              movingObjects: movingObjects.map((obj) => ({
+                type: obj.type,
+                name: obj.star.backer.name,
+                currentX: obj.currentX,
+                currentY: obj.currentY,
+              })),
+            });
+          }
+        });
+
+        // Then check regular stars (if no moving object was clicked)
+        if (!clickedStar) {
+          foregroundLayer.stars.forEach((star) => {
+            let x = star.x - offsetX;
+            let y = star.y - offsetY;
+            let clickableRadius = star.radius * 2;
+
+            const distance = Math.sqrt((clickX - x) ** 2 + (clickY - y) ** 2);
+            if (distance < clickableRadius) {
+              clickedStar = star;
+            }
+          });
+        }
+
+        // Handle star click
+        if (clickedStar) {
+          // Trigger supernova explosion for supernova tier
+          if (clickedStar.backer.tier === 'supernova') {
+            const scrollX = wrapper.scrollLeft;
+            const scrollY = wrapper.scrollTop;
+            const parallaxStrength = 0.8;
+            const offsetX = scrollX * 0.9 * parallaxStrength;
+            const offsetY = scrollY * 0.9 * parallaxStrength;
+            const explosionX = clickedStar.x - offsetX;
+            const explosionY = clickedStar.y - offsetY;
+            createSupernovaExplosion(explosionX, explosionY, clickedStar.color);
+          }
+
+          if (Tooltip.pinnedStar === clickedStar) {
+            // Unpin if clicking the same star
+            Tooltip.pinnedStar = null;
+          } else {
+            // Pin new star
+            Tooltip.pinnedStar = clickedStar;
+          }
+        } else {
+          // Clicked empty space, unpin
+          Tooltip.pinnedStar = null;
+        }
+      });
+
+      // Handle close button clicks
+      document.addEventListener('click', (e) => {
+        if (e.target.classList.contains('close-btn')) {
+          Tooltip.pinnedStar = null;
+        }
+      });
+
+      // After DOMContentLoaded, scroll the canvas wrapper to the bottom so the desert is visible
+      window.addEventListener('DOMContentLoaded', () => {
+        const wrapper = document.getElementById('canvas-wrapper');
+        wrapper.scrollTop = wrapper.scrollHeight;
+      });
+    </script>
+  </body>
+</html>
