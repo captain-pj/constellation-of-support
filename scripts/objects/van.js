@@ -61,17 +61,11 @@ export class Van {
     this.ctx.globalCompositeOperation = 'source-over';
     
     if (this.svgLoaded && this.svgImage) {
-      // Draw the SVG van with responsive scaling
+      // Draw the SVG van with responsive scaling based on canvas size
       const baseScale = 1.2;
-      const mobileScale = 0.3; // Much smaller for mobile
-      const isMobile = window.innerWidth < 768; // Mobile breakpoint
-      const devicePixelRatio = window.devicePixelRatio || 1;
-      
-      // Adjust scale based on device pixel ratio for mobile
-      let scale = isMobile ? mobileScale : baseScale;
-      if (isMobile && devicePixelRatio > 1) {
-        scale = scale / devicePixelRatio; // Compensate for high DPI displays
-      }
+      const mobileScale = 0.6; // Reasonable mobile scale
+      const isMobile = this.canvas.width < 1000; // Use canvas width instead of window width
+      const scale = isMobile ? mobileScale : baseScale;
       
       const scaledWidth = this.svgImage.width * scale;
       const scaledHeight = this.svgImage.height * scale;
@@ -86,7 +80,6 @@ export class Van {
         canvasWidth: this.canvas.width,
         canvasHeight: this.canvas.height,
         isMobile: isMobile,
-        devicePixelRatio: devicePixelRatio,
         scale: scale,
         svgWidth: this.svgImage.width,
         svgHeight: this.svgImage.height,
