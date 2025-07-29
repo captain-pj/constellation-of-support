@@ -53,7 +53,14 @@ export class Van {
   }
 
   draw() {
-    if (!this.isVisible) return;
+    if (!this.isVisible) {
+      console.log('Van not visible yet');
+      return;
+    }
+
+    console.log('Van is visible, attempting to draw...');
+    console.log('SVG loaded:', this.svgLoaded);
+    console.log('SVG image exists:', !!this.svgImage);
 
     this.ctx.save();
     
@@ -100,8 +107,13 @@ export class Van {
         y: this.y,
         drawX: drawX,
         drawY: drawY,
-        bounceOffset: this.bounceOffset
+        bounceOffset: this.bounceOffset,
+        isOnScreen: drawX >= 0 && drawY >= 0 && drawX + scaledWidth <= this.canvas.width && drawY + scaledHeight <= this.canvas.height
       });
+      
+      // Draw a red rectangle to show where the van should be
+      this.ctx.fillStyle = 'red';
+      this.ctx.fillRect(drawX, drawY, scaledWidth, scaledHeight);
       
       this.ctx.drawImage(
         this.svgImage,
@@ -110,8 +122,9 @@ export class Van {
         scaledWidth,
         scaledHeight
       );
+    } else {
+      console.log('SVG not loaded or image missing');
     }
-    // No fallback van - if SVG doesn't load, show nothing
     
     // Add exhaust effect
     if (Math.random() > 0.8) {
