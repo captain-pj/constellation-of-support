@@ -28,14 +28,20 @@ export class Van {
       console.error('Failed to load van SVG:', error);
       this.svgLoaded = false;
     };
-    // Try the correct path for the deployed site
-    this.svgImage.src = './scripts/objects/SVG/Artboard 109.svg';
+    // Try the assets folder path first
+    this.svgImage.src = './assets/images/van.svg';
+    
+    // If that fails, try the original path
+    setTimeout(() => {
+      if (!this.svgLoaded) {
+        this.svgImage.src = './scripts/objects/SVG/Artboard 109.svg';
+      }
+    }, 1000);
   }
 
   start() {
     setTimeout(() => {
       this.isVisible = true;
-      console.log('Van is now visible!');
     }, this.entranceDelay);
   }
 
@@ -64,8 +70,6 @@ export class Van {
       const drawX = this.x - scaledWidth / 2; // Center the van
       const drawY = this.y - scaledHeight + this.bounceOffset;
       
-      console.log('Drawing SVG van at:', drawX, drawY, 'size:', scaledWidth, 'x', scaledHeight);
-      
       // Add a background rectangle for debugging
       this.ctx.fillStyle = 'rgba(255, 0, 0, 0.3)';
       this.ctx.fillRect(drawX - 5, drawY - 5, scaledWidth + 10, scaledHeight + 10);
@@ -91,7 +95,6 @@ export class Van {
       this.ctx.shadowBlur = 0;
       
     } else {
-      console.log('Using fallback van - SVG loaded:', this.svgLoaded, 'Image:', this.svgImage);
       // Fallback to drawn van if SVG fails to load
       this.drawFallbackVan();
     }
@@ -110,27 +113,34 @@ export class Van {
     const drawX = this.x - this.width / 2;
     const drawY = this.y - this.height + this.bounceOffset;
     
+    // Make the fallback van much larger
+    const scale = 2;
+    const scaledWidth = this.width * scale;
+    const scaledHeight = this.height * scale;
+    const scaledDrawX = this.x - scaledWidth / 2;
+    const scaledDrawY = this.y - scaledHeight + this.bounceOffset;
+    
     // Van body
     this.ctx.fillStyle = '#4a90e2';
-    this.ctx.fillRect(drawX, drawY, this.width, this.height);
+    this.ctx.fillRect(scaledDrawX, scaledDrawY, scaledWidth, scaledHeight);
     
     // Van roof
     this.ctx.fillStyle = '#357abd';
-    this.ctx.fillRect(drawX + 5, drawY - 15, this.width - 10, 15);
+    this.ctx.fillRect(scaledDrawX + 10, scaledDrawY - 30, scaledWidth - 20, 30);
     
     // Windows
     this.ctx.fillStyle = '#87ceeb';
-    this.ctx.fillRect(drawX + 8, drawY - 12, 12, 8);
-    this.ctx.fillRect(drawX + 25, drawY - 12, 12, 8);
+    this.ctx.fillRect(scaledDrawX + 16, scaledDrawY - 24, 24, 16);
+    this.ctx.fillRect(scaledDrawX + 50, scaledDrawY - 24, 24, 16);
     
     // Headlights
     this.ctx.fillStyle = '#ffff99';
-    this.ctx.fillRect(drawX + this.width - 5, drawY + 5, 3, 8);
-    this.ctx.fillRect(drawX + this.width - 5, drawY + 17, 3, 8);
+    this.ctx.fillRect(scaledDrawX + scaledWidth - 10, scaledDrawY + 10, 6, 16);
+    this.ctx.fillRect(scaledDrawX + scaledWidth - 10, scaledDrawY + 34, 6, 16);
     
     // Wheels
-    this.drawWheel(drawX + 12, drawY + this.height - 5);
-    this.drawWheel(drawX + this.width - 12, drawY + this.height - 5);
+    this.drawWheel(scaledDrawX + 24, scaledDrawY + scaledHeight - 10);
+    this.drawWheel(scaledDrawX + scaledWidth - 24, scaledDrawY + scaledHeight - 10);
   }
 
   drawWheel(x, y) {
