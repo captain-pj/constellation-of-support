@@ -63,7 +63,7 @@ export class Van {
     if (this.svgLoaded && this.svgImage) {
       // Draw the SVG van with responsive scaling based on canvas size
       const baseScale = 1.2;
-      const mobileScale = 0.6; // Reasonable mobile scale
+      const mobileScale = 0.3; // Much smaller for mobile (was 0.6)
       const isMobile = this.canvas.width < 1000; // Use canvas width instead of window width
       const scale = isMobile ? mobileScale : baseScale;
       
