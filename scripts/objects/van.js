@@ -86,10 +86,6 @@ export class Van {
       const drawX = this.x - scaledWidth / 2; // Center the van
       const drawY = this.y - scaledHeight + this.bounceOffset;
       
-      // Use darker blend mode for night scene
-      this.ctx.globalCompositeOperation = 'multiply';
-      this.ctx.globalAlpha = 0.7; // Slightly darker
-      
       this.ctx.drawImage(
         this.svgImage,
         drawX,
@@ -97,17 +93,6 @@ export class Van {
         scaledWidth,
         scaledHeight
       );
-      
-      // Reset blend mode
-      this.ctx.globalCompositeOperation = 'source-over';
-      this.ctx.globalAlpha = 1.0;
-      
-      // Add headlight glow only at the front
-      this.ctx.shadowColor = 'rgba(255, 255, 200, 0.4)';
-      this.ctx.shadowBlur = 15;
-      this.ctx.fillStyle = 'rgba(255, 255, 200, 0.2)';
-      this.ctx.fillRect(drawX + scaledWidth - 20, drawY + scaledHeight * 0.3, 25, scaledHeight * 0.4);
-      this.ctx.shadowBlur = 0;
       
     } else {
       // Fallback to drawn van if SVG fails to load
@@ -135,34 +120,27 @@ export class Van {
     const scaledDrawX = this.x - scaledWidth / 2;
     const scaledDrawY = this.y - scaledHeight + this.bounceOffset;
     
-    // Van body (darker for night scene)
-    this.ctx.fillStyle = '#2a4a6a'; // Darker blue
+    // Van body (original bright colors)
+    this.ctx.fillStyle = '#4a90e2';
     this.ctx.fillRect(scaledDrawX, scaledDrawY, scaledWidth, scaledHeight);
     
-    // Van roof (darker)
-    this.ctx.fillStyle = '#1a3a5a'; // Darker blue
+    // Van roof
+    this.ctx.fillStyle = '#357abd';
     this.ctx.fillRect(scaledDrawX + 10, scaledDrawY - 30, scaledWidth - 20, 30);
     
-    // Windows (darker but still visible)
-    this.ctx.fillStyle = '#4a6a8a'; // Darker but still blue
+    // Windows
+    this.ctx.fillStyle = '#87ceeb';
     this.ctx.fillRect(scaledDrawX + 16, scaledDrawY - 24, 24, 16);
     this.ctx.fillRect(scaledDrawX + 50, scaledDrawY - 24, 24, 16);
     
-    // Headlights (brighter for contrast)
-    this.ctx.fillStyle = '#ffffaa'; // Warmer yellow
+    // Headlights
+    this.ctx.fillStyle = '#ffff99';
     this.ctx.fillRect(scaledDrawX + scaledWidth - 10, scaledDrawY + 10, 6, 16);
     this.ctx.fillRect(scaledDrawX + scaledWidth - 10, scaledDrawY + 34, 6, 16);
     
     // Wheels
     this.drawWheel(scaledDrawX + 24, scaledDrawY + scaledHeight - 10);
     this.drawWheel(scaledDrawX + scaledWidth - 24, scaledDrawY + scaledHeight - 10);
-    
-    // Add headlight glow for fallback van
-    this.ctx.shadowColor = 'rgba(255, 255, 200, 0.4)';
-    this.ctx.shadowBlur = 15;
-    this.ctx.fillStyle = 'rgba(255, 255, 200, 0.2)';
-    this.ctx.fillRect(scaledDrawX + scaledWidth - 15, scaledDrawY + 5, 20, scaledHeight - 10);
-    this.ctx.shadowBlur = 0;
   }
 
   drawWheel(x, y) {
