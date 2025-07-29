@@ -3,7 +3,7 @@ export class Van {
     this.canvas = canvas;
     this.ctx = ctx;
     this.x = canvas.width / 2; // Center of screen
-    this.y = canvas.height - 20; // Near bottom but within canvas bounds
+    this.y = canvas.height + 40; // At the very bottom of the screen
     this.width = 100;
     this.height = 60;
     this.bounceOffset = 0;
@@ -53,14 +53,7 @@ export class Van {
   }
 
   draw() {
-    if (!this.isVisible) {
-      console.log('Van not visible yet');
-      return;
-    }
-
-    console.log('Van is visible, attempting to draw...');
-    console.log('SVG loaded:', this.svgLoaded);
-    console.log('SVG image exists:', !!this.svgImage);
+    if (!this.isVisible) return;
 
     this.ctx.save();
     
@@ -90,31 +83,6 @@ export class Van {
       const drawX = this.x - scaledWidth / 2; // Center the van horizontally
       const drawY = this.y - scaledHeight + this.bounceOffset; // At bottom with bounce
       
-      // Debug logging
-      console.log('Van Debug:', {
-        windowWidth: window.innerWidth,
-        canvasWidth: this.canvas.width,
-        canvasHeight: this.canvas.height,
-        isMobile: isMobile,
-        isSafari: isSafari,
-        userAgent: navigator.userAgent,
-        scale: scale,
-        svgWidth: this.svgImage.width,
-        svgHeight: this.svgImage.height,
-        scaledWidth: scaledWidth,
-        scaledHeight: scaledHeight,
-        x: this.x,
-        y: this.y,
-        drawX: drawX,
-        drawY: drawY,
-        bounceOffset: this.bounceOffset,
-        isOnScreen: drawX >= 0 && drawY >= 0 && drawX + scaledWidth <= this.canvas.width && drawY + scaledHeight <= this.canvas.height
-      });
-      
-      // Draw a red rectangle to show where the van should be
-      this.ctx.fillStyle = 'red';
-      this.ctx.fillRect(drawX, drawY, scaledWidth, scaledHeight);
-      
       this.ctx.drawImage(
         this.svgImage,
         drawX,
@@ -122,8 +90,6 @@ export class Van {
         scaledWidth,
         scaledHeight
       );
-    } else {
-      console.log('SVG not loaded or image missing');
     }
     
     // Add exhaust effect
