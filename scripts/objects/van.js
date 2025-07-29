@@ -75,8 +75,12 @@ export class Van {
     this.ctx.globalCompositeOperation = 'source-over';
     
     if (this.svgLoaded && this.svgImage) {
-      // Draw the SVG van
-      const scale = 1.2; // Much larger scale (was 0.08)
+      // Draw the SVG van with responsive scaling
+      const baseScale = 1.2;
+      const mobileScale = 0.4; // Much smaller for mobile
+      const isMobile = window.innerWidth < 768; // Mobile breakpoint
+      const scale = isMobile ? mobileScale : baseScale;
+      
       const scaledWidth = this.svgImage.width * scale;
       const scaledHeight = this.svgImage.height * scale;
       
