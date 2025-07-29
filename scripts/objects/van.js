@@ -63,7 +63,7 @@ export class Van {
     if (this.svgLoaded && this.svgImage) {
       // Draw the SVG van with responsive scaling based on window size
       const baseScale = 1.2;
-      const mobileScale = 0.8; // Bigger for mobile Chrome/Firefox (was 0.3)
+      const mobileScale = 1.2; // Bigger for mobile Chrome/Firefox (was 0.3)
       const safariScale = 0.15; // Much smaller for Safari
       const isMobile = window.innerWidth < 768; // Use window width for mobile detection
       const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
@@ -81,7 +81,12 @@ export class Van {
       
       // Calculate position with bounce - ensure it's at the bottom and on screen
       const drawX = this.x - scaledWidth / 2; // Center the van horizontally
-      const drawY = this.y - scaledHeight + this.bounceOffset; // At bottom with bounce
+      let drawY = this.y - scaledHeight + this.bounceOffset; // At bottom with bounce
+      
+      // Safari-specific positioning - move van lower
+      if (isSafari) {
+        drawY += 60; // Move van 60 pixels lower on Safari
+      }
       
       this.ctx.drawImage(
         this.svgImage,
