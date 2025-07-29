@@ -33,6 +33,7 @@ export class Van {
   start() {
     setTimeout(() => {
       this.isVisible = true;
+      console.log('Van is now visible!');
     }, this.entranceDelay);
   }
 
@@ -52,6 +53,7 @@ export class Van {
       this.isVisible = false;
       setTimeout(() => {
         this.isVisible = true;
+        console.log('Van reappeared!');
       }, Math.random() * 5000 + 2000); // 2-7 seconds delay
     }
   }
@@ -61,11 +63,18 @@ export class Van {
 
     this.ctx.save();
     
+    // Set global composite operation to ensure van is on top
+    this.ctx.globalCompositeOperation = 'source-over';
+    
     if (this.svgLoaded && this.svgImage) {
       // Draw the SVG van
-      const scale = 0.03; // Scale down the large SVG
+      const scale = 0.05; // Increased scale to make it more visible
       const scaledWidth = this.svgImage.width * scale;
       const scaledHeight = this.svgImage.height * scale;
+      
+      // Add a background rectangle for debugging
+      this.ctx.fillStyle = 'rgba(255, 0, 0, 0.3)';
+      this.ctx.fillRect(this.x - 5, this.y - scaledHeight + this.height - 5, scaledWidth + 10, scaledHeight + 10);
       
       this.ctx.drawImage(
         this.svgImage,
@@ -76,8 +85,8 @@ export class Van {
       );
       
       // Add some glow effect
-      this.ctx.shadowColor = 'rgba(155, 176, 255, 0.3)';
-      this.ctx.shadowBlur = 10;
+      this.ctx.shadowColor = 'rgba(155, 176, 255, 0.5)';
+      this.ctx.shadowBlur = 15;
       this.ctx.drawImage(
         this.svgImage,
         this.x,
@@ -94,8 +103,8 @@ export class Van {
     
     // Add exhaust effect
     if (Math.random() > 0.7) {
-      this.ctx.fillStyle = 'rgba(100, 100, 100, 0.6)';
-      this.ctx.fillRect(this.x - 5, this.y + 10, 8, 3);
+      this.ctx.fillStyle = 'rgba(100, 100, 100, 0.8)';
+      this.ctx.fillRect(this.x - 8, this.y + 10, 10, 4);
     }
     
     this.ctx.restore();

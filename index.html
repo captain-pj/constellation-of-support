@@ -1012,10 +1012,11 @@
         drawDesert(ctx, width, height);
         updateDesertScroll();
 
-        // Update and draw van
+        requestAnimationFrame(animate);
+
+        // Update and draw van LAST to ensure it's on top
         van.update();
         van.draw();
-        requestAnimationFrame(animate);
       }
 
       // Load nebula database
