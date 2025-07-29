@@ -10,6 +10,24 @@ export class Van {
     this.wheelRotation = 0;
     this.isVisible = false;
     this.entranceDelay = 3000; // 3 seconds delay before van appears
+    this.svgImage = null;
+    this.svgLoaded = false;
+    
+    // Load the SVG
+    this.loadSVG();
+  }
+
+  loadSVG() {
+    this.svgImage = new Image();
+    this.svgImage.onload = () => {
+      this.svgLoaded = true;
+      console.log('Van SVG loaded successfully');
+    };
+    this.svgImage.onerror = (error) => {
+      console.error('Failed to load van SVG:', error);
+      this.svgLoaded = false;
+    };
+    this.svgImage.src = './scripts/objects/SVG/Artboard 109.svg';
   }
 
   start() {
@@ -43,6 +61,47 @@ export class Van {
 
     this.ctx.save();
     
+    if (this.svgLoaded && this.svgImage) {
+      // Draw the SVG van
+      const scale = 0.03; // Scale down the large SVG
+      const scaledWidth = this.svgImage.width * scale;
+      const scaledHeight = this.svgImage.height * scale;
+      
+      this.ctx.drawImage(
+        this.svgImage,
+        this.x,
+        this.y - scaledHeight + this.height, // Adjust Y to align with ground
+        scaledWidth,
+        scaledHeight
+      );
+      
+      // Add some glow effect
+      this.ctx.shadowColor = 'rgba(155, 176, 255, 0.3)';
+      this.ctx.shadowBlur = 10;
+      this.ctx.drawImage(
+        this.svgImage,
+        this.x,
+        this.y - scaledHeight + this.height,
+        scaledWidth,
+        scaledHeight
+      );
+      this.ctx.shadowBlur = 0;
+      
+    } else {
+      // Fallback to drawn van if SVG fails to load
+      this.drawFallbackVan();
+    }
+    
+    // Add exhaust effect
+    if (Math.random() > 0.7) {
+      this.ctx.fillStyle = 'rgba(100, 100, 100, 0.6)';
+      this.ctx.fillRect(this.x - 5, this.y + 10, 8, 3);
+    }
+    
+    this.ctx.restore();
+  }
+
+  drawFallbackVan() {
     // Van body
     this.ctx.fillStyle = '#4a90e2';
     this.ctx.fillRect(this.x, this.y, this.width, this.height);
@@ -64,14 +123,6 @@ export class Van {
     // Wheels
     this.drawWheel(this.x + 12, this.y + this.height - 5);
     this.drawWheel(this.x + this.width - 12, this.y + this.height - 5);
-    
-    // Exhaust effect
-    if (Math.random() > 0.7) {
-      this.ctx.fillStyle = 'rgba(100, 100, 100, 0.6)';
-      this.ctx.fillRect(this.x - 5, this.y + 10, 8, 3);
-    }
-    
-    this.ctx.restore();
   }
 
   drawWheel(x, y) {
