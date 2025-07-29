@@ -85,7 +85,7 @@ export class Van {
       
       // Safari-specific positioning - move van lower
       if (isSafari) {
-        drawY += 30; // Move van 30 pixels lower on Safari (was 60)
+        drawY += 20; // Move van 30 pixels lower on Safari (was 60)
       }
       
       this.ctx.drawImage(
