@@ -10,7 +10,7 @@ export class Van {
     this.bounceSpeed = 0.005; // Much slower bouncing
     this.bounceAmount = 3;
     this.isVisible = false;
-    this.entranceDelay = 2000; // 2 seconds delay before van appears
+    this.entranceDelay = 0; // 2 seconds delay before van appears
     this.svgImage = null;
     this.svgLoaded = false;
     this.bumpTime = 0;
@@ -78,7 +78,7 @@ export class Van {
     
     if (this.svgLoaded && this.svgImage) {
       // Draw the SVG van
-      const scale = 1; // Much larger scale (was 0.08)
+      const scale = 1.2; // Much larger scale (was 0.08)
       const scaledWidth = this.svgImage.width * scale;
       const scaledHeight = this.svgImage.height * scale;
       
@@ -102,16 +102,11 @@ export class Van {
       this.ctx.globalCompositeOperation = 'source-over';
       this.ctx.globalAlpha = 1.0;
       
-      // Add subtle glow for headlights
-      this.ctx.shadowColor = 'rgba(255, 255, 200, 0.3)';
-      this.ctx.shadowBlur = 20;
-      this.ctx.drawImage(
-        this.svgImage,
-        drawX,
-        drawY,
-        scaledWidth,
-        scaledHeight
-      );
+      // Add headlight glow only at the front
+      this.ctx.shadowColor = 'rgba(255, 255, 200, 0.4)';
+      this.ctx.shadowBlur = 15;
+      this.ctx.fillStyle = 'rgba(255, 255, 200, 0.2)';
+      this.ctx.fillRect(drawX + scaledWidth - 20, drawY + scaledHeight * 0.3, 25, scaledHeight * 0.4);
       this.ctx.shadowBlur = 0;
       
     } else {
@@ -161,6 +156,13 @@ export class Van {
     // Wheels
     this.drawWheel(scaledDrawX + 24, scaledDrawY + scaledHeight - 10);
     this.drawWheel(scaledDrawX + scaledWidth - 24, scaledDrawY + scaledHeight - 10);
+    
+    // Add headlight glow for fallback van
+    this.ctx.shadowColor = 'rgba(255, 255, 200, 0.4)';
+    this.ctx.shadowBlur = 15;
+    this.ctx.fillStyle = 'rgba(255, 255, 200, 0.2)';
+    this.ctx.fillRect(scaledDrawX + scaledWidth - 15, scaledDrawY + 5, 20, scaledHeight - 10);
+    this.ctx.shadowBlur = 0;
   }
 
   drawWheel(x, y) {
