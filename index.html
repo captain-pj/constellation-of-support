@@ -1042,6 +1042,12 @@
             console.log('Loaded', supporters.length, 'supporters from JSON');
             const foregroundLayer = layers[3]; // Foreground layer
 
+            // Handle empty supporters array
+            if (supporters.length === 0) {
+              console.log('No supporters found - showing empty starfield');
+              return;
+            }
+
             // Find the bounds of all supporter coordinates
             let minX = Infinity,
               maxX = -Infinity,
