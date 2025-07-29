@@ -48,8 +48,29 @@
       const height = 1200;
       canvas.width = width;
       canvas.height = height;
-      canvas.style.width = width + 'px';
-      canvas.style.height = height + 'px';
+
+      // Responsive canvas sizing for mobile
+      function setCanvasSize() {
+        const isMobile = window.innerWidth < 768;
+        if (isMobile) {
+          // Scale down canvas for mobile
+          const scale =
+            Math.min(window.innerWidth / width, window.innerHeight / height) *
+            0.8;
+          canvas.style.width = width * scale + 'px';
+          canvas.style.height = height * scale + 'px';
+        } else {
+          // Full size for desktop
+          canvas.style.width = width + 'px';
+          canvas.style.height = height + 'px';
+        }
+      }
+
+      // Set initial size
+      setCanvasSize();
+
+      // Update size on resize
+      window.addEventListener('resize', setCanvasSize);
 
       // Parallax layers
       layers.push({ stars: [], depth: 0.9, name: 'foreground' });
@@ -1881,6 +1902,9 @@
           if (viewport) {
             viewport.setAttribute('content', viewport.content);
           }
+
+          // Update canvas size
+          setCanvasSize();
 
           // Ensure proper scroll position after orientation change
           setTimeout(() => {
