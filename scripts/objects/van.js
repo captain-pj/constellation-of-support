@@ -3,7 +3,7 @@ export class Van {
     this.canvas = canvas;
     this.ctx = ctx;
     this.x = canvas.width / 2; // Center of screen
-    this.y = canvas.height - 100; // Near bottom
+    this.y = canvas.height; // Near bottom
     this.width = 60;
     this.height = 30;
     this.bounceOffset = 0;
@@ -13,6 +13,8 @@ export class Van {
     this.entranceDelay = 2000; // 2 seconds delay before van appears
     this.svgImage = null;
     this.svgLoaded = false;
+    this.bumpTime = 0;
+    this.lastBump = 0;
     
     // Load the SVG
     this.loadSVG();
@@ -48,8 +50,22 @@ export class Van {
   update() {
     if (!this.isVisible) return;
 
-    // Bouncing animation
-    this.bounceOffset = Math.sin(Date.now() * this.bounceSpeed) * this.bounceAmount;
+    // Bumpy animation instead of smooth sine wave
+    this.bumpTime += 0.02;
+    
+    // Create random bumps at irregular intervals
+    if (Math.random() < 0.1) { // 10% chance each frame
+      this.lastBump = Math.random() * 8 - 4; // Random bump between -4 and +4
+    }
+    
+    // Smoothly return to center with some randomness
+    this.bounceOffset = this.lastBump * Math.exp(-this.bumpTime * 0.1) + 
+                       (Math.random() - 0.5) * 2; // Add small random jitter
+    
+    // Reset bump time occasionally
+    if (this.bumpTime > 50) {
+      this.bumpTime = 0;
+    }
   }
 
   draw() {
@@ -62,7 +78,7 @@ export class Van {
     
     if (this.svgLoaded && this.svgImage) {
       // Draw the SVG van
-      const scale = 0.4; // Much larger scale (was 0.08)
+      const scale = 1; // Much larger scale (was 0.08)
       const scaledWidth = this.svgImage.width * scale;
       const scaledHeight = this.svgImage.height * scale;
       
@@ -70,10 +86,7 @@ export class Van {
       const drawX = this.x - scaledWidth / 2; // Center the van
       const drawY = this.y - scaledHeight + this.bounceOffset;
       
-      // Add a background rectangle for debugging
-      this.ctx.fillStyle = 'rgba(255, 0, 0, 0.3)';
-      this.ctx.fillRect(drawX - 5, drawY - 5, scaledWidth + 10, scaledHeight + 10);
-      
+     
       this.ctx.drawImage(
         this.svgImage,
         drawX,
@@ -82,17 +95,6 @@ export class Van {
         scaledHeight
       );
       
-      // Add some glow effect
-      this.ctx.shadowColor = 'rgba(155, 176, 255, 0.5)';
-      this.ctx.shadowBlur = 15;
-      this.ctx.drawImage(
-        this.svgImage,
-        drawX,
-        drawY,
-        scaledWidth,
-        scaledHeight
-      );
-      this.ctx.shadowBlur = 0;
       
     } else {
       // Fallback to drawn van if SVG fails to load
