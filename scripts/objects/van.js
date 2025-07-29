@@ -8,7 +8,7 @@ export class Van {
     this.height = 30;
     this.bounceOffset = 0;
     this.bounceSpeed = 0.01; // Much slower bouncing
-    this.bounceAmount = 2;
+    this.bounceAmount = 3;
     this.isVisible = false;
     this.entranceDelay = 0; // 2 seconds delay before van appears
     this.svgImage = null;
@@ -50,15 +50,15 @@ export class Van {
   update() {
     if (!this.isVisible) return;
     
-    this.bumpTime += 0.02;
+    this.bumpTime += 0.01; // Slower animation (was 0.02)
     
-    // Random bumps
-    if (Math.random() < 0.1) {
-      this.lastBump = Math.random() * 8 - 4;
+    // Random bumps - less frequent and less intense
+    if (Math.random() < 0.05) { // Less frequent (was 0.1)
+      this.lastBump = Math.random() * 4 - 2; // Smaller bumps (was 8 - 4)
     }
     
-    // Bounce with exponential decay
-    this.bounceOffset = this.lastBump * Math.exp(-this.bumpTime * 0.1) + (Math.random() - 0.5) * 2;
+    // Bounce with exponential decay - reduce constant vibration
+    this.bounceOffset = this.lastBump * Math.exp(-this.bumpTime * 0.1) + (Math.random() - 0.5) * 0.5; // Much less jitter (was 2)
     
     // Reset bump time periodically
     if (this.bumpTime > 50) {
