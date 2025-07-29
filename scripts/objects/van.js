@@ -86,6 +86,10 @@ export class Van {
       const drawX = this.x - scaledWidth / 2; // Center the van
       const drawY = this.y - scaledHeight + this.bounceOffset;
       
+      // Use darker blend mode for night scene
+      this.ctx.globalCompositeOperation = 'multiply';
+      this.ctx.globalAlpha = 0.7; // Slightly darker
+      
       this.ctx.drawImage(
         this.svgImage,
         drawX,
@@ -94,9 +98,9 @@ export class Van {
         scaledHeight
       );
       
-      // Add dark overlay for night scene
-      this.ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
-      this.ctx.fillRect(drawX, drawY, scaledWidth, scaledHeight);
+      // Reset blend mode
+      this.ctx.globalCompositeOperation = 'source-over';
+      this.ctx.globalAlpha = 1.0;
       
       // Add subtle glow for headlights
       this.ctx.shadowColor = 'rgba(255, 255, 200, 0.3)';
@@ -157,10 +161,6 @@ export class Van {
     // Wheels
     this.drawWheel(scaledDrawX + 24, scaledDrawY + scaledHeight - 10);
     this.drawWheel(scaledDrawX + scaledWidth - 24, scaledDrawY + scaledHeight - 10);
-    
-    // Add dark overlay for night scene
-    this.ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
-    this.ctx.fillRect(scaledDrawX, scaledDrawY, scaledWidth, scaledHeight);
   }
 
   drawWheel(x, y) {
