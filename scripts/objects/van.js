@@ -3,7 +3,7 @@ export class Van {
     this.canvas = canvas;
     this.ctx = ctx;
     this.x = canvas.width / 2; // Center of screen
-    this.y = canvas.height + 40; // At the very bottom of the screen
+    this.y = canvas.height - 20; // Near bottom but within canvas bounds
     this.width = 100;
     this.height = 60;
     this.bounceOffset = 0;
@@ -68,11 +68,11 @@ export class Van {
     this.ctx.globalCompositeOperation = 'source-over';
     
     if (this.svgLoaded && this.svgImage) {
-      // Draw the SVG van with responsive scaling based on canvas size
+      // Draw the SVG van with responsive scaling based on window size
       const baseScale = 1.2;
       const mobileScale = 0.8; // Bigger for mobile Chrome/Firefox (was 0.3)
       const safariScale = 0.15; // Much smaller for Safari
-      const isMobile = this.canvas.width < 1000; // Use canvas width instead of window width
+      const isMobile = window.innerWidth < 768; // Use window width for mobile detection
       const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
       
       // Determine scale based on browser and device
@@ -86,7 +86,7 @@ export class Van {
       const scaledWidth = this.svgImage.width * scale;
       const scaledHeight = this.svgImage.height * scale;
       
-      // Calculate position with bounce - ensure it's at the bottom
+      // Calculate position with bounce - ensure it's at the bottom and on screen
       const drawX = this.x - scaledWidth / 2; // Center the van horizontally
       const drawY = this.y - scaledHeight + this.bounceOffset; // At bottom with bounce
       
