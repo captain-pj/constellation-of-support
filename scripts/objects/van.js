@@ -21,13 +21,22 @@ export class Van {
     this.svgImage = new Image();
     this.svgImage.onload = () => {
       this.svgLoaded = true;
-      console.log('Van SVG loaded successfully');
+      console.log('Van SVG loaded successfully', this.svgImage.width, 'x', this.svgImage.height);
     };
     this.svgImage.onerror = (error) => {
       console.error('Failed to load van SVG:', error);
       this.svgLoaded = false;
     };
-    this.svgImage.src = './scripts/objects/SVG/Artboard 109.svg';
+    // Try different path formats
+    this.svgImage.src = '/scripts/objects/SVG/Artboard 109.svg';
+    
+    // If that fails, try relative path
+    setTimeout(() => {
+      if (!this.svgLoaded) {
+        console.log('Trying alternative SVG path...');
+        this.svgImage.src = './scripts/objects/SVG/Artboard 109.svg';
+      }
+    }, 1000);
   }
 
   start() {
@@ -72,6 +81,8 @@ export class Van {
       const scaledWidth = this.svgImage.width * scale;
       const scaledHeight = this.svgImage.height * scale;
       
+      console.log('Drawing SVG van at:', this.x, this.y, 'size:', scaledWidth, 'x', scaledHeight);
+      
       // Add a background rectangle for debugging
       this.ctx.fillStyle = 'rgba(255, 0, 0, 0.3)';
       this.ctx.fillRect(this.x - 5, this.y - scaledHeight + this.height - 5, scaledWidth + 10, scaledHeight + 10);
@@ -97,6 +108,7 @@ export class Van {
       this.ctx.shadowBlur = 0;
       
     } else {
+      console.log('Using fallback van - SVG loaded:', this.svgLoaded, 'Image:', this.svgImage);
       // Fallback to drawn van if SVG fails to load
       this.drawFallbackVan();
     }
