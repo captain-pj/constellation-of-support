@@ -7,7 +7,7 @@ export class Van {
     this.width = 60;
     this.height = 30;
     this.bounceOffset = 0;
-    this.bounceSpeed = 0.05;
+    this.bounceSpeed = 0.005; // Much slower bouncing
     this.bounceAmount = 3;
     this.isVisible = false;
     this.entranceDelay = 2000; // 2 seconds delay before van appears
@@ -62,7 +62,7 @@ export class Van {
     
     if (this.svgLoaded && this.svgImage) {
       // Draw the SVG van
-      const scale = 0.08; // Much larger scale
+      const scale = 0.4; // Much larger scale (was 0.08)
       const scaledWidth = this.svgImage.width * scale;
       const scaledHeight = this.svgImage.height * scale;
       
@@ -114,7 +114,7 @@ export class Van {
     const drawY = this.y - this.height + this.bounceOffset;
     
     // Make the fallback van much larger
-    const scale = 2;
+    const scale = 8; // Much larger scale (was 2)
     const scaledWidth = this.width * scale;
     const scaledHeight = this.height * scale;
     const scaledDrawX = this.x - scaledWidth / 2;
