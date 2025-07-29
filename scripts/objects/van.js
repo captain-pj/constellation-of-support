@@ -3,12 +3,12 @@ export class Van {
     this.canvas = canvas;
     this.ctx = ctx;
     this.x = canvas.width / 2; // Center of screen
-    this.y = canvas.height + 30; // Near bottom
+    this.y = canvas.height + 40; // Near bottom
     this.width = 60;
     this.height = 30;
     this.bounceOffset = 0;
-    this.bounceSpeed = 0.005; // Much slower bouncing
-    this.bounceAmount = 3;
+    this.bounceSpeed = 0.01; // Much slower bouncing
+    this.bounceAmount = 2;
     this.isVisible = false;
     this.entranceDelay = 0; // 2 seconds delay before van appears
     this.svgImage = null;
@@ -49,20 +49,18 @@ export class Van {
 
   update() {
     if (!this.isVisible) return;
-
-    // Bumpy animation instead of smooth sine wave
+    
     this.bumpTime += 0.02;
     
-    // Create random bumps at irregular intervals
-    if (Math.random() < 0.1) { // 10% chance each frame
-      this.lastBump = Math.random() * 8 - 4; // Random bump between -4 and +4
+    // Random bumps
+    if (Math.random() < 0.1) {
+      this.lastBump = Math.random() * 8 - 4;
     }
     
-    // Smoothly return to center with some randomness
-    this.bounceOffset = this.lastBump * Math.exp(-this.bumpTime * 0.1) + 
-                       (Math.random() - 0.5) * 2; // Add small random jitter
+    // Bounce with exponential decay
+    this.bounceOffset = this.lastBump * Math.exp(-this.bumpTime * 0.1) + (Math.random() - 0.5) * 2;
     
-    // Reset bump time occasionally
+    // Reset bump time periodically
     if (this.bumpTime > 50) {
       this.bumpTime = 0;
     }
@@ -93,77 +91,13 @@ export class Van {
         scaledWidth,
         scaledHeight
       );
-      
-    } else {
-      // Fallback to drawn van if SVG fails to load
-      this.drawFallbackVan();
     }
+    // No fallback van - if SVG doesn't load, show nothing
     
     // Add exhaust effect
     if (Math.random() > 0.8) {
       this.ctx.fillStyle = 'rgba(100, 100, 100, 0.8)';
       this.ctx.fillRect(this.x - 15, this.y + 10, 12, 4);
-    }
-    
-    this.ctx.restore();
-  }
-
-  drawFallbackVan() {
-    // Calculate position with bounce
-    const drawX = this.x - this.width / 2;
-    const drawY = this.y - this.height + this.bounceOffset;
-    
-    // Make the fallback van much larger
-    const scale = 8; // Much larger scale (was 2)
-    const scaledWidth = this.width * scale;
-    const scaledHeight = this.height * scale;
-    const scaledDrawX = this.x - scaledWidth / 2;
-    const scaledDrawY = this.y - scaledHeight + this.bounceOffset;
-    
-    // Van body (original bright colors)
-    this.ctx.fillStyle = '#4a90e2';
-    this.ctx.fillRect(scaledDrawX, scaledDrawY, scaledWidth, scaledHeight);
-    
-    // Van roof
-    this.ctx.fillStyle = '#357abd';
-    this.ctx.fillRect(scaledDrawX + 10, scaledDrawY - 30, scaledWidth - 20, 30);
-    
-    // Windows
-    this.ctx.fillStyle = '#87ceeb';
-    this.ctx.fillRect(scaledDrawX + 16, scaledDrawY - 24, 24, 16);
-    this.ctx.fillRect(scaledDrawX + 50, scaledDrawY - 24, 24, 16);
-    
-    // Headlights
-    this.ctx.fillStyle = '#ffff99';
-    this.ctx.fillRect(scaledDrawX + scaledWidth - 10, scaledDrawY + 10, 6, 16);
-    this.ctx.fillRect(scaledDrawX + scaledWidth - 10, scaledDrawY + 34, 6, 16);
-    
-    // Wheels
-    this.drawWheel(scaledDrawX + 24, scaledDrawY + scaledHeight - 10);
-    this.drawWheel(scaledDrawX + scaledWidth - 24, scaledDrawY + scaledHeight - 10);
-  }
-
-  drawWheel(x, y) {
-    this.ctx.save();
-    this.ctx.translate(x, y);
-    
-    // Wheel rim
-    this.ctx.fillStyle = '#333';
-    this.ctx.beginPath();
-    this.ctx.arc(0, 0, 8, 0, Math.PI * 2);
-    this.ctx.fill();
-    
-    // Wheel spokes
-    this.ctx.strokeStyle = '#666';
-    this.ctx.lineWidth = 2;
-    for (let i = 0; i < 4; i++) {
-      this.ctx.save();
-      this.ctx.rotate((Math.PI / 2) * i);
-      this.ctx.beginPath();
-      this.ctx.moveTo(-6, 0);
-      this.ctx.lineTo(6, 0);
-      this.ctx.stroke();
-      this.ctx.restore();
     }
     
     this.ctx.restore();
