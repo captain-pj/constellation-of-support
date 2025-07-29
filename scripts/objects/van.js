@@ -3,7 +3,7 @@ export class Van {
     this.canvas = canvas;
     this.ctx = ctx;
     this.x = canvas.width / 2; // Center of screen
-    this.y = canvas.height; // Near bottom
+    this.y = canvas.height + 30; // Near bottom
     this.width = 60;
     this.height = 30;
     this.bounceOffset = 0;
@@ -86,7 +86,6 @@ export class Van {
       const drawX = this.x - scaledWidth / 2; // Center the van
       const drawY = this.y - scaledHeight + this.bounceOffset;
       
-     
       this.ctx.drawImage(
         this.svgImage,
         drawX,
@@ -95,6 +94,21 @@ export class Van {
         scaledHeight
       );
       
+      // Add dark overlay for night scene
+      this.ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+      this.ctx.fillRect(drawX, drawY, scaledWidth, scaledHeight);
+      
+      // Add subtle glow for headlights
+      this.ctx.shadowColor = 'rgba(255, 255, 200, 0.3)';
+      this.ctx.shadowBlur = 20;
+      this.ctx.drawImage(
+        this.svgImage,
+        drawX,
+        drawY,
+        scaledWidth,
+        scaledHeight
+      );
+      this.ctx.shadowBlur = 0;
       
     } else {
       // Fallback to drawn van if SVG fails to load
@@ -122,27 +136,31 @@ export class Van {
     const scaledDrawX = this.x - scaledWidth / 2;
     const scaledDrawY = this.y - scaledHeight + this.bounceOffset;
     
-    // Van body
-    this.ctx.fillStyle = '#4a90e2';
+    // Van body (darker for night scene)
+    this.ctx.fillStyle = '#2a4a6a'; // Darker blue
     this.ctx.fillRect(scaledDrawX, scaledDrawY, scaledWidth, scaledHeight);
     
-    // Van roof
-    this.ctx.fillStyle = '#357abd';
+    // Van roof (darker)
+    this.ctx.fillStyle = '#1a3a5a'; // Darker blue
     this.ctx.fillRect(scaledDrawX + 10, scaledDrawY - 30, scaledWidth - 20, 30);
     
-    // Windows
-    this.ctx.fillStyle = '#87ceeb';
+    // Windows (darker but still visible)
+    this.ctx.fillStyle = '#4a6a8a'; // Darker but still blue
     this.ctx.fillRect(scaledDrawX + 16, scaledDrawY - 24, 24, 16);
     this.ctx.fillRect(scaledDrawX + 50, scaledDrawY - 24, 24, 16);
     
-    // Headlights
-    this.ctx.fillStyle = '#ffff99';
+    // Headlights (brighter for contrast)
+    this.ctx.fillStyle = '#ffffaa'; // Warmer yellow
     this.ctx.fillRect(scaledDrawX + scaledWidth - 10, scaledDrawY + 10, 6, 16);
     this.ctx.fillRect(scaledDrawX + scaledWidth - 10, scaledDrawY + 34, 6, 16);
     
     // Wheels
     this.drawWheel(scaledDrawX + 24, scaledDrawY + scaledHeight - 10);
     this.drawWheel(scaledDrawX + scaledWidth - 24, scaledDrawY + scaledHeight - 10);
+    
+    // Add dark overlay for night scene
+    this.ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+    this.ctx.fillRect(scaledDrawX, scaledDrawY, scaledWidth, scaledHeight);
   }
 
   drawWheel(x, y) {
