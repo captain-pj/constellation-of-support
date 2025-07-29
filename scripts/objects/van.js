@@ -3,42 +3,28 @@ export class Van {
     this.canvas = canvas;
     this.ctx = ctx;
     this.x = canvas.width / 2; // Center of screen
-    this.y = canvas.height + 40; // Near bottom
-    this.width = 60;
-    this.height = 30;
+    this.y = canvas.height; // At the very bottom of the screen
+    this.width = 100;
+    this.height = 60;
     this.bounceOffset = 0;
     this.bounceSpeed = 0.01; // Much slower bouncing
     this.bounceAmount = 3;
     this.isVisible = false;
     this.entranceDelay = 0; // 2 seconds delay before van appears
-    this.svgImage = null;
-    this.svgLoaded = false;
     this.bumpTime = 0;
     this.lastBump = 0;
     
-    // Load the SVG
-    this.loadSVG();
-  }
-
-  loadSVG() {
+    // Load SVG
     this.svgImage = new Image();
+    this.svgLoaded = false;
     this.svgImage.onload = () => {
       this.svgLoaded = true;
-      console.log('Van SVG loaded successfully', this.svgImage.width, 'x', this.svgImage.height);
+      console.log('Van SVG loaded successfully!');
     };
-    this.svgImage.onerror = (error) => {
-      console.error('Failed to load van SVG:', error);
-      this.svgLoaded = false;
+    this.svgImage.onerror = () => {
+      console.log('Failed to load van SVG, will show nothing');
     };
-    // Try the assets folder path first
     this.svgImage.src = './assets/images/van.svg';
-    
-    // If that fails, try the original path
-    setTimeout(() => {
-      if (!this.svgLoaded) {
-        this.svgImage.src = './scripts/objects/SVG/Artboard 109.svg';
-      }
-    }, 1000);
   }
 
   start() {
@@ -77,16 +63,16 @@ export class Van {
     if (this.svgLoaded && this.svgImage) {
       // Draw the SVG van with responsive scaling
       const baseScale = 1.2;
-      const mobileScale = 0.4; // Much smaller for mobile
+      const mobileScale = 0.8; // Bigger for mobile (was 0.4)
       const isMobile = window.innerWidth < 768; // Mobile breakpoint
       const scale = isMobile ? mobileScale : baseScale;
       
       const scaledWidth = this.svgImage.width * scale;
       const scaledHeight = this.svgImage.height * scale;
       
-      // Calculate position with bounce
-      const drawX = this.x - scaledWidth / 2; // Center the van
-      const drawY = this.y - scaledHeight + this.bounceOffset;
+      // Calculate position with bounce - ensure it's at the bottom
+      const drawX = this.x - scaledWidth / 2; // Center the van horizontally
+      const drawY = this.y - scaledHeight + this.bounceOffset; // At bottom with bounce
       
       this.ctx.drawImage(
         this.svgImage,
