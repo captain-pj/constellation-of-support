@@ -2,14 +2,15 @@ export class Van {
   constructor(canvas, ctx) {
     this.canvas = canvas;
     this.ctx = ctx;
-    this.x = -100; // Start off-screen to the left
-    this.y = canvas.height - 80; // Position near bottom
+    this.x = canvas.width / 2; // Center of screen
+    this.y = canvas.height - 100; // Near bottom
     this.width = 60;
     this.height = 30;
-    this.speed = 2;
-    this.wheelRotation = 0;
+    this.bounceOffset = 0;
+    this.bounceSpeed = 0.05;
+    this.bounceAmount = 3;
     this.isVisible = false;
-    this.entranceDelay = 3000; // 3 seconds delay before van appears
+    this.entranceDelay = 2000; // 2 seconds delay before van appears
     this.svgImage = null;
     this.svgLoaded = false;
     
@@ -27,16 +28,8 @@ export class Van {
       console.error('Failed to load van SVG:', error);
       this.svgLoaded = false;
     };
-    // Try different path formats
-    this.svgImage.src = '/scripts/objects/SVG/Artboard 109.svg';
-    
-    // If that fails, try relative path
-    setTimeout(() => {
-      if (!this.svgLoaded) {
-        console.log('Trying alternative SVG path...');
-        this.svgImage.src = './scripts/objects/SVG/Artboard 109.svg';
-      }
-    }, 1000);
+    // Try the correct path for the deployed site
+    this.svgImage.src = './scripts/objects/SVG/Artboard 109.svg';
   }
 
   start() {
@@ -49,22 +42,8 @@ export class Van {
   update() {
     if (!this.isVisible) return;
 
-    // Move van to the right
-    this.x += this.speed;
-    
-    // Rotate wheels
-    this.wheelRotation += 0.3;
-
-    // Reset van position when it goes off-screen
-    if (this.x > this.canvas.width + 100) {
-      this.x = -100;
-      // Add some randomness to when it appears again
-      this.isVisible = false;
-      setTimeout(() => {
-        this.isVisible = true;
-        console.log('Van reappeared!');
-      }, Math.random() * 5000 + 2000); // 2-7 seconds delay
-    }
+    // Bouncing animation
+    this.bounceOffset = Math.sin(Date.now() * this.bounceSpeed) * this.bounceAmount;
   }
 
   draw() {
@@ -77,20 +56,24 @@ export class Van {
     
     if (this.svgLoaded && this.svgImage) {
       // Draw the SVG van
-      const scale = 0.05; // Increased scale to make it more visible
+      const scale = 0.08; // Much larger scale
       const scaledWidth = this.svgImage.width * scale;
       const scaledHeight = this.svgImage.height * scale;
       
-      console.log('Drawing SVG van at:', this.x, this.y, 'size:', scaledWidth, 'x', scaledHeight);
+      // Calculate position with bounce
+      const drawX = this.x - scaledWidth / 2; // Center the van
+      const drawY = this.y - scaledHeight + this.bounceOffset;
+      
+      console.log('Drawing SVG van at:', drawX, drawY, 'size:', scaledWidth, 'x', scaledHeight);
       
       // Add a background rectangle for debugging
       this.ctx.fillStyle = 'rgba(255, 0, 0, 0.3)';
-      this.ctx.fillRect(this.x - 5, this.y - scaledHeight + this.height - 5, scaledWidth + 10, scaledHeight + 10);
+      this.ctx.fillRect(drawX - 5, drawY - 5, scaledWidth + 10, scaledHeight + 10);
       
       this.ctx.drawImage(
         this.svgImage,
-        this.x,
-        this.y - scaledHeight + this.height, // Adjust Y to align with ground
+        drawX,
+        drawY,
         scaledWidth,
         scaledHeight
       );
@@ -100,8 +83,8 @@ export class Van {
       this.ctx.shadowBlur = 15;
       this.ctx.drawImage(
         this.svgImage,
-        this.x,
-        this.y - scaledHeight + this.height,
+        drawX,
+        drawY,
         scaledWidth,
         scaledHeight
       );
@@ -114,42 +97,45 @@ export class Van {
     }
     
     // Add exhaust effect
-    if (Math.random() > 0.7) {
+    if (Math.random() > 0.8) {
       this.ctx.fillStyle = 'rgba(100, 100, 100, 0.8)';
-      this.ctx.fillRect(this.x - 8, this.y + 10, 10, 4);
+      this.ctx.fillRect(this.x - 15, this.y + 10, 12, 4);
     }
     
     this.ctx.restore();
   }
 
   drawFallbackVan() {
+    // Calculate position with bounce
+    const drawX = this.x - this.width / 2;
+    const drawY = this.y - this.height + this.bounceOffset;
+    
     // Van body
     this.ctx.fillStyle = '#4a90e2';
-    this.ctx.fillRect(this.x, this.y, this.width, this.height);
+    this.ctx.fillRect(drawX, drawY, this.width, this.height);
     
     // Van roof
     this.ctx.fillStyle = '#357abd';
-    this.ctx.fillRect(this.x + 5, this.y - 15, this.width - 10, 15);
+    this.ctx.fillRect(drawX + 5, drawY - 15, this.width - 10, 15);
     
     // Windows
     this.ctx.fillStyle = '#87ceeb';
-    this.ctx.fillRect(this.x + 8, this.y - 12, 12, 8);
-    this.ctx.fillRect(this.x + 25, this.y - 12, 12, 8);
+    this.ctx.fillRect(drawX + 8, drawY - 12, 12, 8);
+    this.ctx.fillRect(drawX + 25, drawY - 12, 12, 8);
     
     // Headlights
     this.ctx.fillStyle = '#ffff99';
-    this.ctx.fillRect(this.x + this.width - 5, this.y + 5, 3, 8);
-    this.ctx.fillRect(this.x + this.width - 5, this.y + 17, 3, 8);
+    this.ctx.fillRect(drawX + this.width - 5, drawY + 5, 3, 8);
+    this.ctx.fillRect(drawX + this.width - 5, drawY + 17, 3, 8);
     
     // Wheels
-    this.drawWheel(this.x + 12, this.y + this.height - 5);
-    this.drawWheel(this.x + this.width - 12, this.y + this.height - 5);
+    this.drawWheel(drawX + 12, drawY + this.height - 5);
+    this.drawWheel(drawX + this.width - 12, drawY + this.height - 5);
   }
 
   drawWheel(x, y) {
     this.ctx.save();
     this.ctx.translate(x, y);
-    this.ctx.rotate(this.wheelRotation);
     
     // Wheel rim
     this.ctx.fillStyle = '#333';
