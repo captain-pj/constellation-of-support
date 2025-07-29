@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Starfield</title>
+    <title>Alienation: Constellation of Support</title>
     <link rel="stylesheet" href="styles/main.css" />
     <link
       rel="stylesheet"
@@ -13,6 +13,9 @@
   <body>
     <div id="canvas-wrapper">
       <canvas id="starCanvas"></canvas>
+      <div id="title-overlay">
+        <h1>Alienation: Constellation of Support</h1>
+      </div>
     </div>
     <div id="tooltip"></div>
 
@@ -27,6 +30,7 @@
         updateDesertScroll,
       } from './scripts/scene/DesertScene.js';
       import { starSupporter } from './scripts/supporters/Stars.js';
+      import { Van } from './scripts/objects/van.js';
 
       const canvas = document.getElementById('starCanvas');
       const ctx = canvas.getContext('2d');
@@ -1007,6 +1011,10 @@
         drawStars();
         drawDesert(ctx, width, height);
         updateDesertScroll();
+
+        // Update and draw van
+        van.update();
+        van.draw();
         requestAnimationFrame(animate);
       }
 
@@ -1733,6 +1741,10 @@
       generateBackgroundStars(width, height);
       generateSupporterStars();
       Tooltip.preloadIcons();
+
+      // Initialize van
+      const van = new Van(canvas, ctx);
+      van.start();
 
       // Center the view immediately (before animation starts)
       wrapper.scrollLeft = (width - window.innerWidth) / 2;
