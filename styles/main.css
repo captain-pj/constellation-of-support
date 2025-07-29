@@ -134,7 +134,7 @@ body {
 @supports (-webkit-touch-callout: none) {
   #canvas-wrapper {
     height: 100vh;
-    padding-top: env(safe-area-inset-top); /* Use safe area inset */
+    padding-bottom: env(safe-area-inset-top); /* Use safe area inset */
   }
 }
 
