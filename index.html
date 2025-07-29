@@ -2,10 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Alienation: Constellation of Support</title>
     <link rel="stylesheet" href="styles/main.css" />
     <link
@@ -50,6 +47,19 @@
       canvas.height = height;
       canvas.style.width = width + 'px';
       canvas.style.height = height + 'px';
+
+      // Safari mobile detection and scene adjustment
+      const isSafari = /^((?!chrome|android).)*safari/i.test(
+        navigator.userAgent
+      );
+      const isMobile = window.innerWidth < 768;
+      const isSafariMobile = isSafari && isMobile;
+
+      // Apply global transform to shift scene up on Safari mobile
+      if (isSafariMobile) {
+        ctx.save();
+        ctx.translate(0, -70); // Shift entire scene up by 50px
+      }
 
       // Parallax layers
       layers.push({ stars: [], depth: 0.9, name: 'foreground' });
@@ -1873,31 +1883,6 @@
       window.addEventListener('DOMContentLoaded', () => {
         const wrapper = document.getElementById('canvas-wrapper');
         wrapper.scrollTop = wrapper.scrollHeight;
-
-        // Handle mobile orientation changes and resize
-        function handleResize() {
-          // Force viewport recalculation
-          const viewport = document.querySelector('meta[name=viewport]');
-          if (viewport) {
-            viewport.setAttribute('content', viewport.content);
-          }
-
-          // Ensure proper scroll position after orientation change
-          setTimeout(() => {
-            wrapper.scrollTop = wrapper.scrollHeight;
-            wrapper.scrollLeft = wrapper.scrollWidth / 2;
-          }, 100);
-        }
-
-        // Listen for orientation changes and resize events
-        window.addEventListener('resize', handleResize);
-        window.addEventListener('orientationchange', handleResize);
-
-        // Handle iOS Safari viewport issues
-        if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
-          // Force viewport recalculation on iOS
-          setTimeout(handleResize, 500);
-        }
       });
     </script>
   </body>

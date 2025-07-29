@@ -130,14 +130,6 @@ body {
   touch-action: pan-x pan-y;
 }
 
-/* Fix Safari mobile top offset */
-@supports (-webkit-touch-callout: none) {
-  #canvas-wrapper {
-    height: 100vh;
-    padding-bottom: env(safe-area-inset-bottom); /* Use safe area inset */
-  }
-}
-
 canvas {
   background: black;
   display: block;

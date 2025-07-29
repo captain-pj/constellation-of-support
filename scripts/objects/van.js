@@ -65,7 +65,7 @@ export class Van {
       const baseScale = 1.2;
       const mobileScale = 1.2; // Bigger for mobile Chrome/Firefox (was 0.3)
       const safariScale = 0.15; // Much smaller for Safari
-//const isMobile = window.innerWidth < 768; // Use window width for mobile detection
+      const isMobile = window.innerWidth < 768; // Use window width for mobile detection
       const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
       
       // Determine scale based on browser and device
@@ -81,19 +81,21 @@ export class Van {
       
       // Calculate position with bounce - ensure it's at the bottom and on screen
       const drawX = this.x - scaledWidth / 2; // Center the van horizontally
-      let drawY = this.y - scaledHeight + this.bounceOffset; // At bottom with bounce
-      
-      // Safari-specific positioning - move van lower
-      // if (isSafari) {
-      //   drawY += 30; // Move van 30 pixels lower on Safari (was 60)
-      // }
+      const drawY = this.y - scaledHeight + this.bounceOffset; // At bottom with bounce
       
       this.ctx.drawImage(
         this.svgImage,
+        drawX,
         drawY,
         scaledWidth,
         scaledHeight
       );
+    }
+    
+    // Add exhaust effect
+    if (Math.random() > 0.8) {
+      this.ctx.fillStyle = 'rgba(100, 100, 100, 0.8)';
+      this.ctx.fillRect(this.x - 15, this.y + 10, 12, 4);
     }
     
     this.ctx.restore();
