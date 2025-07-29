@@ -84,9 +84,9 @@ export class Van {
       let drawY = this.y - scaledHeight + this.bounceOffset; // At bottom with bounce
       
       // Safari-specific positioning - move van lower
-      if (isSafari) {
-        drawY += 20; // Move van 30 pixels lower on Safari (was 60)
-      }
+      // if (isSafari) {
+      //   drawY += 30; // Move van 30 pixels lower on Safari (was 60)
+      // }
       
       this.ctx.drawImage(
         this.svgImage,
