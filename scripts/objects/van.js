@@ -64,7 +64,7 @@ export class Van {
       // Draw the SVG van with responsive scaling based on canvas size
       const baseScale = 1.2;
       const mobileScale = 0.3; // Much smaller for mobile (was 0.6)
-      const safariScale = 0.4; // Much smaller for Safari
+      const safariScale = 0.15; // Much smaller for Safari (was 0.4)
       const isMobile = this.canvas.width < 1000; // Use canvas width instead of window width
       const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
       
