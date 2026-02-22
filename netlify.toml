@@ -8,33 +8,40 @@
     X-Frame-Options = "ALLOWALL"
     Content-Security-Policy = "frame-ancestors 'self' https://*.squarespace.com https://alienationmovie.com https://www.alienationmovie.com https://littleoneironaut.com https://www.littleoneironaut.com https://courtneyhoskins.com https://www.courtneyhoskins.com"
 
+# ─── CACHING: Currently OFF for development ───────────────────────────
+# TODO before go-live: Replace no-store headers with production values:
+#   *.json → "public, max-age=300"              (5 min — new backers appear quickly)
+#   *.js / *.css → "public, max-age=3600, must-revalidate"  (1 hour)
+#   *.png / *.webp → "public, max-age=86400, must-revalidate" (1 day)
+# ──────────────────────────────────────────────────────────────────────
+
 [[headers]]
   for = "*.json"
   [headers.values]
     Content-Type = "application/json"
-    Cache-Control = "public, max-age=3600"
+    Cache-Control = "no-store"
 
 [[headers]]
   for = "*.png"
   [headers.values]
-    Cache-Control = "public, max-age=86400, must-revalidate"
+    Cache-Control = "no-store"
 
 [[headers]]
   for = "*.webp"
   [headers.values]
-    Cache-Control = "public, max-age=86400, must-revalidate"
+    Cache-Control = "no-store"
 
 [[headers]]
   for = "*.js"
   [headers.values]
-    Cache-Control = "public, max-age=3600, must-revalidate"
+    Cache-Control = "no-store"
 
 [[headers]]
   for = "*.css"
   [headers.values]
-    Cache-Control = "public, max-age=3600, must-revalidate"
+    Cache-Control = "no-store"
 
 [[redirects]]
   from = "/*"
   to = "/index.html"
-  status = 200 
+  status = 200
