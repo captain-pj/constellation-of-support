@@ -66,8 +66,10 @@ export class TouchHandler {
     }
 
     if (e.touches.length === 2) {
-      // Pinch-zoom start
-      this._startPinch(e);
+      // Pinch-zoom disabled — it breaks tooltip positioning and isn't needed.
+      // Just prevent default to stop the browser's native pinch-zoom.
+      e.preventDefault();
+      return;
     } else if (e.touches.length === 1) {
       // Don't start panning if the touch is on a supporter element
       if (e.target.closest('.supporter-dot') || e.target.closest('#tooltip')) {
@@ -90,9 +92,8 @@ export class TouchHandler {
 
   // ── Touch move ───────────────────────────────────────────────────────
   _onTouchMove(e) {
-    if (e.touches.length === 2 && this.isPinching) {
-      e.preventDefault();
-      this._updatePinch(e);
+    if (e.touches.length === 2) {
+      e.preventDefault(); // Block native pinch-zoom
       return;
     }
 

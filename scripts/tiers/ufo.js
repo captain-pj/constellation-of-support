@@ -357,7 +357,7 @@ export const ufoTier = {
 
     // Insert the SVG image
     element.innerHTML = `
-      <img src="./assets/images/ufo.svg"
+      <img src="./assets/images/ufo_optimized.png"
            class="ufo-image"
            alt="UFO"
            draggable="false" />

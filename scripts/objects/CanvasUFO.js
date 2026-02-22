@@ -33,9 +33,9 @@ export class CanvasUFO {
       log('🛸 Canvas UFO loaded custom UFO SVG');
     };
     this.svgImage.onerror = () => {
-      log('❌ Failed to load UFO SVG, will draw simple shape');
+      log('❌ Failed to load UFO image, will draw simple shape');
     };
-    this.svgImage.src = './assets/images/ufo.svg';
+    this.svgImage.src = './assets/images/ufo_optimized.png';
   }
   
   // Start the abduction sequence - returns a Promise that resolves when complete
