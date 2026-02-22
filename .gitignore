@@ -68,4 +68,16 @@ logs
 
 # Temporary files
 tmp/
-temp/ 
+temp/
+
+# Local Netlify folder
+.netlify
+
+# Source art files (not needed for the site)
+*.eps
+*.aep
+Adobe After Effects Auto-Save/
+
+# Large non-site images accidentally in comets/
+assets/images/thumbnails/comets/alienationposterMD_notext.png
+assets/images/thumbnails/comets/stars_and_mountains.png

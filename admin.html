@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Database Admin - Constellation of Support</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background: #1a1a1a;
+        color: #fff;
+      }
+
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+      }
+
+      .tabs {
+        display: flex;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #333;
+      }
+
+      .tab {
+        padding: 10px 20px;
+        background: #333;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+        margin-right: 5px;
+      }
+
+      .tab.active {
+        background: #555;
+      }
+
+      .tab-content {
+        display: none;
+      }
+
+      .tab-content.active {
+        display: block;
+      }
+
+      .controls {
+        margin-bottom: 20px;
+        padding: 15px;
+        background: #2a2a2a;
+        border-radius: 5px;
+      }
+
+      .controls button {
+        margin-right: 10px;
+        padding: 8px 15px;
+        background: #007acc;
+        color: white;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+      }
+
+      .controls button:hover {
+        background: #005a99;
+      }
+
+      .item-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+      }
+
+      .item-card {
+        background: #2a2a2a;
+        border-radius: 8px;
+        padding: 15px;
+        border: 2px solid transparent;
+      }
+
+      .item-card.editing {
+        border-color: #007acc;
+      }
+
+      .item-image {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 5px;
+        margin-bottom: 10px;
+      }
+
+      .item-name {
+        font-size: 18px;
+        font-weight: bold;
+        margin-bottom: 10px;
+        color: #fff;
+      }
+
+      .item-description {
+        font-size: 14px;
+        color: #ccc;
+        margin-bottom: 10px;
+        max-height: 100px;
+        overflow-y: auto;
+      }
+
+      .item-filename {
+        font-size: 12px;
+        color: #888;
+        margin-bottom: 10px;
+        font-family: monospace;
+      }
+
+      .item-actions {
+        display: flex;
+        gap: 10px;
+      }
+
+      .item-actions button {
+        padding: 5px 10px;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+
+      .edit-btn {
+        background: #28a745;
+        color: white;
+      }
+
+      .delete-btn {
+        background: #dc3545;
+        color: white;
+      }
+
+      .save-btn {
+        background: #007acc;
+        color: white;
+      }
+
+      .cancel-btn {
+        background: #6c757d;
+        color: white;
+      }
+
+      .edit-form {
+        display: none;
+      }
+
+      .edit-form.active {
+        display: block;
+      }
+
+      .edit-form input,
+      .edit-form textarea {
+        width: 100%;
+        margin-bottom: 10px;
+        padding: 8px;
+        background: #1a1a1a;
+        color: #fff;
+        border: 1px solid #555;
+        border-radius: 3px;
+      }
+
+      .edit-form textarea {
+        height: 80px;
+        resize: vertical;
+      }
+
+      .stats {
+        background: #2a2a2a;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+
+      .add-new {
+        background: #2a2a2a;
+        border: 2px dashed #555;
+        border-radius: 8px;
+        padding: 30px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .add-new:hover {
+        border-color: #007acc;
+        background: #333;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 50px;
+        color: #888;
+      }
+
+      .error {
+        color: #dc3545;
+        background: #2a1a1a;
+        padding: 10px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="header">
+      <h1>🌌 Constellation Database Admin</h1>
+      <p>Manage nebula and galaxy databases</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('nebulae')">
+        Nebulae Database
+      </button>
+      <button class="tab" onclick="switchTab('galaxies')">
+        Galaxy Database
+      </button>
+      <button class="tab" onclick="switchTab('comets')">Comet Database</button>
+    </div>
+
+    <div id="nebulae-tab" class="tab-content active">
+      <div class="stats">
+        <h3>📊 Nebulae Statistics</h3>
+        <div id="nebulae-stats">Loading...</div>
+      </div>
+
+      <div class="controls">
+        <button onclick="exportDatabase('nebulae')">📥 Export JSON</button>
+        <button onclick="addNewItem('nebulae')">➕ Add New Nebula</button>
+        <button onclick="reloadDatabase('nebulae')">🔄 Reload</button>
+      </div>
+
+      <div id="nebulae-grid" class="item-grid">
+        <div class="loading">Loading nebulae...</div>
+      </div>
+    </div>
+
+    <div id="galaxies-tab" class="tab-content">
+      <div class="stats">
+        <h3>📊 Galaxy Statistics</h3>
+        <div id="galaxies-stats">Loading...</div>
+      </div>
+
+      <div class="controls">
+        <button onclick="exportDatabase('galaxies')">📥 Export JSON</button>
+        <button onclick="addNewItem('galaxies')">➕ Add New Galaxy</button>
+        <button onclick="reloadDatabase('galaxies')">🔄 Reload</button>
+      </div>
+
+      <div id="galaxies-grid" class="item-grid">
+        <div class="loading">Loading galaxies...</div>
+      </div>
+    </div>
+
+    <div id="comets-tab" class="tab-content">
+      <div class="stats">
+        <h3>📊 Comet Statistics</h3>
+        <div id="comets-stats">Loading...</div>
+      </div>
+
+      <div class="controls">
+        <button onclick="exportDatabase('comets')">📥 Export JSON</button>
+        <button onclick="addNewItem('comets')">➕ Add New Comet</button>
+        <button onclick="reloadDatabase('comets')">🔄 Reload</button>
+      </div>
+
+      <div id="comets-grid" class="item-grid">
+        <div class="loading">Loading comets...</div>
+      </div>
+    </div>
+
+    <script>
+      let nebulaeData = [];
+      let galaxiesData = [];
+      let cometsData = [];
+      let currentEditingId = null;
+
+      // Load databases on page load
+      async function loadDatabases() {
+        try {
+          // Load nebulae
+          const nebulaeResponse = await fetch('./nebula_database.json');
+          nebulaeData = await nebulaeResponse.json();
+          renderDatabase('nebulae', nebulaeData);
+          updateStats('nebulae', nebulaeData);
+
+          // Load galaxies
+          const galaxiesResponse = await fetch('./galaxy_database.json');
+          galaxiesData = await galaxiesResponse.json();
+          renderDatabase('galaxies', galaxiesData);
+          updateStats('galaxies', galaxiesData);
+
+          // Load comets
+          const cometsResponse = await fetch('./comet_database.json');
+          cometsData = await cometsResponse.json();
+          renderDatabase('comets', cometsData);
+          updateStats('comets', cometsData);
+        } catch (error) {
+          console.error('Error loading databases:', error);
+          showError('Failed to load databases: ' + error.message);
+        }
+      }
+
+      function switchTab(tabName) {
+        // Update tab buttons
+        document
+          .querySelectorAll('.tab')
+          .forEach((tab) => tab.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // Update tab content
+        document
+          .querySelectorAll('.tab-content')
+          .forEach((content) => content.classList.remove('active'));
+        document.getElementById(tabName + '-tab').classList.add('active');
+      }
+
+      function renderDatabase(type, data) {
+        const grid = document.getElementById(type + '-grid');
+
+        grid.innerHTML = `
+                <div class="add-new" onclick="addNewItem('${type}')">
+                    <h3>➕ Add New ${type.slice(0, -1)}</h3>
+                    <p>Click to add a new ${type.slice(
+                      0,
+                      -1
+                    )} to the database</p>
+                </div>
+            `;
+
+        data.forEach((item, index) => {
+          const card = createItemCard(type, item, index);
+          grid.appendChild(card);
+        });
+      }
+
+      function createItemCard(type, item, index) {
+        const card = document.createElement('div');
+        card.className = 'item-card';
+        card.id = `${type}-${index}`;
+
+        const imagePath = item.thumbnail_filename.includes('assets/')
+          ? `./${item.thumbnail_filename}` // Nebulae (full path already included)
+          : type === 'galaxies'
+          ? `./assets/images/thumbnails/galaxies/${item.thumbnail_filename}` // Galaxies (just filename)
+          : `./assets/images/thumbnails/comets/${item.thumbnail_filename}`; // Comets (just filename)
+
+        card.innerHTML = `
+                <img src="${imagePath}" alt="${item.name}" class="item-image" 
+                     onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjNTU1Ii8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxNCIgZmlsbD0iI2ZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkltYWdlIG5vdCBmb3VuZDwvdGV4dD48L3N2Zz4='">
+                
+                <div class="item-content">
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-description">${item.description.substring(
+                      0,
+                      200
+                    )}${item.description.length > 200 ? '...' : ''}</div>
+                    <div class="item-filename">${item.thumbnail_filename}</div>
+                    
+                    <div class="item-actions">
+                        <button class="edit-btn" onclick="editItem('${type}', ${index})">✏️ Edit</button>
+                        <button class="delete-btn" onclick="deleteItem('${type}', ${index})">🗑️ Delete</button>
+                    </div>
+                </div>
+
+                <div class="edit-form" id="edit-${type}-${index}">
+                    <input type="text" placeholder="Name" value="${
+                      item.name
+                    }" id="name-${type}-${index}">
+                    <textarea placeholder="Description" id="desc-${type}-${index}">${
+          item.description
+        }</textarea>
+                    <input type="text" placeholder="Thumbnail filename" value="${
+                      item.thumbnail_filename
+                    }" id="thumb-${type}-${index}">
+                                         ${
+                                           type === 'galaxies'
+                                             ? `<input type="text" placeholder="Link URL" value="${
+                                                 item.link || ''
+                                               }" id="link-${type}-${index}">`
+                                             : ''
+                                         }
+                     ${
+                       type === 'nebulae' || type === 'comets'
+                         ? `<input type="text" placeholder="Page URL" value="${
+                             item.page_url || ''
+                           }" id="page-${type}-${index}">`
+                         : ''
+                     }
+                    
+                    <div class="item-actions">
+                        <button class="save-btn" onclick="saveItem('${type}', ${index})">💾 Save</button>
+                        <button class="cancel-btn" onclick="cancelEdit('${type}', ${index})">❌ Cancel</button>
+                    </div>
+                </div>
+            `;
+
+        return card;
+      }
+
+      function editItem(type, index) {
+        // Cancel any other editing
+        if (currentEditingId) {
+          cancelEdit(currentEditingId.type, currentEditingId.index);
+        }
+
+        const card = document.getElementById(`${type}-${index}`);
+        const editForm = document.getElementById(`edit-${type}-${index}`);
+
+        card.classList.add('editing');
+        card.querySelector('.item-content').style.display = 'none';
+        editForm.classList.add('active');
+
+        currentEditingId = { type, index };
+      }
+
+      function cancelEdit(type, index) {
+        const card = document.getElementById(`${type}-${index}`);
+        const editForm = document.getElementById(`edit-${type}-${index}`);
+
+        card.classList.remove('editing');
+        card.querySelector('.item-content').style.display = 'block';
+        editForm.classList.remove('active');
+
+        currentEditingId = null;
+      }
+
+      function saveItem(type, index) {
+        const data =
+          type === 'nebulae'
+            ? nebulaeData
+            : type === 'galaxies'
+            ? galaxiesData
+            : cometsData;
+        const item = data[index];
+
+        // Get form values
+        item.name = document.getElementById(`name-${type}-${index}`).value;
+        item.description = document.getElementById(
+          `desc-${type}-${index}`
+        ).value;
+        item.thumbnail_filename = document.getElementById(
+          `thumb-${type}-${index}`
+        ).value;
+
+        if (type === 'galaxies') {
+          item.link = document.getElementById(`link-${type}-${index}`).value;
+        } else {
+          item.page_url = document.getElementById(
+            `page-${type}-${index}`
+          ).value;
+        }
+
+        // Re-render the database
+        renderDatabase(type, data);
+        updateStats(type, data);
+
+        currentEditingId = null;
+
+        console.log(`${type} item updated:`, item);
+      }
+
+      function deleteItem(type, index) {
+        if (confirm('Are you sure you want to delete this item?')) {
+          const data =
+            type === 'nebulae'
+              ? nebulaeData
+              : type === 'galaxies'
+              ? galaxiesData
+              : cometsData;
+          data.splice(index, 1);
+          renderDatabase(type, data);
+          updateStats(type, data);
+
+          console.log(`${type} item deleted at index ${index}`);
+        }
+      }
+
+      function addNewItem(type) {
+        const data =
+          type === 'nebulae'
+            ? nebulaeData
+            : type === 'galaxies'
+            ? galaxiesData
+            : cometsData;
+
+        const newItem = {
+          name: 'New ' + type.slice(0, -1),
+          description: 'Add description here...',
+          thumbnail_filename: 'placeholder.webp',
+        };
+
+        if (type === 'galaxies') {
+          newItem.link = '';
+        } else {
+          newItem.page_url = '';
+        }
+
+        data.push(newItem);
+        renderDatabase(type, data);
+        updateStats(type, data);
+
+        // Automatically start editing the new item
+        setTimeout(() => {
+          editItem(type, data.length - 1);
+        }, 100);
+      }
+
+      function updateStats(type, data) {
+        const statsDiv = document.getElementById(type + '-stats');
+        const imageCount = data.filter(
+          (item) =>
+            item.thumbnail_filename &&
+            item.thumbnail_filename !== 'placeholder.webp'
+        ).length;
+
+        statsDiv.innerHTML = `
+                <strong>Total ${type}:</strong> ${data.length}<br>
+                <strong>With images:</strong> ${imageCount}<br>
+                <strong>Average description length:</strong> ${Math.round(
+                  data.reduce((sum, item) => sum + item.description.length, 0) /
+                    data.length
+                )} characters
+            `;
+      }
+
+      function exportDatabase(type) {
+        const data =
+          type === 'nebulae'
+            ? nebulaeData
+            : type === 'galaxies'
+            ? galaxiesData
+            : cometsData;
+        const jsonStr = JSON.stringify(data, null, 2);
+
+        const blob = new Blob([jsonStr], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${type}_database.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+
+      function reloadDatabase(type) {
+        loadDatabases();
+      }
+
+      function showError(message) {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'error';
+        errorDiv.textContent = message;
+        document.body.insertBefore(errorDiv, document.body.firstChild);
+
+        setTimeout(() => {
+          errorDiv.remove();
+        }, 5000);
+      }
+
+      // Load databases when page loads
+      window.addEventListener('load', loadDatabases);
+    </script>
+  </body>
+</html>

@@ -1,3 +1,5 @@
+import { error } from '../utils/logger.js';
+
 const desertImages = [
   {
     src: 'assets/images/desert_background.png',
@@ -23,13 +25,9 @@ let desertLoaded = 0;
 desertImages.forEach((layer) => {
   layer.img.onload = () => {
     desertLoaded++;
-    console.log(layer.src + ' loaded (' + desertLoaded + '/' + desertImages.length + ')');
-    if (desertLoaded === desertImages.length) {
-      console.log('All desert images loaded');
-    }
   };
   layer.img.onerror = () => {
-    console.error('Failed to load desert image:', layer.src);
+    error('Failed to load desert image:', layer.src);
   };
   layer.img.src = layer.src;
 });
@@ -41,14 +39,6 @@ export function allDesertImagesLoaded() {
 let desertScroll = 0;
 
 export const drawDesert = (ctx, width, height) => {
-  if (!allDesertImagesLoaded()) {
-    // Debug: Draw a semi-transparent red rectangle at the bottom
-    ctx.save();
-    ctx.fillStyle = 'rgba(255,0,0,0.2)';
-    ctx.fillRect(0, height - 100, width, 100);
-    ctx.restore();
-    return;
-  }
   desertImages.forEach((layer) => {
     let imgWidth = layer.img.width;
     let imgHeight = layer.img.height;

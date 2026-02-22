@@ -5,10 +5,8 @@
 [[headers]]
   for = "/*"
   [headers.values]
-    X-Frame-Options = "DENY"
-    X-XSS-Protection = "1; mode=block"
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "ALLOWALL"
+    Content-Security-Policy = "frame-ancestors 'self' https://*.squarespace.com https://alienationmovie.com https://www.alienationmovie.com https://littleoneironaut.com https://www.littleoneironaut.com https://courtneyhoskins.com https://www.courtneyhoskins.com"
 
 [[headers]]
   for = "*.json"

@@ -1,1 +1,624 @@
-[]
+[
+  {
+    "id": "star-1",
+    "x": 4524.906865470181,
+    "y": 1244.1055659743306,
+    "backer": {
+      "name": "Alpha Centauri",
+      "tier": "star",
+      "socialhandle": "@alphacentauri",
+      "socialplatform": "x"
+    }
+  },
+  {
+    "id": "nova-1",
+    "x": 2000,
+    "y": 800,
+    "color": "#ff6b6b",
+    "backer": {
+      "name": "Nova Stellar",
+      "tier": "nova",
+      "socialhandle": "@novastellar",
+      "socialplatform": "instagram"
+    }
+  },
+  {
+    "id": "supernova-1", 
+    "x": 2500,
+    "y": 600,
+    "color": "#4ecdc4",
+    "backer": {
+      "name": "Supernova Blast",
+      "tier": "supernova",
+      "socialhandle": "@supernovablast",
+      "socialplatform": "x"
+    }
+  },
+  {
+    "id": "ufo-1",
+    "x": 3000,
+    "y": 400,
+    "color": "#00ff00",
+    "backer": {
+      "name": "Area 51 Visitor",
+      "tier": "ufo",
+      "socialhandle": "@area51visitor",
+      "socialplatform": "x"
+    }
+  },
+  {
+    "id": "star-2",
+    "x": 3019.1712085920367,
+    "y": 1079.471080016585,
+    "backer": {
+      "name": "Vega",
+      "tier": "star",
+      "socialhandle": "@vega_star",
+      "socialplatform": "instagram"
+    }
+  },
+  {
+    "id": "star-3",
+    "x": 3219.3985404559717,
+    "y": 1650.0968313024616,
+    "backer": {
+      "name": "Sirius",
+      "tier": "star",
+      "socialhandle": "@sirius_bright",
+      "socialplatform": "twitter"
+    }
+  },
+  {
+    "id": "star-4",
+    "x": 2711.4389987729155,
+    "y": 1339.26155146677,
+    "backer": {
+      "name": "Polaris",
+      "tier": "star",
+      "socialhandle": "@north_star",
+      "socialplatform": "youtube"
+    }
+  },
+  {
+    "id": "star-5",
+    "x": 3914.8738767664277,
+    "y": 1461.0234374416486,
+    "backer": {
+      "name": "Betelgeuse",
+      "tier": "star",
+      "socialhandle": "@red_giant",
+      "socialplatform": "discord"
+    }
+  },
+  {
+    "id": "star-6",
+    "x": 1655.2472315665489,
+    "y": 184.40030623260483,
+    "backer": {
+      "name": "Rigel",
+      "tier": "star",
+      "socialhandle": "@blue_supergiant",
+      "socialplatform": "reddit"
+    }
+  },
+  {
+    "id": "star-7",
+    "x": 2503.5828790673927,
+    "y": 1392.3593639313826,
+    "backer": {
+      "name": "Antares",
+      "tier": "star",
+      "socialhandle": "@heart_scorpius",
+      "socialplatform": "twitch"
+    }
+  },
+  {
+    "id": "star-8",
+    "x": 4017.439710147331,
+    "y": 1036.9388205061887,
+    "backer": {
+      "name": "Arcturus",
+      "tier": "star",
+      "socialhandle": "@bear_guardian",
+      "socialplatform": "facebook"
+    }
+  },
+  {
+    "id": "star-9",
+    "x": 3783.433087367049,
+    "y": 997.4680299483323,
+    "backer": {
+      "name": "Capella",
+      "tier": "star",
+      "socialhandle": "@little_goat",
+      "socialplatform": "x"
+    }
+  },
+  {
+    "id": "star-10",
+    "x": 1643.4123361615077,
+    "y": 1531.0688763649769,
+    "backer": {
+      "name": "Procyon",
+      "tier": "star",
+      "socialhandle": "@before_dog",
+      "socialplatform": "instagram"
+    }
+  },
+  {
+    "id": "star-11",
+    "x": 3970.714711877143,
+    "y": 1670.7003056452602,
+    "backer": {
+      "name": "Altair",
+      "tier": "star",
+      "socialhandle": "@flying_eagle",
+      "socialplatform": "twitter"
+    }
+  },
+  {
+    "id": "star-12",
+    "x": 1098.9433936375485,
+    "y": 1242.6797567986653,
+    "backer": {
+      "name": "Deneb",
+      "tier": "star",
+      "socialhandle": "@tail_swan",
+      "socialplatform": "youtube"
+    }
+  },
+  {
+    "id": "star-13",
+    "x": 2037.4046723472502,
+    "y": 284.07710854926404,
+    "backer": {
+      "name": "Fomalhaut",
+      "tier": "star",
+      "socialhandle": "@fish_mouth",
+      "socialplatform": "discord"
+    }
+  },
+  {
+    "id": "star-14",
+    "x": 1893.5243891379941,
+    "y": 157.14201567280918,
+    "backer": {
+      "name": "Aldebaran",
+      "tier": "star",
+      "socialhandle": "@follower",
+      "socialplatform": "reddit"
+    }
+  },
+  {
+    "id": "star-15",
+    "x": 1482.4195607657448,
+    "y": 178.32396712174358,
+    "backer": {
+      "name": "Spica",
+      "tier": "star",
+      "socialhandle": "@ear_of_wheat",
+      "socialplatform": "twitch"
+    }
+  },
+  {
+    "id": "star-16",
+    "x": 1007.7540493183539,
+    "y": 422.9530928907443,
+    "backer": {
+      "name": "Regulus",
+      "tier": "star",
+      "socialhandle": "@little_king",
+      "socialplatform": "facebook"
+    }
+  },
+  {
+    "id": "star-17",
+    "x": 2191.0768525818103,
+    "y": 378.1101725698076,
+    "backer": {
+      "name": "Castor",
+      "tier": "star",
+      "socialhandle": "@beaver",
+      "socialplatform": "x"
+    }
+  },
+  {
+    "id": "star-18",
+    "x": 888.7366028764275,
+    "y": 868.6551467222985,
+    "backer": {
+      "name": "Pollux",
+      "tier": "star",
+      "socialhandle": "@boxer",
+      "socialplatform": "instagram"
+    }
+  },
+  {
+    "id": "star-19",
+    "x": 579.4926631748222,
+    "y": 521.2429400954131,
+    "backer": {
+      "name": "Bellatrix",
+      "tier": "star",
+      "socialhandle": "@female_warrior",
+      "socialplatform": "twitter"
+    }
+  },
+  {
+    "id": "star-20",
+    "x": 3633.0540289288083,
+    "y": 942.1925501388099,
+    "backer": {
+      "name": "Mintaka",
+      "tier": "star",
+      "socialhandle": "@belt_orion",
+      "socialplatform": "youtube"
+    }
+  },
+  {
+    "id": "nebula-1",
+    "x": 461.6370289448129,
+    "y": 236.5873247033581,
+    "backer": {
+      "name": "Orion Nebula",
+      "tier": "nebula",
+      "socialhandle": "@m42_orion",
+      "socialplatform": "instagram"
+    }
+  },
+  {
+    "id": "nebula-2",
+    "x": 1512.8749800059638,
+    "y": 896.1625288467627,
+    "backer": {
+      "name": "Eagle Nebula",
+      "tier": "nebula",
+      "socialhandle": "@m16_eagle",
+      "socialplatform": "twitter"
+    }
+  },
+  {
+    "id": "nebula-3",
+    "x": 1578.6761823929526,
+    "y": 361.45925093052165,
+    "backer": {
+      "name": "Lagoon Nebula",
+      "tier": "nebula",
+      "socialhandle": "@m8_lagoon",
+      "socialplatform": "youtube"
+    }
+  },
+  {
+    "id": "nebula-4",
+    "x": 3901.902518671689,
+    "y": 755.4391097937937,
+    "backer": {
+      "name": "Trifid Nebula",
+      "tier": "nebula",
+      "socialhandle": "@m20_trifid",
+      "socialplatform": "discord"
+    }
+  },
+  {
+    "id": "nebula-5",
+    "x": 3063.70315071529,
+    "y": 427.0809169861264,
+    "backer": {
+      "name": "North America Nebula",
+      "tier": "nebula",
+      "socialhandle": "@ngc7000",
+      "socialplatform": "reddit"
+    }
+  },
+  {
+    "id": "nebula-6",
+    "x": 1756.0471240917736,
+    "y": 653.3961530557816,
+    "backer": {
+      "name": "Pelican Nebula",
+      "tier": "nebula",
+      "socialhandle": "@ic5070_pelican",
+      "socialplatform": "twitch"
+    }
+  },
+  {
+    "id": "nebula-7",
+    "x": 4160.4767183992635,
+    "y": 1272.160172932549,
+    "backer": {
+      "name": "Crab Nebula",
+      "tier": "nebula",
+      "socialhandle": "@m1_crab",
+      "socialplatform": "facebook"
+    }
+  },
+  {
+    "id": "nebula-8",
+    "x": 4313.55648570921,
+    "y": 1174.4277676606641,
+    "backer": {
+      "name": "Ring Nebula",
+      "tier": "nebula",
+      "socialhandle": "@m57_ring",
+      "socialplatform": "x"
+    }
+  },
+  {
+    "id": "nebula-9",
+    "x": 1039.6417764354205,
+    "y": 1018.6236346794021,
+    "backer": {
+      "name": "Dumbbell Nebula",
+      "tier": "nebula",
+      "socialhandle": "@m27_dumbbell",
+      "socialplatform": "instagram"
+    }
+  },
+  {
+    "id": "nebula-10",
+    "x": 2284.914548886629,
+    "y": 960.1602866751235,
+    "backer": {
+      "name": "Helix Nebula",
+      "tier": "nebula",
+      "socialhandle": "@ngc7293_helix",
+      "socialplatform": "twitter"
+    }
+  },
+  {
+    "id": "nebula-11",
+    "x": 2712.714970578239,
+    "y": 707.8149870625562,
+    "backer": {
+      "name": "Cat's Eye Nebula",
+      "tier": "nebula",
+      "socialhandle": "@ngc6543_catseye",
+      "socialplatform": "youtube"
+    }
+  },
+  {
+    "id": "nebula-12",
+    "x": 2233.7010855589683,
+    "y": 1226.8855304325682,
+    "backer": {
+      "name": "Butterfly Nebula",
+      "tier": "nebula",
+      "socialhandle": "@ngc6302_butterfly",
+      "socialplatform": "discord"
+    }
+  },
+  {
+    "id": "nebula-13",
+    "x": 2072.998951464183,
+    "y": 1607.7328511173664,
+    "backer": {
+      "name": "Swan Nebula",
+      "tier": "nebula",
+      "socialhandle": "@m17_swan",
+      "socialplatform": "reddit"
+    }
+  },
+  {
+    "id": "nebula-14",
+    "x": 3239.844638087065,
+    "y": 1285.5275785133676,
+    "backer": {
+      "name": "Omega Nebula",
+      "tier": "nebula",
+      "socialhandle": "@m17_omega",
+      "socialplatform": "twitch"
+    }
+  },
+  {
+    "id": "nebula-15",
+    "x": 3564.889539285797,
+    "y": 1419.62069708658,
+    "backer": {
+      "name": "Rosette Nebula",
+      "tier": "nebula",
+      "socialhandle": "@ngc2237_rosette",
+      "socialplatform": "facebook"
+    }
+  },
+  {
+    "id": "galaxy-1",
+    "x": 3967.9111131352993,
+    "y": 484.14922593916526,
+    "backer": {
+      "name": "Andromeda Galaxy",
+      "tier": "galaxy",
+      "socialhandle": "@m31_andromeda",
+      "socialplatform": "x"
+    }
+  },
+  {
+    "id": "galaxy-2",
+    "x": 3742.3165785011506,
+    "y": 324.05225380915294,
+    "backer": {
+      "name": "Triangulum Galaxy",
+      "tier": "galaxy",
+      "socialhandle": "@m33_triangulum",
+      "socialplatform": "instagram"
+    }
+  },
+  {
+    "id": "galaxy-3",
+    "x": 388.0827567852893,
+    "y": 447.7481087498534,
+    "backer": {
+      "name": "Whirlpool Galaxy",
+      "tier": "galaxy",
+      "socialhandle": "@m51_whirlpool",
+      "socialplatform": "twitter"
+    }
+  },
+  {
+    "id": "galaxy-4",
+    "x": 1339.8658053249321,
+    "y": 556.5299169092114,
+    "backer": {
+      "name": "Sombrero Galaxy",
+      "tier": "galaxy",
+      "socialhandle": "@m104_sombrero",
+      "socialplatform": "youtube"
+    }
+  },
+  {
+    "id": "galaxy-5",
+    "x": 4228.834239087847,
+    "y": 1442.3546296258833,
+    "backer": {
+      "name": "Pinwheel Galaxy",
+      "tier": "galaxy",
+      "socialhandle": "@m101_pinwheel",
+      "socialplatform": "discord"
+    }
+  },
+  {
+    "id": "galaxy-6",
+    "x": 1359.660028299644,
+    "y": 269.06173867481067,
+    "backer": {
+      "name": "Black Eye Galaxy",
+      "tier": "galaxy",
+      "socialhandle": "@m64_blackeye",
+      "socialplatform": "reddit"
+    }
+  },
+  {
+    "id": "galaxy-7",
+    "x": 2566.2574394783833,
+    "y": 495.52932670707764,
+    "backer": {
+      "name": "Centaurus A",
+      "tier": "galaxy",
+      "socialhandle": "@ngc5128_centaurus",
+      "socialplatform": "twitch"
+    }
+  },
+  {
+    "id": "galaxy-8",
+    "x": 837.3582356703781,
+    "y": 449.26603043462075,
+    "backer": {
+      "name": "Bode's Galaxy",
+      "tier": "galaxy",
+      "socialhandle": "@m81_bode",
+      "socialplatform": "facebook"
+    }
+  },
+  {
+    "id": "galaxy-9",
+    "x": 1170.996897319682,
+    "y": 438.0438422196612,
+    "backer": {
+      "name": "Cigar Galaxy",
+      "tier": "galaxy",
+      "socialhandle": "@m82_cigar",
+      "socialplatform": "x"
+    }
+  },
+  {
+    "id": "galaxy-10",
+    "x": 3618.5806032829187,
+    "y": 614.3630491058694,
+    "backer": {
+      "name": "Southern Pinwheel",
+      "tier": "galaxy",
+      "socialhandle": "@m83_southern_pinwheel",
+      "socialplatform": "instagram"
+    }
+  },
+  {
+    "id": "comet-1",
+    "x": 609.0766386527794,
+    "y": 891.5584726355862,
+    "backer": {
+      "name": "Hale-Bopp",
+      "tier": "comet",
+      "socialhandle": "@hale_bopp_1997",
+      "socialplatform": "twitter",
+      "wish": "May this story reach everyone who needs it."
+    }
+  },
+  {
+    "id": "comet-2",
+    "x": 3196.615503962857,
+    "y": 176.82230145251856,
+    "backer": {
+      "name": "Halley's Comet",
+      "tier": "comet",
+      "socialhandle": "@halleys_comet",
+      "socialplatform": "youtube",
+      "wish": "Wishing you clear skies and open roads."
+    }
+  },
+  {
+    "id": "comet-3",
+    "x": 3378.6826470780484,
+    "y": 1402.6925910298635,
+    "backer": {
+      "name": "Comet NEOWISE",
+      "tier": "comet",
+      "socialhandle": "@neowise_2020",
+      "socialplatform": "instagram",
+      "wish": "Here's to the journey—on screen and off."
+    }
+  },
+  {
+    "id": "comet-4",
+    "x": 3750.395647998991,
+    "y": 1407.607844697566,
+    "backer": {
+      "name": "Comet Lovejoy",
+      "tier": "comet",
+      "socialhandle": "@lovejoy_comet",
+      "socialplatform": "discord"
+    }
+  },
+  {
+    "id": "comet-5",
+    "x": 2069.8281156892517,
+    "y": 724.3377569499081,
+    "backer": {
+      "name": "Comet McNaught",
+      "tier": "comet",
+      "socialhandle": "@mcnaught_comet",
+      "socialplatform": "reddit"
+    }
+  },
+  {
+    "id": "comet-6",
+    "x": 2303.3757174986586,
+    "y": 1737.5611674664472,
+    "backer": {
+      "name": "Comet Hyakutake",
+      "tier": "comet",
+      "socialhandle": "@hyakutake_1996",
+      "socialplatform": "twitch"
+    }
+  },
+  {
+    "id": "comet-7",
+    "x": 4171.826270391362,
+    "y": 819.950703853109,
+    "backer": {
+      "name": "Comet West",
+      "tier": "comet",
+      "socialhandle": "@west_comet",
+      "socialplatform": "facebook"
+    }
+  },
+  {
+    "id": "comet-8",
+    "x": 4220.5463497862675,
+    "y": 1048.206911714251,
+    "backer": {
+      "name": "Comet Ikeya-Seki",
+      "tier": "comet",
+      "socialhandle": "@ikeya_seki",
+      "socialplatform": "x"
+    }
+  }
+]

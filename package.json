@@ -1,23 +1,36 @@
 {
   "name": "constellation-of-support",
   "version": "1.0.0",
-  "description": "Interactive starfield visualization for thanking campaign donors",
-  "main": "generate_starfield.js",
+  "description": "Constellation of Support for Alienation, an independent film about UFOs, road trips, and alienation. Directed by Courtney Hoskins.",
+  "main": "index.html",
   "scripts": {
-    "generate": "node generate_starfield.js",
-    "serve": "python3 -m http.server 8000",
-    "dev": "python3 -m http.server 8000"
-  },
-  "dependencies": {
-    "googleapis": "^128.0.0"
+    "start": "npx serve . -l 3000",
+    "dev": "npx serve . -l 3000"
   },
   "keywords": [
     "starfield",
-    "donors",
+    "constellation",
+    "alienation",
+    "seed and spark",
+    "independent",
+    "art",
+    "film",
+    "movie",
+    "movies",
+    "UFO",
+    "road trip",
+    "van life",
+    "vanlife",
+    "alien",
+    "aliens",
+    "abuduction",
+    "UAP",
+    "community",
+    "supporters",
     "visualization",
     "interactive",
     "canvas"
   ],
-  "author": "Your Name",
+  "author": "Courtney Hoskins",
   "license": "MIT"
 }

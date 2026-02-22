@@ -1,0 +1,37 @@
+[
+  {
+    "name": "Halley's Comet",
+    "description": "Halley's Comet is the most famous comet in history, returning to the inner solar system every 75-76 years. Last seen in 1986, it will next return in 2061. Named after astronomer Edmond Halley who first calculated its orbit.",
+    "page_url": "https://images.nasa.gov/details/PIA00132",
+    "thumbnail_filename": "placeholder_comet_1.webp",
+    "map_url": "https://www.google.com/maps?q=34.0522,-118.2437"
+  },
+  {
+    "name": "Comet 67P/Churyumov-Gerasimenko",
+    "description": "This comet was studied extensively by the European Space Agency's Rosetta mission, which orbited the comet and landed on its surface with the Philae probe in 2014. The mission provided unprecedented close-up views of a comet's surface.",
+    "page_url": "https://images.nasa.gov/details/PIA21641",
+    "thumbnail_filename": "placeholder_comet_2.webp",
+    "map_url": "https://www.google.com/maps?q=34.1358,-116.0719"
+  },
+  {
+    "name": "Comet Hale-Bopp",
+    "description": "One of the most widely observed comets of the 20th century, Hale-Bopp was visible to the naked eye for a record 18 months in 1996-1997. It was discovered simultaneously by Alan Hale and Thomas Bopp.",
+    "page_url": "https://images.nasa.gov/details/PIA00132",
+    "thumbnail_filename": "placeholder_comet_3.webp",
+    "map_url": "https://www.google.com/maps?q=36.1699,-115.1398"
+  },
+  {
+    "name": "Comet Hartley 2",
+    "description": "Comet Hartley 2 was visited by NASA's EPOXI mission in 2010, providing detailed images and data about this small, active comet. It has an orbital period of about 6.5 years.",
+    "page_url": "https://images.nasa.gov/details/PIA14317",
+    "thumbnail_filename": "placeholder_comet_4.webp",
+    "map_url": "https://www.google.com/maps?q=36.0544,-112.1401"
+  },
+  {
+    "name": "Comet Wild 2",
+    "description": "Comet Wild 2 was the target of NASA's Stardust mission, which collected samples from the comet's coma and returned them to Earth in 2006. The mission revealed the comet's unusual surface features.",
+    "page_url": "https://images.nasa.gov/details/PIA02142",
+    "thumbnail_filename": "placeholder_comet_5.webp",
+    "map_url": "https://www.google.com/maps?q=35.6870,-105.9378"
+  }
+]

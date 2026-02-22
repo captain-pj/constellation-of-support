@@ -1,23 +1,12 @@
-/* Custom Font Support */
-@font-face {
-    font-family: 'YourCustomFont';
-    src: url('../assets/fonts/your-font.woff2') format('woff2'),
-         url('../assets/fonts/your-font.woff') format('woff'),
-         url('../assets/fonts/your-font.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap; /* Optimizes font loading */
-}
-
-/* Fallback font stack */
-@font-face {
-    font-family: 'YourCustomFont';
-    src: url('../assets/fonts/your-font-bold.woff2') format('woff2'),
-         url('../assets/fonts/your-font-bold.woff') format('woff'),
-         url('../assets/fonts/your-font-bold.ttf') format('truetype');
-    font-weight: bold;
-    font-style: normal;
-    font-display: swap;
+:root {
+    --hover-scale-stars: 2.5;
+    --pinned-scale-stars: 3;
+    --hover-scale-comets: 2.5;
+    --pinned-scale-comets: 3;
+    --hover-scale-nova: 2;
+    --pinned-scale-nova: 2.5;
+    --hover-scale-large: 5;
+    --pinned-scale-large: 6;
 }
 
 * {
@@ -31,125 +20,452 @@ body {
     background: #000;
     color: #fff;
     overflow: hidden;
+    overscroll-behavior: none;
+    overscroll-behavior-x: none;
+    -webkit-overflow-scrolling: touch;
 }
 
-#title-overlay {
-    position: absolute;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 1001;
-    text-align: center;
-}
-
-#title-overlay h1 {
-    color: #9bb0ff;
-    font-family: 'YourCustomFont', Arial, sans-serif;
-    font-size: 2.5rem;
-    font-weight: 300;
-    text-shadow: 0 0 20px rgba(155, 176, 255, 0.5);
+/* Iframe embedding adjustments */
+body.iframe-embed {
     margin: 0;
-    letter-spacing: 2px;
-    animation: titleGlow 3s ease-in-out infinite alternate;
-}
-
-@keyframes titleGlow {
-    0% {
-        text-shadow: 0 0 20px rgba(155, 176, 255, 0.5);
-    }
-    100% {
-        text-shadow: 0 0 30px rgba(155, 176, 255, 0.8), 0 0 40px rgba(155, 176, 255, 0.3);
-    }
-}
-
-#app {
-    width: 100vw;
+    padding: 0;
     height: 100vh;
-    position: relative;
+    overflow: hidden;
 }
 
-#canvas-container {
-    width: 100%;
-    height: 100%;
-    position: absolute;
-    top: 0;
-    left: 0;
-}
-
-#ui-container {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    z-index: 1000;
-}
-
-.tooltip {
-    position: absolute;
-    background: rgba(0, 0, 0, 0.9);
-    color: white;
-    padding: 12px 16px;
-    border-radius: 8px;
-    font-size: 14px;
-    max-width: 250px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    pointer-events: auto;
-    z-index: 1001;
-}
-
-.instructions {
-    position: absolute;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: rgba(0, 0, 0, 0.7);
-    padding: 10px 20px;
-    border-radius: 5px;
-    font-size: 14px;
-    pointer-events: none;
-}
-
-body {
-  margin: 0;
-  padding: 0;
-  background: black;
-  overflow: hidden;
-  font-family: Arial, sans-serif;
-}
-
+/* Scroll container: tell the browser not to use horizontal overscroll for back/forward */
 #canvas-wrapper {
   width: 100vw;
   height: 100vh;
   overflow: auto;
   position: relative;
   overscroll-behavior: none;
-  -webkit-overflow-scrolling: touch;
-  touch-action: pan-x pan-y;
+  overscroll-behavior-x: none;
+  touch-action: none; /* Let TouchHandler.js manage all gestures */
 }
 
 canvas {
   background: black;
   display: block;
   cursor: default;
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 
-#tooltip {
+#starCanvas {
+  z-index: 100;
+}
+
+#topCanvas {
+  background: transparent;
+  z-index: 200;
+  display: none; /* Hidden by default to not block DOM interactions */
+}
+
+#supporters-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 100;
+}
+
+/* Supporter dot base styles */
+.supporter-dot {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: all 0.2s ease;
+  z-index: 101;
+}
+
+/* Universal styling for all supporter objects (except nova/supernova which need backgrounds) */
+.supporter-dot:not(.nova):not(.supernova) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Remove this conflicting rule - now handled by universal scaling below */
+
+/* Star-specific styling and animations */
+.supporter-dot.star {
+  border-radius: 0 !important;
+  animation: twinkle 4s ease-in-out infinite, rotate 20s linear infinite;
+}
+
+/* Star animations and effects */
+@keyframes twinkle {
+  0%, 100% { 
+    opacity: 0.6; 
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% { 
+    opacity: 1; 
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+
+@keyframes rotate {
+  from { 
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to { 
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* Scaling for stars (smaller objects) */
+.supporter-dot.star:hover {
+  transform: translate(-50%, -50%) scale(var(--hover-scale-stars, 2.5)) !important;
+  transition: transform 0.2s ease;
+}
+
+.supporter-dot.star.pinned {
+  transform: translate(-50%, -50%) scale(var(--pinned-scale-stars, 3)) !important;
+  transition: transform 0.2s ease;
+}
+
+/* UFO animations */
+@keyframes ufoLights {
+  0% { opacity: 0.3; }
+  100% { opacity: 1; }
+}
+
+@keyframes tractorBeamPulse {
+  0%, 100% { opacity: 0.4; transform: scaleX(1); }
+  25% { opacity: 0.8; transform: scaleX(1.1); }
+  50% { opacity: 1; transform: scaleX(1.2); }
+  75% { opacity: 0.8; transform: scaleX(1.1); }
+}
+
+/* UFO abduction sequence elements */
+#abduction-ufo {
   position: fixed;
-  display: none;
-  background: rgba(0, 0, 0, 0.9);
+  width: 80px;
+  height: 40px;
+  background: linear-gradient(ellipse, #666 0%, #333 50%, #666 100%);
+  border-radius: 50%;
+  border: 2px solid #999;
+  box-shadow: 0 0 20px #00ff00, inset 0 5px 10px rgba(255,255,255,0.3);
+  z-index: 1000;
+  left: 50%;
+  top: -100px;
+  transform: translateX(-50%);
+  transition: all 0.3s ease;
+}
+
+.abduction-light {
+  position: absolute;
+  bottom: -5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
+.abduction-light--red {
+  left: 15%;
+  background: #ff0000;
+  box-shadow: 0 0 8px #ff0000;
+  animation: ufoLights 1s infinite alternate;
+}
+
+.abduction-light--green {
+  left: 50%;
+  transform: translateX(-50%);
+  background: #00ff00;
+  box-shadow: 0 0 8px #00ff00;
+  animation: ufoLights 1s infinite alternate 0.3s;
+}
+
+.abduction-light--blue {
+  right: 15%;
+  background: #0000ff;
+  box-shadow: 0 0 8px #0000ff;
+  animation: ufoLights 1s infinite alternate 0.6s;
+}
+
+.tractor-beam {
+  position: fixed;
+  z-index: 998;
+  animation: tractorBeamPulse 0.5s infinite;
+  pointer-events: none;
+}
+
+/* Abduction van (DOM overlay for lift animation) */
+.abduction-van {
+  position: fixed;
+  width: 100px;
+  height: 60px;
+  background: #4a4a4a;
+  border-radius: 10px;
+  z-index: 999;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+}
+
+/* DOM UFO tier — SVG illustration */
+.ufo-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;  /* clicks pass through to parent element */
+  user-select: none;
+}
+
+/* Scaling for comets (bigger scaling for top-tier) */
+.supporter-dot.comet:hover {
+  transform: translate(-50%, -50%) scale(var(--hover-scale-comets, 4)) !important;
+  transition: transform 0.2s ease;
+}
+
+.supporter-dot.comet.pinned {
+  transform: translate(-50%, -50%) scale(var(--pinned-scale-comets, 5)) !important;
+  transition: transform 0.2s ease;
+}
+
+/* Scaling for novae (sprite already large, use smaller scale) */
+.supporter-dot.nova:hover {
+  transform: translate(-50%, -50%) scale(var(--hover-scale-nova, 2)) !important;
+  transition: transform 0.2s ease;
+}
+
+.supporter-dot.nova.pinned {
+  transform: translate(-50%, -50%) scale(var(--pinned-scale-nova, 2.5)) !important;
+  transition: transform 0.2s ease;
+}
+
+/* Scaling for nebulae, galaxies, supernova (larger dot objects) */
+.supporter-dot.nebula:hover,
+.supporter-dot.galaxy:hover,
+.supporter-dot.supernova:hover {
+  transform: translate(-50%, -50%) scale(var(--hover-scale-large, 5)) !important;
+  transition: transform 0.2s ease;
+}
+
+.supporter-dot.nebula.pinned,
+.supporter-dot.galaxy.pinned,
+.supporter-dot.supernova.pinned {
+  transform: translate(-50%, -50%) scale(var(--pinned-scale-large, 6)) !important;
+  transition: transform 0.2s ease;
+}
+
+/* Scaling for UFO (SVG is already 45px, so smaller scale) */
+.supporter-dot.ufo:hover {
+  transform: translate(-50%, -50%) scale(var(--hover-scale-nova, 2)) !important;
+  transition: transform 0.2s ease;
+}
+
+.supporter-dot.ufo.pinned {
+  transform: translate(-50%, -50%) scale(var(--pinned-scale-nova, 2.5)) !important;
+  transition: transform 0.2s ease;
+}
+
+/* Universal brightness effects removed - too bright for comets */
+
+/* Fixed Search Styles */
+#fixed-search {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Removed navigation logo styles - no longer needed */
+
+/* Removed lens flare effects - no longer needed without navigation */
+
+/* Removed full-flare - no longer needed */
+
+/* Search styles moved to #fixed-search */
+
+.search-toggle {
+  background: rgba(0, 0, 0, 0.7);
+  border: 2px solid rgba(255, 255, 255, 0.6);
   color: white;
-  padding: 12px 16px 12px 16px;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.search-toggle:hover {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.1);
+  transform: scale(1.1);
+}
+
+.search-container {
+  position: absolute;
+  right: 0;
+  bottom: 50px;
+  background: rgba(0, 0, 0, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 25px;
+  padding: 5px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 300px;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.search-container.hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-10px);
+}
+
+#search-input {
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 16px;
+  padding: 10px 15px;
+  flex: 1;
+  outline: none;
+}
+
+#search-input::placeholder {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.search-clear {
+  background: transparent;
+  border: none;
+  color: rgba(255, 255, 255, 0.5);
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.search-clear:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Search highlight styles - minimal impact on layout */
+.supporter-dot.search-highlight {
+  outline: 3px solid rgba(255, 255, 0, 0.8) !important;
+  outline-offset: 2px !important;
+  animation: searchBlink 1s infinite !important;
+  z-index: 999 !important;
+}
+
+@keyframes searchBlink {
+  0%, 50% {
+    outline-color: rgba(255, 255, 0, 0.9);
+  }
+  51%, 100% {
+    outline-color: rgba(255, 255, 0, 0.3);
+  }
+}
+
+/* Adjust canvas wrapper to account for nav */
+#canvas-wrapper {
+  width: 100vw;
+  height: 100vh;
+  overflow: auto;
+}
+
+
+/* Tooltip styling */
+#tooltip {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.9);
+  color: #fff4ea;
+  padding: 15px 36px 15px 15px;
   border-radius: 8px;
   font-size: 14px;
+  min-width: 250px;  /* TOOLTIP_CONFIG.MIN_WIDTH */
+  width: max-content;
+  max-width: 300px;  /* TOOLTIP_CONFIG.MAX_WIDTH */
   z-index: 1000;
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  display: none;
+  border: 2px solid transparent;
   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.8);
-  max-width: 250px;
-  pointer-events: auto;
-  padding-right: 40px;
+  backdrop-filter: blur(10px);
+}
+
+/* Social media links in tooltips */
+#tooltip .social-link {
+  color: #9bb0ff;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+  font-size: 16px;
+  font-weight: bold;
+  vertical-align: bottom;
+}
+
+#tooltip .social-link:hover {
+  color: #6ba3e8;
+  text-decoration: underline;
+}
+
+/* Nebula/Galaxy/Comet links in tooltips */
+#tooltip .nebula-link,
+#tooltip .galaxy-link,
+#tooltip .comet-link {
+  color: #e8a54a;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+  display: block;
+  margin-top: 5px;
+  text-align: right;
+  margin-right: -25px;
+}
+
+#tooltip .nebula-link:hover,
+#tooltip .galaxy-link:hover,
+#tooltip .comet-link:hover {
+  color: #e8b86a;
+  text-decoration: underline;
+}
+
+/* Social media icons */
+#tooltip .fab,
+#tooltip .fas {
+  margin-right: 8px;
+  color: #4a90e2;
+  width: 16px;
+  text-align: center;
+}
+
+/* Close button */
+.close-btn {
+  position: absolute;
+  top: 5px;
+  right: 10px;
+  cursor: pointer;
+  font-size: 18px;
+  color: #ccc;
+  transition: color 0.2s ease;
+}
+
+.close-btn:hover {
+  color: white;
 }
 
 #tooltip .close-btn {
@@ -179,60 +495,30 @@ canvas {
 
 #tooltip strong {
   display: block;
-  margin-bottom: 4px;
   color: #fff4ea;
+  font-size: 1.2rem;
 }
 
-#tooltip em {
-  color: #9bb0ff;
-  font-style: normal;
-  text-decoration: underline;
-  cursor: pointer;
+#tooltip .supporter-tier {
+  color: lightgray;
+  text-transform: uppercase;
+  font-size: 0.7rem;
 }
 
-#tooltip .social-link {
-  color: #9bb0ff;
-  font-style: normal;
-  text-decoration: underline;
-  cursor: pointer;
-  transition: color 0.2s ease;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+#tooltip .object-description {
+  color: lightgray;
+  font-size: 0.8rem;
+  line-height: 1rem;
 }
 
-#tooltip .social-link:hover {
-  color: #b8c7ff;
-}
-
-#tooltip .nebula-info {
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.2);
-}
-
-#tooltip .nebula-link {
-  color: #ffd2a1;
-  font-style: normal;
-  text-decoration: underline;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-#tooltip .nebula-link:hover {
-  color: #ffb366;
-}
-
-#tooltip .nebula-info small {
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 11px;
-  line-height: 1.3;
-  display: block;
-  margin-top: 4px;
+#tooltip p.wish {
+  border-left: 5px solid var(--tooltip-accent, rgba(255, 255, 255, 0.5));
+  padding-left: 12px;
+  margin: 8px 0;
 }
 
 #tooltip .social-icon {
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1;
   flex-shrink: 0;
   display: inline-block;
@@ -242,11 +528,171 @@ canvas {
   text-align: center;
 }
 
-#tooltip .tier {
-  color: #ffd2a1;
-  font-size: 12px;
+/* Full-screen supporter takeover */
+.supporter-takeover {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.5s ease-in-out;
+  opacity: 1;
+}
+
+.supporter-takeover.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.takeover-content {
+  text-align: center;
+  color: white;
+  text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+}
+
+.supporter-takeover h1 {
+  font-family: 'ethnocentric', Arial, sans-serif;
+  font-size: 4rem;
+  font-weight: 700;
+  margin: 0 0 20px 0;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-top: 6px;
-  font-weight: bold;
-} 
+  letter-spacing: 3px;
+  animation: takeoverPulse 2s ease-in-out infinite;
+}
+
+.supporter-takeover h2 {
+  font-family: 'ethnocentric', Arial, sans-serif;
+  font-size: 1.5rem;
+  font-weight: 300;
+  margin: 0;
+  letter-spacing: 2px;
+  opacity: 0.9;
+}
+
+@keyframes takeoverPulse {
+  0%, 100% {
+    transform: scale(1);
+    text-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+  }
+  50% {
+    transform: scale(1.05);
+    text-shadow: 0 0 30px rgba(255, 255, 255, 1);
+  }
+}
+
+/* Responsive design for smaller screens */
+@media (max-width: 768px) {
+  .supporter-takeover h1 {
+    font-size: 2.5rem;
+    letter-spacing: 2px;
+  }
+
+  .supporter-takeover h2 {
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+  }
+
+  /* ── Mobile search UI ── */
+  #fixed-search {
+    bottom: 12px;
+    right: 12px;
+  }
+
+  .search-toggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .search-container {
+    min-width: 0;
+    width: calc(100vw - 80px);
+    max-width: 320px;
+    right: -4px;
+    bottom: 52px;
+  }
+
+  #search-input {
+    font-size: 16px; /* Prevents iOS zoom on focus */
+  }
+
+  /* ── Mobile tooltip ── */
+  #tooltip {
+    max-width: 260px;
+    min-width: 200px;
+    font-size: 13px;
+    padding: 12px 30px 12px 12px;
+  }
+
+  #tooltip .close-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 22px;
+    top: 6px;
+    right: 6px;
+  }
+}
+
+/* ── Touch-device enhancements (coarse pointer = finger) ── */
+@media (pointer: coarse) {
+  /* Larger touch targets for supporter dots */
+  .supporter-dot {
+    min-width: 32px;
+    min-height: 32px;
+  }
+
+  /* Ensure small tiers (star, nebula) are tappable */
+  .supporter-dot.star,
+  .supporter-dot.nebula {
+    min-width: 28px;
+    min-height: 28px;
+  }
+
+  /* Larger close button hit area */
+  #tooltip .close-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 24px;
+  }
+
+  /* Disable hover-based scaling on touch — only tap-to-pin */
+  .supporter-dot:hover {
+    transform: translate(-50%, -50%) scale(1) !important;
+  }
+
+  /* Keep pinned scaling */
+  .supporter-dot.star.pinned {
+    transform: translate(-50%, -50%) scale(var(--pinned-scale-stars, 3)) !important;
+  }
+  .supporter-dot.comet.pinned {
+    transform: translate(-50%, -50%) scale(var(--pinned-scale-comets, 3)) !important;
+  }
+  .supporter-dot.nova.pinned {
+    transform: translate(-50%, -50%) scale(var(--pinned-scale-nova, 2.5)) !important;
+  }
+  .supporter-dot.nebula.pinned,
+  .supporter-dot.galaxy.pinned,
+  .supporter-dot.supernova.pinned {
+    transform: translate(-50%, -50%) scale(var(--pinned-scale-large, 6)) !important;
+  }
+  .supporter-dot.ufo.pinned {
+    transform: translate(-50%, -50%) scale(var(--pinned-scale-nova, 2.5)) !important;
+  }
+
+  /* Prevent text selection on long-press */
+  .supporter-dot,
+  #tooltip {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Smooth scroll behavior for canvas wrapper */
+  #canvas-wrapper {
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: auto; /* Don't interfere with JS momentum */
+  }
+}
