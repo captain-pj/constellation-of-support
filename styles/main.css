@@ -33,6 +33,12 @@ body.iframe-embed {
     overflow: hidden;
 }
 
+/* In an iframe, use manipulation so mobile taps and native scrolling work.
+   touch-action: none blocks all touch events inside cross-origin iframes. */
+body.iframe-embed #canvas-wrapper {
+  touch-action: manipulation;
+}
+
 /* Scroll container: tell the browser not to use horizontal overscroll for back/forward */
 #canvas-wrapper {
   width: 100vw;
@@ -41,7 +47,7 @@ body.iframe-embed {
   position: relative;
   overscroll-behavior: none;
   overscroll-behavior-x: none;
-  touch-action: none; /* Let TouchHandler.js manage all gestures */
+  touch-action: none; /* Let TouchHandler.js manage all gestures (standalone mode) */
 }
 
 canvas {

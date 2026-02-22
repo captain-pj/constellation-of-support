@@ -10,6 +10,10 @@ export class TouchHandler {
   constructor(wrapper) {
     this.wrapper = wrapper;
 
+    // In an iframe, let the browser handle scrolling natively (touch-action: manipulation).
+    // We only keep pinch-zoom and supporter-tap handling; skip custom panning/momentum.
+    this.isInIframe = window.self !== window.top;
+
     // ── Pan state ──
     this.isPanning = false;
     this.startX = 0;
@@ -69,6 +73,9 @@ export class TouchHandler {
       if (e.target.closest('.supporter-dot') || e.target.closest('#tooltip')) {
         return; // Let the supporter/tooltip handle the touch
       }
+
+      // In iframe mode, let the browser handle scrolling natively
+      if (this.isInIframe) return;
 
       this.isPanning = true;
       this.startX = e.touches[0].clientX;
