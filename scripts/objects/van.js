@@ -70,14 +70,18 @@ export class Van {
     }
     
     if (this.svgLoaded && this.svgImage) {
-      // Scale van so it always looks proportional to the visible viewport.
-      // Target: van should be roughly 20-25% of the viewport width.
-      const viewportWidth = window.innerWidth;
-      const targetWidth = Math.max(80, viewportWidth * 0.22); // 22% of viewport, min 80px
-      const scale = targetWidth / this.svgImage.width;
-
-      const scaledWidth = this.svgImage.width * scale;
-      const scaledHeight = this.svgImage.height * scale;
+      // Scale van proportional to the visible viewport.
+      // Don't rely on svgImage.width — SVGs without explicit dimensions return 0.
+      const targetWidth = Math.max(80, window.innerWidth * 0.25);
+      // Preserve aspect ratio if the browser reported valid dimensions, otherwise use a
+      // reasonable fallback (van is roughly 5:3 wide:tall).
+      const intrinsicW = this.svgImage.naturalWidth || this.svgImage.width;
+      const intrinsicH = this.svgImage.naturalHeight || this.svgImage.height;
+      const aspectRatio = (intrinsicW > 0 && intrinsicH > 0)
+        ? intrinsicH / intrinsicW
+        : 0.55; // fallback aspect ratio
+      const scaledWidth = targetWidth;
+      const scaledHeight = targetWidth * aspectRatio;
       
       // Calculate position with bounce - ensure it's at the bottom and on screen
       const drawX = this.x - scaledWidth / 2; // Center the van horizontally

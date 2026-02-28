@@ -48,11 +48,17 @@ export class CanvasUFO {
       this.animationProgress = 0;
       this.targetVan = vanInstance;
       this.abductionResolve = resolve; // Store resolve function
-      
+
+      // Hide the canvas van so it doesn't ghost at the bottom during abduction.
+      // CanvasUFO owns the van visually until finishAbduction() restores it.
+      vanInstance.isVisible = false;
+      // Store the van's original y so we can restore it cleanly
+      this._vanOriginalY = vanInstance.y;
+
       // Show the top canvas to render UFO above DOM supporters
       this.canvas.style.display = 'block';
       log('🎯 Top canvas shown for UFO abduction');
-      
+
       // Position UFO above the van
       this.x = vanInstance.x;
       this.targetY = vanInstance.y - 500; // Hover 300px above van
@@ -176,8 +182,8 @@ export class CanvasUFO {
     // Reset van position and make it visible again after a delay
     if (this.targetVan) {
       setTimeout(() => {
-        this.targetVan.y = this.canvas.height + 40; // Reset to original position
-        this.targetVan.rotation = 0; // Reset rotation
+        this.targetVan.y = this._vanOriginalY ?? this.canvas.height + 40;
+        this.targetVan.rotation = 0;
         this.targetVan.isVisible = true;
         log('🚐 Van reappeared at the bottom');
         
