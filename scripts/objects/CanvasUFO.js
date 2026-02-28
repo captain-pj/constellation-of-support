@@ -49,10 +49,8 @@ export class CanvasUFO {
       this.targetVan = vanInstance;
       this.abductionResolve = resolve; // Store resolve function
 
-      // Hide the canvas van so it doesn't ghost at the bottom during abduction.
-      // CanvasUFO owns the van visually until finishAbduction() restores it.
-      vanInstance.isVisible = false;
-      // Store the van's original y so we can restore it cleanly
+      // Keep the van visible — it should appear to be lifted into the UFO.
+      // Store the original Y so we can interpolate cleanly and restore later.
       this._vanOriginalY = vanInstance.y;
 
       // Show the top canvas to render UFO above DOM supporters
@@ -123,25 +121,29 @@ export class CanvasUFO {
     if (this.beamOpacity < 1) {
       this.beamOpacity += 0.02;
     }
-    
-    // After 4 seconds, start lifting the van
+
     this.animationProgress += this.animationSpeed * 0.5; // Slower progression
-    
+
     if (this.animationProgress >= 0.5 && this.targetVan) {
-      // Start lifting van
-      const liftProgress = (this.animationProgress - 0.5) * 2; // 0 to 1
+      const liftProgress = (this.animationProgress - 0.5) * 2; // 0 → 1
       const easeIn = liftProgress * liftProgress;
-      
-      // Move van toward UFO
-      const startY = this.targetVan.y;
-      const endY = this.y + 100; // Just below UFO
+
+      // Use stored original Y as fixed start — never re-read targetVan.y or the
+      // interpolation compounds incorrectly across frames.
+      const startY = this._vanOriginalY;
+      const endY = this.targetY + this.height / 2; // UFO belly
+
       this.targetVan.y = startY + (endY - startY) * easeIn;
-      
-      // Add slight rotation to van
-      this.targetVan.rotation = easeIn * 0.2; // Slight tilt
+      this.targetVan.rotation = easeIn * 0.15; // Gentle tilt
+
+      // Hide van only once it reaches the UFO (looks like it's absorbed)
+      if (liftProgress >= 0.95) {
+        this.targetVan.isVisible = false;
+      }
     }
-    
+
     if (this.animationProgress >= 1) {
+      this.targetVan.isVisible = false; // Ensure hidden before exit phase
       this.state = 'exiting';
       this.animationProgress = 0;
       log('🛸 Van captured, UFO exiting...');
@@ -150,18 +152,14 @@ export class CanvasUFO {
   
   updateExiting() {
     this.animationProgress += this.animationSpeed;
-    
-    // UFO and van move up together
+
+    // UFO flies up and off screen — van is already hidden inside it
     const easeIn = this.animationProgress * this.animationProgress;
-    this.y = this.targetY - 600 * easeIn;
-    
-    if (this.targetVan) {
-      this.targetVan.y = this.y + 100;
-    }
-    
+    this.y = this.targetY - 800 * easeIn;
+
     // Fade out beam
-    this.beamOpacity = Math.max(0, this.beamOpacity - 0.03);
-    
+    this.beamOpacity = Math.max(0, this.beamOpacity - 0.04);
+
     if (this.animationProgress >= 1) {
       this.finishAbduction();
     }

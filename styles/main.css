@@ -42,7 +42,8 @@ body.iframe-embed #canvas-wrapper {
 /* Scroll container: tell the browser not to use horizontal overscroll for back/forward */
 #canvas-wrapper {
   width: 100vw;
-  height: 100vh;
+  height: 100vh;          /* fallback */
+  height: 100dvh;         /* dynamic viewport height — accounts for mobile browser chrome */
   overflow: auto;
   position: relative;
   overscroll-behavior: none;

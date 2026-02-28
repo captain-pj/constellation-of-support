@@ -5,7 +5,7 @@ export class Van {
     this.canvas = canvas;
     this.ctx = ctx;
     this.x = canvas.width / 2; // Center of screen
-    this.y = canvas.height + 40; // Near the bottom of the canvas, not below it
+    this.y = canvas.height; // Van bottom sits exactly at canvas boundary
     this.width = 100;
     this.height = 60;
     this.bounceOffset = 0;
