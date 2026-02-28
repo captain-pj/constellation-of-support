@@ -278,7 +278,7 @@ canvas {
 /* Fixed Search Styles */
 #fixed-search {
   position: fixed;
-  bottom: 20px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   right: 20px;
   z-index: 9999;
   display: flex;
@@ -605,7 +605,7 @@ canvas {
 
   /* ── Mobile search UI ── */
   #fixed-search {
-    bottom: 12px;
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
     right: 12px;
   }
 

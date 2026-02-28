@@ -5,7 +5,7 @@ export class Van {
     this.canvas = canvas;
     this.ctx = ctx;
     this.x = canvas.width / 2; // Center of screen
-    this.y = canvas.height; // Van bottom sits exactly at canvas boundary
+    this.y = canvas.height; // Abduction animates from here; draw() clips 25% below road
     this.width = 100;
     this.height = 60;
     this.bounceOffset = 0;
@@ -72,20 +72,22 @@ export class Van {
     if (this.svgLoaded && this.svgImage) {
       // Scale van proportional to the visible viewport.
       // Don't rely on svgImage.width — SVGs without explicit dimensions return 0.
-      const targetWidth = Math.max(80, window.innerWidth * 0.25);
-      // Preserve aspect ratio if the browser reported valid dimensions, otherwise use a
-      // reasonable fallback (van is roughly 5:3 wide:tall).
+      const targetWidth = Math.min(350, Math.max(120, window.innerWidth * 0.30));
+      // Preserve aspect ratio using naturalWidth/naturalHeight (works for SVGs with viewBox).
+      // van.svg viewBox is "0 0 2510 1794", so fallback ratio is 1794/2510 ≈ 0.715.
       const intrinsicW = this.svgImage.naturalWidth || this.svgImage.width;
       const intrinsicH = this.svgImage.naturalHeight || this.svgImage.height;
       const aspectRatio = (intrinsicW > 0 && intrinsicH > 0)
         ? intrinsicH / intrinsicW
-        : 0.55; // fallback aspect ratio
+        : 1794 / 2510; // fallback: actual SVG viewBox ratio
       const scaledWidth = targetWidth;
       const scaledHeight = targetWidth * aspectRatio;
-      
-      // Calculate position with bounce - ensure it's at the bottom and on screen
-      const drawX = this.x - scaledWidth / 2; // Center the van horizontally
-      const drawY = this.y - scaledHeight + this.bounceOffset; // At bottom with bounce
+
+      // Draw van so ~75% is visible above the road; the bottom 25% is clipped below this.y.
+      // When this.y = canvas.height (normal driving), the van sits on the road.
+      // During abduction, this.y rises and the van visually lifts off.
+      const drawX = this.x - scaledWidth / 2;
+      const drawY = this.y - scaledHeight * 0.75 + this.bounceOffset;
       
       this.ctx.drawImage(
         this.svgImage,
