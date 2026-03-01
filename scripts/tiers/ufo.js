@@ -382,7 +382,7 @@ export const ufoTier = {
         // Start the abduction and wait for it to complete
         await appContext.canvasUFO.startAbduction(appContext.vanInstance);
 
-        // After abduction completes, show the takeover
+        // After abduction completes, show the takeover (5 s display + 0.5 s fade = 5.5 s)
         if (appContext.supporterTakeover && !appContext.supporterTakeover.isCurrentlyActive()) {
           log(`🛸 Abduction complete, showing takeover for: ${supporter.name || supporter.id}`);
           appContext.supporterTakeover.show({
@@ -391,7 +391,14 @@ export const ufoTier = {
           });
         }
 
-        // Wait a few seconds after the takeover ends, then bring the DOM UFO back
+        // Restore van only after the takeover has finished (5 s takeover + 1 s buffer)
+        setTimeout(() => {
+          if (appContext.canvasUFO) {
+            appContext.canvasUFO.restoreVan();
+          }
+        }, 6000);
+
+        // Bring the DOM UFO back 2 s after the van reappears
         setTimeout(() => {
           element.style.display = 'block';
           log('🛸 DOM UFO reappeared in original position');

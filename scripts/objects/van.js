@@ -5,7 +5,7 @@ export class Van {
     this.canvas = canvas;
     this.ctx = ctx;
     this.x = canvas.width / 2; // Center of screen
-    this.y = canvas.height; // Abduction animates from here; draw() clips 25% below road
+    this.y = canvas.height; // Road surface; abduction animates this upward
     this.width = 100;
     this.height = 60;
     this.bounceOffset = 0;
@@ -16,6 +16,7 @@ export class Van {
     this.bumpTime = 0;
     this.lastBump = 0;
     this.rotation = 0; // For UFO abduction rotation effect
+    this.isBeingAbducted = false; // Suppress bounce during abduction
     
     // Load SVG
     this.svgImage = new Image();
@@ -36,7 +37,7 @@ export class Van {
   }
 
   update() {
-    if (!this.isVisible) return;
+    if (!this.isVisible || this.isBeingAbducted) return;
     
     this.bumpTime += 0.01;
 
@@ -72,7 +73,11 @@ export class Van {
     if (this.svgLoaded && this.svgImage) {
       // Scale van proportional to the visible viewport.
       // Don't rely on svgImage.width — SVGs without explicit dimensions return 0.
-      const targetWidth = Math.min(350, Math.max(120, window.innerWidth * 0.30));
+      const isMobile = window.innerWidth <= 768;
+      const targetWidth = isMobile
+        ? Math.min(320, Math.max(180, window.innerWidth * 0.55))
+        : Math.min(350, Math.max(120, window.innerWidth * 0.25));
+
       // Preserve aspect ratio using naturalWidth/naturalHeight (works for SVGs with viewBox).
       // van.svg viewBox is "0 0 2510 1794", so fallback ratio is 1794/2510 ≈ 0.715.
       const intrinsicW = this.svgImage.naturalWidth || this.svgImage.width;
@@ -83,11 +88,15 @@ export class Van {
       const scaledWidth = targetWidth;
       const scaledHeight = targetWidth * aspectRatio;
 
-      // Draw van so ~75% is visible above the road; the bottom 25% is clipped below this.y.
-      // When this.y = canvas.height (normal driving), the van sits on the road.
-      // During abduction, this.y rises and the van visually lifts off.
+      // The van SVG content (body + wheels) fills the top 66.5% of the viewBox;
+      // the bottom 33.5% is empty transparent space.  Clip at exactly 66.5% so
+      // the visible van content bottom aligns with this.y (the road surface) and
+      // no empty SVG area bleeds through to create a ghost "second van" effect.
+      // When this.y = canvas.height the van sits on the road; during abduction
+      // this.y rises and the van visually lifts off the road.
+      const CONTENT_FILL = 0.665; // fraction of SVG height that contains artwork
       const drawX = this.x - scaledWidth / 2;
-      const drawY = this.y - scaledHeight * 0.75 + this.bounceOffset;
+      const drawY = this.y - scaledHeight * CONTENT_FILL + this.bounceOffset;
       
       this.ctx.drawImage(
         this.svgImage,

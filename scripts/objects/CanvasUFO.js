@@ -53,6 +53,10 @@ export class CanvasUFO {
       // Store the original Y so we can interpolate cleanly and restore later.
       this._vanOriginalY = vanInstance.y;
 
+      // Freeze road bounce so the van sits perfectly still while the beam charges.
+      vanInstance.isBeingAbducted = true;
+      vanInstance.bounceOffset = 0;
+
       // Show the top canvas to render UFO above DOM supporters
       this.canvas.style.display = 'block';
       log('🎯 Top canvas shown for UFO abduction');
@@ -172,31 +176,35 @@ export class CanvasUFO {
     this.state = 'hidden';
     this.beamVisible = false;
     this.beamOpacity = 0;
-    
+
+    // Unfreeze bounce now that van is hidden (restoreVan will re-enable it)
+    if (this.targetVan) {
+      this.targetVan.isBeingAbducted = false;
+    }
+
     // Hide the top canvas to restore DOM interactions
     this.canvas.style.display = 'none';
     log('🎯 Top canvas hidden - DOM interactions restored');
-    
-    // Reset van position and make it visible again after a delay
+
+    // Resolve the Promise immediately — the caller (ufo.js) is responsible for
+    // calling restoreVan() after the takeover screen finishes.
+    if (this.abductionResolve) {
+      this.abductionResolve();
+      this.abductionResolve = null;
+    }
+  }
+
+  // Called by ufo.js after the takeover screen has finished
+  restoreVan() {
     if (this.targetVan) {
-      setTimeout(() => {
-        this.targetVan.y = this._vanOriginalY ?? this.canvas.height + 40;
-        this.targetVan.rotation = 0;
-        this.targetVan.isVisible = true;
-        log('🚐 Van reappeared at the bottom');
-        
-        // Resolve the Promise to signal abduction is complete
-        if (this.abductionResolve) {
-          this.abductionResolve();
-          this.abductionResolve = null;
-        }
-      }, 2000);
-    } else {
-      // Resolve immediately if no van
-      if (this.abductionResolve) {
-        this.abductionResolve();
-        this.abductionResolve = null;
-      }
+      this.targetVan.y = this._vanOriginalY ?? this.canvas.height;
+      this.targetVan.rotation = 0;
+      this.targetVan.bounceOffset = 0;
+      this.targetVan.bumpTime = 0;
+      this.targetVan.lastBump = 0;
+      this.targetVan.isBeingAbducted = false;
+      this.targetVan.isVisible = true;
+      log('🚐 Van reappeared at the bottom');
     }
   }
   
