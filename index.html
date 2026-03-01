@@ -305,6 +305,8 @@
           const viewportWidth = window.innerWidth;
           const scrollLeft = Math.max(0, (CANVAS_WIDTH - viewportWidth) / 2);
           wrapper.scrollLeft = scrollLeft;
+          // Also restore vertical scroll so the van/desert stay in view
+          wrapper.scrollTop = wrapper.scrollHeight;
           log('🔄 Re-centered canvas after resize');
         }, 250);
       });

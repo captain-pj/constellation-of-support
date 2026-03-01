@@ -5,7 +5,9 @@ export class Van {
     this.canvas = canvas;
     this.ctx = ctx;
     this.x = canvas.width / 2; // Center of screen
-    this.y = canvas.height; // Road surface; abduction animates this upward
+    // Road surface. 20px above canvas bottom keeps the van clear of the
+    // horizontal scrollbar on desktop and ensures it's always in view.
+    this.y = canvas.height - 20;
     this.width = 100;
     this.height = 60;
     this.bounceOffset = 0;
@@ -59,17 +61,25 @@ export class Van {
     if (!this.isVisible) return;
 
     this.ctx.save();
-    
+
     // Set global composite operation to ensure van is on top
     this.ctx.globalCompositeOperation = 'source-over';
-    
+
+    // Hard-clip the canvas at this.y before any rotation so that no SVG
+    // content — including the empty lower 33% of the van's viewBox — can
+    // render below the road surface.  This also produces a clean lift
+    // during abduction as the clip boundary rises with this.y.
+    this.ctx.beginPath();
+    this.ctx.rect(0, 0, this.canvas.width, this.y);
+    this.ctx.clip();
+
     // Apply rotation if set (for UFO abduction)
     if (this.rotation !== 0) {
-      this.ctx.translate(this.x, this.y + this.bounceOffset);
+      this.ctx.translate(this.x, this.y);
       this.ctx.rotate(this.rotation);
-      this.ctx.translate(-this.x, -(this.y + this.bounceOffset));
+      this.ctx.translate(-this.x, -this.y);
     }
-    
+
     if (this.svgLoaded && this.svgImage) {
       // Scale van proportional to the visible viewport.
       // Don't rely on svgImage.width — SVGs without explicit dimensions return 0.
