@@ -325,6 +325,18 @@
           requestAnimationFrame(() => {
             wrapper.scrollLeft = scrollLeft;
             wrapper.scrollTop = wrapper.scrollHeight;
+
+            // The horizontal scrollbar (5000px canvas wider than viewport) sits at
+            // the bottom of the wrapper and consumes vertical space on Windows/Linux
+            // (~17px).  Mac uses overlay scrollbars so offsetHeight === clientHeight.
+            // Subtract the measured height so the van content bottom sits just above
+            // the scrollbar rather than hiding behind it.
+            const scrollbarH = wrapper.offsetHeight - wrapper.clientHeight;
+            if (scrollbarH > 0 && appContext.vanInstance) {
+              appContext.vanInstance.y = CANVAS_HEIGHT - scrollbarH;
+              log('🚐 Adjusted van Y for scrollbar height:', scrollbarH);
+            }
+
             log('🎯 Centered canvas at scroll position:', scrollLeft);
           });
         });

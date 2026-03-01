@@ -5,9 +5,10 @@ export class Van {
     this.canvas = canvas;
     this.ctx = ctx;
     this.x = canvas.width / 2; // Center of screen
-    // Road surface. 20px above canvas bottom keeps the van clear of the
-    // horizontal scrollbar on desktop and ensures it's always in view.
-    this.y = canvas.height - 20;
+    // Road surface — sits at canvas bottom by default.
+    // index.html adjusts this after layout to subtract the measured
+    // horizontal scrollbar height (0 on Mac, ~17px on Windows desktop).
+    this.y = canvas.height;
     this.width = 100;
     this.height = 60;
     this.bounceOffset = 0;
@@ -98,13 +99,13 @@ export class Van {
       const scaledWidth = targetWidth;
       const scaledHeight = targetWidth * aspectRatio;
 
-      // The van SVG content (body + wheels) fills the top 66.5% of the viewBox;
-      // the bottom 33.5% is empty transparent space.  Clip at exactly 66.5% so
-      // the visible van content bottom aligns with this.y (the road surface) and
-      // no empty SVG area bleeds through to create a ghost "second van" effect.
+      // The van SVG artwork (body + wheels) fills the top ~74.8% of the viewBox
+      // (max content Y = 1341 / 1794).  Positioning drawY at this.y - CONTENT_FILL*h
+      // aligns the van content bottom with this.y (the road surface).  The ctx.clip()
+      // above ensures the remaining ~25% of empty viewBox never renders.
       // When this.y = canvas.height the van sits on the road; during abduction
       // this.y rises and the van visually lifts off the road.
-      const CONTENT_FILL = 0.665; // fraction of SVG height that contains artwork
+      const CONTENT_FILL = 0.75; // slightly above 74.8% for a safe pixel margin
       const drawX = this.x - scaledWidth / 2;
       const drawY = this.y - scaledHeight * CONTENT_FILL + this.bounceOffset;
       
