@@ -704,20 +704,19 @@ canvas {
   }
 }
 
-/* ── Supporter count bar ─────────────────────────────────────────────────── */
+/* ── Supporter count — anchored below the help/search buttons ────────────── */
 
 #supporter-count {
-  position: fixed;
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 9999;
-  color: rgba(255, 255, 255, 0.7);
-  font-size: 0.85rem;
-  letter-spacing: 0.5px;
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
   white-space: nowrap;
+  text-align: right;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+  letter-spacing: 0.4px;
+  text-shadow: 0 0 10px rgba(100, 120, 255, 0.5);
   pointer-events: auto;
-  text-shadow: 0 0 12px rgba(100, 120, 255, 0.5);
 }
 
 #supporter-count a {
@@ -729,13 +728,6 @@ canvas {
 
 #supporter-count a:hover {
   color: #c4d0ff;
-}
-
-@media (max-width: 768px) {
-  #supporter-count {
-    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    font-size: 0.8rem;
-  }
 }
 
 /* ── Intro modal ─────────────────────────────────────────────────────────── */
