@@ -605,7 +605,7 @@ canvas {
 
   /* ── Mobile search UI ── */
   #fixed-search {
-    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
     right: 12px;
   }
 
@@ -701,6 +701,40 @@ canvas {
   #canvas-wrapper {
     -webkit-overflow-scrolling: touch;
     scroll-behavior: auto; /* Don't interfere with JS momentum */
+  }
+}
+
+/* ── Supporter count bar ─────────────────────────────────────────────────── */
+
+#supporter-count {
+  position: fixed;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.85rem;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  pointer-events: auto;
+  text-shadow: 0 0 12px rgba(100, 120, 255, 0.5);
+}
+
+#supporter-count a {
+  color: #9bb0ff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.2s ease;
+}
+
+#supporter-count a:hover {
+  color: #c4d0ff;
+}
+
+@media (max-width: 768px) {
+  #supporter-count {
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    font-size: 0.8rem;
   }
 }
 

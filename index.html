@@ -45,6 +45,12 @@
       </div>
     </div>
 
+    <!-- Supporter count bar — bottom center -->
+    <div id="supporter-count">
+      <span id="supporter-count-text">0 celestial objects!</span>
+      <a href="https://seedandspark.com/fund/alienation#story" target="_blank" rel="noopener noreferrer">Add yours!</a>
+    </div>
+
     <div id="canvas-wrapper">
       <canvas id="starCanvas"></canvas>
       <div id="supporters-overlay"></div>
@@ -334,6 +340,13 @@
           // Load supporters
           const supporters = await loadSupporters();
           log('✅ Supporters loaded');
+
+          // Update supporter count
+          const countText = document.getElementById('supporter-count-text');
+          if (countText) {
+            const n = supporters.length;
+            countText.textContent = `${n} celestial object${n === 1 ? '' : 's'}!`;
+          }
 
           // Start animation
           animate();
