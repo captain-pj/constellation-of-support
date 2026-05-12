@@ -81,3 +81,9 @@ Adobe After Effects Auto-Save/
 # Large non-site images accidentally in comets/
 assets/images/thumbnails/comets/alienationposterMD_notext.png
 assets/images/thumbnails/comets/stars_and_mountains.png
+
+# Supporter import pipeline — keep exports and backups out of git
+supporters.json.backup
+tools/exports/
+*.csv
+!supporters-import-template.csv

@@ -8,38 +8,41 @@
     X-Frame-Options = "ALLOWALL"
     Content-Security-Policy = "frame-ancestors 'self' https://*.squarespace.com https://alienationmovie.com https://www.alienationmovie.com https://littleoneironaut.com https://www.littleoneironaut.com https://courtneyhoskins.com https://www.courtneyhoskins.com"
 
-# ─── CACHING: Currently OFF for development ───────────────────────────
-# TODO before go-live: Replace no-store headers with production values:
-#   *.json → "public, max-age=300"              (5 min — new backers appear quickly)
-#   *.js / *.css → "public, max-age=3600, must-revalidate"  (1 hour)
-#   *.png / *.webp → "public, max-age=86400, must-revalidate" (1 day)
-# ──────────────────────────────────────────────────────────────────────
-
+# supporters.json — short cache so new backers appear within minutes after a deploy
 [[headers]]
-  for = "*.json"
+  for = "/supporters.json"
   [headers.values]
     Content-Type = "application/json"
-    Cache-Control = "no-store"
+    Cache-Control = "public, max-age=300, must-revalidate"
+
+# Other JSON databases (nebulae, galaxies, comets) — rarely change, cache longer
+[[headers]]
+  for = "/*.json"
+  [headers.values]
+    Content-Type = "application/json"
+    Cache-Control = "public, max-age=3600, must-revalidate"
+
+# JS and CSS — revalidate on every request (ETag-based), re-download only if changed
+[[headers]]
+  for = "/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
 
 [[headers]]
-  for = "*.png"
+  for = "/*.css"
   [headers.values]
-    Cache-Control = "no-store"
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Images — cache for 7 days (they never change once deployed)
+[[headers]]
+  for = "/*.png"
+  [headers.values]
+    Cache-Control = "public, max-age=604800, immutable"
 
 [[headers]]
-  for = "*.webp"
+  for = "/*.webp"
   [headers.values]
-    Cache-Control = "no-store"
-
-[[headers]]
-  for = "*.js"
-  [headers.values]
-    Cache-Control = "no-store"
-
-[[headers]]
-  for = "*.css"
-  [headers.values]
-    Cache-Control = "no-store"
+    Cache-Control = "public, max-age=604800, immutable"
 
 [[redirects]]
   from = "/*"

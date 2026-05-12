@@ -12,8 +12,15 @@
     />
   </head>
   <body>
-    <!-- Fixed Search in Bottom Right -->
+    <!-- Fixed Search + Help in Bottom Right -->
     <div id="fixed-search">
+      <button
+        id="help-toggle"
+        class="search-toggle"
+        aria-label="About this constellation"
+      >
+        <i class="fas fa-question"></i>
+      </button>
       <button
         id="search-toggle"
         class="search-toggle"
@@ -52,6 +59,61 @@
         <h2 id="takeover-subtitle">Your support takes us to the stars!</h2>
       </div>
     </div>
+
+    <!-- Intro modal -->
+    <div id="intro-modal" class="intro-modal hidden" role="dialog" aria-modal="true" aria-labelledby="intro-modal-title">
+      <div class="intro-modal-box">
+        <h2 id="intro-modal-title">Constellation of Support</h2>
+        <p>Scroll through the night sky and look for any anomalous objects. Each one is an individual who has supported this movie! To search for a name or a specific support tier, click the magnifying glass.</p>
+        <div class="intro-modal-footer">
+          <label class="intro-modal-checkbox">
+            <input type="checkbox" id="dont-show-again">
+            Don't show this again
+          </label>
+          <button id="intro-modal-close">Got it</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Intro modal logic — runs before ES module to avoid any loading delay
+      (function () {
+        const STORAGE_KEY = 'constellation_hide_intro';
+        const modal = document.getElementById('intro-modal');
+        const closeBtn = document.getElementById('intro-modal-close');
+        const checkbox = document.getElementById('dont-show-again');
+        const helpBtn = document.getElementById('help-toggle');
+
+        function openModal() {
+          modal.classList.remove('hidden');
+        }
+
+        function closeModal() {
+          if (checkbox.checked) {
+            localStorage.setItem(STORAGE_KEY, 'true');
+          }
+          modal.classList.add('hidden');
+        }
+
+        closeBtn.addEventListener('click', closeModal);
+        helpBtn.addEventListener('click', openModal);
+
+        // Dismiss on backdrop click
+        modal.addEventListener('click', function (e) {
+          if (e.target === modal) closeModal();
+        });
+
+        // Dismiss with Escape key
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+        });
+
+        // Show on first visit (after a brief pause for the scene to start loading)
+        if (!localStorage.getItem(STORAGE_KEY)) {
+          setTimeout(openModal, 600);
+        }
+      })();
+    </script>
 
     <script type="module">
       import { CONFIG } from './scripts/config/constants.js';
