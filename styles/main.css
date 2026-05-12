@@ -761,6 +761,17 @@ canvas {
   margin: 0 0 24px;
 }
 
+.intro-modal-box p a {
+  color: #9bb0ff;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.2s ease;
+}
+
+.intro-modal-box p a:hover {
+  color: #c4d0ff;
+}
+
 .intro-modal-footer {
   display: flex;
   align-items: center;
