@@ -10,8 +10,15 @@ export class CanvasUFO {
     this.x = canvas.width / 2;
     this.y = -200; // Start above screen
     this.targetY = 600; // Hover position above van
-    this.width = 700; // Larger than van (100px)
-    this.height = 440;
+    // The source PNG is 400 x 220 (aspect ratio ~1.818). Match that aspect when
+    // drawing so the UFO doesn't get stretched vertically (was 700x440 = 1.591).
+    this.width = 700;
+    this.height = Math.round(this.width * (220 / 400)); // = 385, preserves source aspect
+    // The visible UFO occupies roughly the top 70% of the source image (the
+    // remaining ~30% is transparent padding below the saucer). Use this fraction
+    // when positioning the tractor beam so it appears to connect to the bottom
+    // of the actual ship instead of the bottom of the transparent bounding box.
+    this.visibleBottomFraction = 0.70;
     this.isVisible = false;
     this.isAbducting = false;
     
@@ -135,7 +142,10 @@ export class CanvasUFO {
       // Use stored original Y as fixed start — never re-read targetVan.y or the
       // interpolation compounds incorrectly across frames.
       const startY = this._vanOriginalY;
-      const endY = this.targetY + this.height / 2; // UFO belly
+      // End at the visible underside of the saucer (the same point the beam
+      // attaches to), not the bottom of the transparent bounding box.
+      const ufoTop = this.targetY - this.height / 2;
+      const endY = ufoTop + this.height * this.visibleBottomFraction;
 
       this.targetVan.y = startY + (endY - startY) * easeIn;
       this.targetVan.rotation = easeIn * 0.15; // Gentle tilt
@@ -225,39 +235,43 @@ export class CanvasUFO {
   }
   
   drawTractorBeam() {
-    const beamTop = this.y + this.height / 2;
+    // Start the beam at the visible bottom of the UFO ship (not the bottom of
+    // the transparent bounding box, which would leave a noticeable gap).
+    const ufoTop = this.y - this.height / 2;
+    const beamTop = ufoTop + this.height * this.visibleBottomFraction;
     const beamBottom = this.targetVan.y;
     const beamHeight = beamBottom - beamTop;
-    
+
     if (beamHeight <= 0) return;
-    
+
     // Pulsing opacity
     const pulseOpacity = this.beamOpacity * (0.6 + 0.4 * Math.sin(this.beamPulse));
-    
+
     this.ctx.save();
     this.ctx.globalAlpha = pulseOpacity;
-    
+
     // Create gradient for beam
     const gradient = this.ctx.createLinearGradient(this.x, beamTop, this.x, beamBottom);
     gradient.addColorStop(0, 'rgba(129, 179, 255, 0.8)');
     gradient.addColorStop(0.5, 'rgba(72, 96, 255, 0.4)');
     gradient.addColorStop(1, 'rgba(180, 255, 255, 0.6)');
-    
-    // Draw triangular beam (widest at bottom)
+
+    // Widen the beam's top so it visually attaches to the underside of the
+    // saucer (was 40px wide, now 80px) and proportionally widen the bottom.
     this.ctx.fillStyle = gradient;
     this.ctx.beginPath();
-    this.ctx.moveTo(this.x - 20, beamTop); // Top left
-    this.ctx.lineTo(this.x + 20, beamTop); // Top right
-    this.ctx.lineTo(this.x + 80, beamBottom); // Bottom right
-    this.ctx.lineTo(this.x - 80, beamBottom); // Bottom left
+    this.ctx.moveTo(this.x - 40, beamTop);    // Top left
+    this.ctx.lineTo(this.x + 40, beamTop);    // Top right
+    this.ctx.lineTo(this.x + 100, beamBottom); // Bottom right
+    this.ctx.lineTo(this.x - 100, beamBottom); // Bottom left
     this.ctx.closePath();
     this.ctx.fill();
-    
+
     // Add pulsing outline
     this.ctx.strokeStyle = 'rgba(72, 96, 255, 0.4)';
     this.ctx.lineWidth = 1;
     this.ctx.stroke();
-    
+
     this.ctx.restore();
   }
   

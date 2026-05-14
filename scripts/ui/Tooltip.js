@@ -85,12 +85,21 @@ const createTooltipContent = (supporter, includeCloseButton = false) => {
     <p class="supporter-tier">${supporter.backer.tier || 'star'}</p>
   `;
 
-  // Add social media link with icon
+  // Add social media link with icon — or, if the backer didn't share socials
+  // but did share a website (link_url), fall back to showing that.
   if (supporter.backer?.socialhandle && supporter.backer?.socialplatform) {
     const socialIcon = getSocialIcon(supporter.backer.socialplatform);
     tooltipContent += `
       <br><br>
       ${socialIcon} <a href="${getSocialUrl(supporter.backer.socialhandle, supporter.backer.socialplatform)}" target="_blank" rel="noopener noreferrer" class="social-link">${supporter.backer.socialhandle}</a>
+    `;
+  } else if (supporter.backer?.link_url) {
+    const displayUrl = supporter.backer.link_url
+      .replace(/^https?:\/\//, '')
+      .replace(/\/$/, '');
+    tooltipContent += `
+      <br><br>
+      <i class="social-icon fas fa-link"></i> <a href="${supporter.backer.link_url}" target="_blank" rel="noopener noreferrer" class="social-link">${escapeHtml(displayUrl)}</a>
     `;
   }
 
@@ -116,19 +125,43 @@ const createTooltipContent = (supporter, includeCloseButton = false) => {
     `;
   }
 
-  // Add comet-specific information: donor's wish (galaxy-style) + road-trip map link
+  // Add supernova-specific information: backer's uploaded art (image / audio / video)
+  // and an optional legacy/dedication message. Persistent post-burst display is a
+  // separate follow-up — for now we surface the upload here in the tooltip.
+  if (supporter.backer?.tier === 'supernova') {
+    const artUrl = supporter.backer.art_url;
+    if (artUrl) {
+      // Try to render images inline; for non-image media (audio/video) link out.
+      const isImage = /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(artUrl);
+      tooltipContent += `
+        <br><br>
+        <strong class="object-name">A seed for the universe</strong><br>
+        ${isImage
+          ? `<a href="${artUrl}" target="_blank" rel="noopener noreferrer"><img src="${artUrl}" alt="${escapeHtml(supporter.backer?.name || 'supernova art')}" class="supernova-art" /></a>`
+          : `<a href="${artUrl}" target="_blank" rel="noopener noreferrer" class="supernova-link">Open the work →</a>`}
+      `;
+    }
+  }
+
+  // Add comet-specific information: road-trip map link with the current stop name
   if (supporter.cometData) {
-    const maxLen = (CONFIG.COMET && CONFIG.COMET.WISH_MAX_LENGTH != null) ? CONFIG.COMET.WISH_MAX_LENGTH : 140;
-    const raw = supporter.cometData.wish != null ? supporter.cometData.wish : '';
-    const defaultWish = (CONFIG.COMET && CONFIG.COMET.DEFAULT_WISH) || 'A wish for the journey.';
-    const wish = (raw || defaultWish).slice(0, maxLen);
     const mapUrl = supporter.cometData.map_url;
+    const stopName = supporter.cometData.road_trip_stop || 'a stop on the road';
     tooltipContent += `
       <br><br>
-      <strong class="object-name">Wish</strong><br>
-      <p class="object-description">A comet is a traveler on a road trip through the cosmos. Here is what ${supporter.backer?.name} wishes for them on their journey:</p><br>
-      <p class="object-description wish"><em class="wish">${escapeHtml(wish)}</em></p><br>
-      ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="comet-link">See this stop on the road trip →</a>` : ''}
+      <p>Comets are travelers on a road trip through the cosmos. Here's where ${supporter.backer?.name} will meet Ash on her journey:</p>
+      ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="comet-link">Where Ash is now: ${escapeHtml(stopName)} →</a>` : `<p class="comet-link">Where Ash is now: ${escapeHtml(stopName)}</p>`}
+    `;
+  }
+
+  // Nova message (the backer's "words of encouragement"). Rendered the same
+  // way the placeholder used to read, but pulls the actual transmission
+  // from the supporter's data.
+  if (supporter.backer.tier === 'nova' && supporter.backer.transmission) {
+    tooltipContent += `
+    <br><br>
+    <p class="object-description">A message from ${escapeHtml(supporter.backer?.name)}:</p><br>
+    <p class="object-description"><em>${escapeHtml(supporter.backer.transmission)}</em></p>
     `;
   }
 

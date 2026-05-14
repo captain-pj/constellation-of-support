@@ -12,6 +12,9 @@ class Search {
     this.currentHighlights = [];
     this.supporters = [];
     this.supporterElements = new Map();
+    // Index into currentHighlights of the supporter we're currently centered on,
+    // used to cycle through multi-match results with Enter.
+    this.currentMatchIndex = 0;
     
     this.init();
   }
@@ -30,7 +33,16 @@ class Search {
 
     // Bind event listeners
     this.searchToggle.addEventListener('click', () => this.toggleSearch());
-    this.searchClear.addEventListener('click', () => this.clearSearch());
+    // The X button: if there's text, clear it; if the input is already empty, close the search.
+    this.searchClear.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (this.searchInput.value.trim()) {
+        this.clearSearch();
+        this.searchInput.focus();
+      } else {
+        this.toggleSearch(); // closes if open
+      }
+    });
     this.searchInput.addEventListener('input', (e) => this.handleSearch(e.target.value));
     this.searchInput.addEventListener('keydown', (e) => this.handleKeydown(e));
 
@@ -74,10 +86,33 @@ class Search {
     if (e.key === 'Escape') {
       this.toggleSearch();
     } else if (e.key === 'Enter') {
-      // If there's exactly one result, center on it
-      if (this.currentHighlights.length === 1) {
-        this.centerOnSupporter(this.currentHighlights[0]);
+      // Cycle through matches: if there are multiple, advance to the next on Enter.
+      if (this.currentHighlights.length > 0) {
+        this.currentMatchIndex = (this.currentMatchIndex + 1) % this.currentHighlights.length;
+        this.centerOnSupporter(this.currentHighlights[this.currentMatchIndex]);
+        this.updateMatchCounter();
       }
+    }
+  }
+
+  // Render "1 of N" indicator inside the search bar when multi-match.
+  updateMatchCounter() {
+    if (!this.searchContainer) return;
+    let counter = this.searchContainer.querySelector('.search-match-counter');
+    if (this.currentHighlights.length > 1) {
+      if (!counter) {
+        counter = document.createElement('span');
+        counter.className = 'search-match-counter';
+        // Insert before the clear button if it exists, else append
+        if (this.searchClear && this.searchClear.parentNode === this.searchContainer) {
+          this.searchContainer.insertBefore(counter, this.searchClear);
+        } else {
+          this.searchContainer.appendChild(counter);
+        }
+      }
+      counter.textContent = `${this.currentMatchIndex + 1} of ${this.currentHighlights.length}`;
+    } else if (counter) {
+      counter.remove();
     }
   }
 
@@ -113,23 +148,15 @@ class Search {
       this.highlightSupporter(supporter);
     });
 
-    // Handle different result counts
-    if (matches.length === 1) {
-      // Single match: center on it after a brief delay
+    // Reset cycling index for the new result set
+    this.currentMatchIndex = 0;
+    this.updateMatchCounter();
+
+    // Always jump to the first match (single or multi); user can press Enter to cycle.
+    if (matches.length >= 1) {
       setTimeout(() => {
         this.centerOnSupporter(matches[0]);
-      }, 500);
-    } else if (matches.length > 1 && matches.length <= 10) {
-      // Multiple matches (but not too many): show them all
-      setTimeout(() => {
-        this.showAllMatches(matches);
-      }, 500);
-    } else if (matches.length > 10) {
-      // Too many matches: just center on the first one and show count
-      log(`🔍 Search: Too many results (${matches.length}). Showing first match. Try a more specific search.`);
-      setTimeout(() => {
-        this.centerOnSupporter(matches[0]);
-      }, 500);
+      }, 300);
     }
   }
 
@@ -157,6 +184,8 @@ class Search {
   clearSearch() {
     this.searchInput.value = '';
     this.clearHighlights();
+    this.currentMatchIndex = 0;
+    this.updateMatchCounter();
   }
 
   centerOnSupporter(supporter) {

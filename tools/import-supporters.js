@@ -28,13 +28,17 @@
  *      Netlify will auto-deploy within ~30 seconds.
  *
  * ── FLAGS ─────────────────────────────────────────────────────────────────────
- *   (none)       Append mode — adds new entries, skips duplicates (safe default)
- *   --replace    Replace ALL existing supporters with the CSV data.
- *                Use this when going live to swap test data for real supporters.
+ *   (none)         Append mode — adds new entries, skips duplicates (safe default)
+ *   --replace      Replace ALL existing supporters with the CSV data.
+ *                  Use this when going live to swap test data for real supporters.
+ *   --tier <tier>  Force the tier for every row in the CSV. Required when the
+ *                  CSV has no "Tier" column (e.g. per-tier Tally exports).
+ *                  One of: star, nebula, galaxy, comet, nova, supernova, ufo.
  *
  * ── EXAMPLES ─────────────────────────────────────────────────────────────────
  *   node tools/import-supporters.js ~/Downloads/responses.csv
  *   node tools/import-supporters.js ~/Downloads/responses.csv --replace
+ *   node tools/import-supporters.js ~/Downloads/star-export.csv --tier star
  */
 
 'use strict';
@@ -48,8 +52,8 @@ const CANVAS_WIDTH    = 5000;
 const CANVAS_HEIGHT   = 2000;
 const DESERT_START_Y  = 1800; // Y at which desert begins; supporters must stay above this
 
-// Sky placement zones per tier.
-// Higher-tier supporters are placed higher in the sky.
+// Sky placement zones per tier (used once the constellation grows past
+// CENTER_PLACEMENT_THRESHOLD supporters). Higher-tier supporters land higher.
 const TIER_ZONES = {
   star:      { xMin: 200, xMax: 4800, yMin: 100, yMax: 1600 },
   nebula:    { xMin: 200, xMax: 4800, yMin: 100, yMax: 1500 },
@@ -59,6 +63,18 @@ const TIER_ZONES = {
   supernova: { xMin: 300, xMax: 4700, yMin:  60, yMax:  700 },
   ufo:       { xMin: 400, xMax: 4600, yMin:  50, yMax:  500 },
 };
+
+// "Cluster-near-center until N" placement.
+// The visible viewport on page load is roughly centered at (2500, 1450).
+// Supporters placed there are immediately visible without scrolling. Once the
+// constellation has CENTER_PLACEMENT_THRESHOLD supporters, the central area is
+// considered "full enough" to start using tier zones across the wider canvas.
+const CENTER_X                     = 2500;
+const CENTER_Y                     = 1450;
+const CENTER_PLACEMENT_THRESHOLD   = 20;
+const SPIRAL_STEP                  = 100;  // px per sqrt(index) — controls density
+const SPIRAL_Y_SQUISH              = 0.65; // < 1 keeps the spiral inside the
+                                            // visible sky (wider than tall)
 
 const VALID_TIERS = ['star', 'nebula', 'galaxy', 'comet', 'nova', 'supernova', 'ufo'];
 
@@ -89,11 +105,100 @@ function colorFromName(name) {
 }
 
 /**
- * Generate a canvas (x, y) position for a supporter, avoiding positions that
- * are too close to existing ones. Falls back to a random valid position if
- * spacing cannot be satisfied after many attempts (e.g., very crowded canvas).
+ * Normalize a social handle so it starts with "@".
+ * Leaves URLs alone (so someone who pasted a full profile URL doesn't get
+ * an "@https://..." monstrosity), and returns "" for empty input.
+ */
+function normalizeHandle(handle) {
+  if (!handle) return '';
+  const trimmed = handle.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed; // looks like a URL — leave alone
+  if (trimmed.startsWith('@')) return trimmed;
+  return '@' + trimmed;
+}
+
+/**
+ * Normalize a URL so it starts with "https://".
+ * Returns "" for empty input.
+ */
+function normalizeUrl(url) {
+  if (!url) return '';
+  const trimmed = url.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return 'https://' + trimmed;
+}
+
+/**
+ * Normalize a platform string from a Tally dropdown to the canonical lowercase
+ * key that the site's tooltip code switches on (see scripts/ui/Tooltip.js).
+ * Tally returns things like "Twitter(X)" or "X (Twitter)" — collapse them all to "x".
+ */
+function normalizePlatform(platform) {
+  if (!platform) return '';
+  const lower = platform.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!lower) return '';
+  // X / Twitter variants
+  if (/^(twitter\s*\(x\)|x\s*\(twitter\)|twitter|x)$/.test(lower)) return 'x';
+  return lower;
+}
+
+/**
+ * Place the next supporter using a phyllotactic (sunflower) spiral around the
+ * viewport-center point. Index is the count of supporters already placed.
+ * A small angular and radial jitter is added so the pattern doesn't read as
+ * a perfect mathematical spiral — it should feel like a real constellation
+ * growing outward from a central seed.
+ */
+function placeInCenterSpiral(index, existingPositions) {
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5)); // ~137.5°
+
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const angleJitter  = (Math.random() - 0.5) * 0.35; // ±~10°
+    const radiusJitter = (Math.random() - 0.5) * 40;
+    const angle  = index * goldenAngle + angleJitter;
+    const radius = SPIRAL_STEP * Math.sqrt(index + 1) + radiusJitter;
+
+    const x = CENTER_X + Math.cos(angle) * radius;
+    const y = CENTER_Y + Math.sin(angle) * radius * SPIRAL_Y_SQUISH;
+
+    // Keep within sky (above desert) and within canvas bounds
+    if (y < 100 || y > DESERT_START_Y - 60) continue;
+    if (x < 200 || x > CANVAS_WIDTH - 200) continue;
+
+    const tooClose = existingPositions.some(p =>
+      Math.hypot(p.x - x, p.y - y) < MIN_SPACING
+    );
+    if (!tooClose) return { x, y };
+  }
+
+  // Fallback: spiral position with no jitter, ignoring spacing
+  const angle  = index * goldenAngle;
+  const radius = SPIRAL_STEP * Math.sqrt(index + 1);
+  return {
+    x: CENTER_X + Math.cos(angle) * radius,
+    y: CENTER_Y + Math.sin(angle) * radius * SPIRAL_Y_SQUISH,
+  };
+}
+
+/**
+ * Generate a canvas (x, y) position for a supporter.
+ *   • If the constellation has fewer than CENTER_PLACEMENT_THRESHOLD supporters,
+ *     place near the viewport center using a sunflower spiral so the earliest
+ *     backers are immediately visible on page load.
+ *   • Otherwise fall back to the per-tier zones across the wider canvas.
+ *
+ * The min-spacing rule still applies in both modes; in tier-zone mode we retry
+ * up to 300 times before giving up.
  */
 function placeSupporter(tier, existingPositions) {
+  const totalSoFar = existingPositions.length;
+
+  if (totalSoFar < CENTER_PLACEMENT_THRESHOLD) {
+    return placeInCenterSpiral(totalSoFar, existingPositions);
+  }
+
   const zone   = TIER_ZONES[tier] || TIER_ZONES.star;
   const xRange = zone.xMax - zone.xMin;
   const yRange = zone.yMax - zone.yMin;
@@ -147,7 +252,7 @@ function parseRow(line) {
  * works with both the import template and raw Google Form exports (which prepend
  * a "Timestamp" column and use the full question text as headers).
  */
-function parseCSV(text) {
+function parseCSV(text, forcedTier) {
   const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
   if (lines.length < 2) throw new Error('CSV file appears empty or has only a header row.');
 
@@ -165,25 +270,60 @@ function parseCSV(text) {
     return -1;
   };
 
-  const nameCol     = findCol('name', 'display');
+  const nameCol     = findCol('display name', 'name', 'display');
   const tierCol     = findCol('tier', 'level');
-  const handleCol   = findCol('handle', 'username', 'social media handle', 'social handle', 'link', 'url');
-  const platformCol = findCol('platform', 'network', 'social media');
-  const wishCol     = findCol('wish', 'message', 'note');
+  const handleCol   = findCol('profile name', 'social handle', 'handle', 'username');
+  const platformCol = findCol('platform', 'network');
   const mapCol      = findCol('map', 'location');
+  const linkCol     = findCol('any other site', 'other site', 'website url', 'website', 'external link');
+  // Supernova-specific upload (image/audio/video that lingers post-burst).
+  // Matched BEFORE photoCol so it takes priority over generic "upload" matches.
+  const artCol      = findCol('share with the galaxy', 'a short video', 'image, audio', 'a poem, an image');
+  // Abduction-reel photo upload. Tally defaults to the literal label
+  // "Untitled file upload field" when no question title is set, so match on
+  // that specifically rather than the generic "upload" (which would also
+  // match the supernova art column).
+  let   photoCol    = findCol('untitled file upload', 'file upload field', 'headshot', 'photo for', 'abduction');
+  const videoCol    = findCol('on your video', 'name on your video', 'video name', 'video credit');
+  // Personal message / transmission. Used by UFO ("transmission"), nova
+  // ("words of encouragement"), and any future tier that has a note from the
+  // backer. All land in supporter.backer.transmission and the tooltip code
+  // decides how to render it per-tier.
+  const transCol    = findCol(
+    'transmission',
+    'message to be displayed',
+    'speech bubble',
+    'words of encouragement',
+    'note to the sky'
+  );
+  let   wishCol     = findCol('wish', 'message', 'note');
+
+  // De-dupe: prevent photoCol from accidentally claiming the supernova art column.
+  if (photoCol !== -1 && photoCol === artCol) {
+    photoCol = -1;
+  }
+
+  // De-dupe: substrings like "wish" appear inside the link question's wording
+  // ("If you do not wish to link to social media...") and "message" appears in
+  // the UFO/supernova questions. If wishCol collides with any more-specific
+  // column, treat wish as not present.
+  const claimed = [linkCol, platformCol, handleCol, photoCol, videoCol, transCol, artCol].filter(c => c !== -1);
+  if (wishCol !== -1 && claimed.includes(wishCol)) {
+    wishCol = -1;
+  }
 
   if (nameCol === -1) {
     console.error('Headers found:', headers.join(', '));
     throw new Error(
       'No "Name" column found.\n' +
-      'Make sure your Google Form has a question whose title contains the word "Name".'
+      'Make sure your form has a question whose title contains the word "Name" (or "Display name").'
     );
   }
-  if (tierCol === -1) {
+  if (tierCol === -1 && !forcedTier) {
     console.error('Headers found:', headers.join(', '));
     throw new Error(
-      'No "Tier" column found.\n' +
-      'Make sure your Google Form has a question whose title contains the word "Tier".'
+      'No "Tier" column found and no --tier flag was set.\n' +
+      'Either include a Tier column in the CSV, or pass --tier <star|nebula|galaxy|comet|nova|supernova|ufo>.'
     );
   }
 
@@ -196,12 +336,19 @@ function parseCSV(text) {
     const cols = parseRow(raw);
     const col  = (idx) => (idx !== -1 ? (cols[idx] || '').trim() : '');
 
-    const name     = col(nameCol);
-    const tierRaw  = col(tierCol).toLowerCase().replace(/\s+/g, ''); // strip spaces
-    const handle   = col(handleCol);
-    const platform = col(platformCol).toLowerCase().trim();
-    const wish     = col(wishCol);
-    const mapUrl   = col(mapCol);
+    const name         = col(nameCol);
+    const tierRaw      = forcedTier
+      ? forcedTier
+      : col(tierCol).toLowerCase().replace(/\s+/g, ''); // strip spaces
+    const handle       = col(handleCol);
+    const platform     = normalizePlatform(col(platformCol));
+    const wish         = col(wishCol);
+    const mapUrl       = col(mapCol);
+    const linkUrl      = col(linkCol);
+    const photoUrl     = col(photoCol);
+    const videoName    = col(videoCol);
+    const transmission = col(transCol);
+    const artUrl       = col(artCol); // supernova: image/audio/video upload
 
     if (!name) {
       console.warn(`  Row ${i + 1}: skipped — empty name.`);
@@ -217,7 +364,7 @@ function parseCSV(text) {
       continue;
     }
 
-    rows.push({ name, tier, handle, platform, wish, mapUrl });
+    rows.push({ name, tier, handle, platform, wish, mapUrl, linkUrl, photoUrl, videoName, transmission, artUrl });
   }
 
   return rows;
@@ -245,21 +392,40 @@ function maxIdsByTier(existing) {
 function main() {
   const argv       = process.argv.slice(2);
   const replaceAll = argv.includes('--replace');
-  const csvPath    = argv.find(a => !a.startsWith('-'));
+
+  // Parse --tier <value> flag
+  let forcedTier = null;
+  const tierFlagIdx = argv.indexOf('--tier');
+  if (tierFlagIdx !== -1) {
+    forcedTier = (argv[tierFlagIdx + 1] || '').toLowerCase();
+    if (!VALID_TIERS.includes(forcedTier)) {
+      console.error(`Error: --tier must be one of: ${VALID_TIERS.join(', ')}`);
+      process.exit(1);
+    }
+  }
+
+  // Find the CSV path, skipping values that immediately follow --tier
+  const csvPath = argv.find((a, i) =>
+    !a.startsWith('-') && argv[i - 1] !== '--tier'
+  );
 
   if (!csvPath) {
     console.log([
       '',
       'USAGE',
-      '  node tools/import-supporters.js <export.csv> [--replace]',
+      '  node tools/import-supporters.js <export.csv> [--tier <tier>] [--replace]',
       '',
       'OPTIONS',
+      '  --tier <t>  Force the tier for every row in the CSV. Required when the',
+      '              CSV has no "Tier" column (e.g. per-tier Tally exports).',
+      '              One of: star, nebula, galaxy, comet, nova, supernova, ufo.',
       '  --replace   Replace ALL existing supporters with the CSV data.',
       '              Default (no flag): append new supporters, skip duplicates.',
       '',
       'EXAMPLES',
       '  node tools/import-supporters.js ~/Downloads/responses.csv',
       '  node tools/import-supporters.js ~/Downloads/responses.csv --replace',
+      '  node tools/import-supporters.js ~/Downloads/star-export.csv --tier star',
       '',
     ].join('\n'));
     process.exit(1);
@@ -291,7 +457,7 @@ function main() {
 
   let csvRows;
   try {
-    csvRows = parseCSV(fs.readFileSync(csvPath, 'utf8'));
+    csvRows = parseCSV(fs.readFileSync(csvPath, 'utf8'), forcedTier);
   } catch (e) {
     console.error(`CSV error: ${e.message}`);
     process.exit(1);
@@ -347,7 +513,7 @@ function main() {
       backer: {
         name:           r.name,
         tier:           r.tier,
-        socialhandle:   r.handle   || '',
+        socialhandle:   normalizeHandle(r.handle),
         socialplatform: r.platform || '',
       },
     };
@@ -357,8 +523,13 @@ function main() {
       entry.color = colorFromName(r.name);
     }
 
-    if (r.wish)   entry.backer.wish    = r.wish;
-    if (r.mapUrl) entry.backer.map_url = r.mapUrl;
+    if (r.wish)         entry.backer.wish         = r.wish;
+    if (r.mapUrl)       entry.backer.map_url      = normalizeUrl(r.mapUrl);
+    if (r.linkUrl)      entry.backer.link_url     = normalizeUrl(r.linkUrl);
+    if (r.photoUrl)     entry.backer.photo_url    = r.photoUrl; // Tally-hosted URL, do not re-normalize
+    if (r.videoName)    entry.backer.video_name   = r.videoName;
+    if (r.transmission) entry.backer.transmission = r.transmission;
+    if (r.artUrl)       entry.backer.art_url      = r.artUrl;   // supernova art upload
 
     console.log(`  + ${id.padEnd(16)} "${r.name}"`);
     return entry;

@@ -4,34 +4,71 @@
     "description": "Halley's Comet is the most famous comet in history, returning to the inner solar system every 75-76 years. Last seen in 1986, it will next return in 2061. Named after astronomer Edmond Halley who first calculated its orbit.",
     "page_url": "https://images.nasa.gov/details/PIA00132",
     "thumbnail_filename": "placeholder_comet_1.webp",
-    "map_url": "https://www.google.com/maps?q=34.0522,-118.2437"
+    "road_trip_stop": "Los Angeles, CA",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=34.0549076%2C-118.2426430"
   },
   {
     "name": "Comet 67P/Churyumov-Gerasimenko",
     "description": "This comet was studied extensively by the European Space Agency's Rosetta mission, which orbited the comet and landed on its surface with the Philae probe in 2014. The mission provided unprecedented close-up views of a comet's surface.",
     "page_url": "https://images.nasa.gov/details/PIA21641",
     "thumbnail_filename": "placeholder_comet_2.webp",
-    "map_url": "https://www.google.com/maps?q=34.1358,-116.0719"
+    "road_trip_stop": "Griffith Observatory",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=34.1184341%2C-118.3003935"
   },
   {
     "name": "Comet Hale-Bopp",
     "description": "One of the most widely observed comets of the 20th century, Hale-Bopp was visible to the naked eye for a record 18 months in 1996-1997. It was discovered simultaneously by Alan Hale and Thomas Bopp.",
     "page_url": "https://images.nasa.gov/details/PIA00132",
     "thumbnail_filename": "placeholder_comet_3.webp",
-    "map_url": "https://www.google.com/maps?q=36.1699,-115.1398"
+    "road_trip_stop": "Mount Wilson Observatory",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=34.2255076%2C-118.0573704"
   },
   {
     "name": "Comet Hartley 2",
     "description": "Comet Hartley 2 was visited by NASA's EPOXI mission in 2010, providing detailed images and data about this small, active comet. It has an orbital period of about 6.5 years.",
     "page_url": "https://images.nasa.gov/details/PIA14317",
     "thumbnail_filename": "placeholder_comet_4.webp",
-    "map_url": "https://www.google.com/maps?q=36.0544,-112.1401"
+    "road_trip_stop": "Lake Elsinore, CA",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=33.6680447%2C-117.3276917"
   },
   {
     "name": "Comet Wild 2",
     "description": "Comet Wild 2 was the target of NASA's Stardust mission, which collected samples from the comet's coma and returned them to Earth in 2006. The mission revealed the comet's unusual surface features.",
     "page_url": "https://images.nasa.gov/details/PIA02142",
     "thumbnail_filename": "placeholder_comet_5.webp",
-    "map_url": "https://www.google.com/maps?q=35.6870,-105.9378"
+    "road_trip_stop": "The Integratron",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=34.2943277%2C-116.4037428"
+  },
+  {
+    "name": "Comet NEOWISE",
+    "description": "Comet NEOWISE was one of the brightest comets visible from the Northern Hemisphere in the 21st century, putting on a memorable show during the summer of 2020.",
+    "page_url": "https://images.nasa.gov/details/iss063e037637",
+    "thumbnail_filename": "placeholder_comet_1.webp",
+    "road_trip_stop": "Edwards AFB",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=34.9240314%2C-117.8912085"
+  },
+  {
+    "name": "Comet Encke",
+    "description": "Comet Encke has the shortest orbital period of any known comet, returning every 3.3 years. It was first observed by Pierre Méchain in 1786 and later identified by Johann Franz Encke as a periodic visitor.",
+    "page_url": "https://images.nasa.gov/details/PIA00132",
+    "thumbnail_filename": "placeholder_comet_2.webp",
+    "road_trip_stop": "Alien Fresh Jerky",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=35.2686897%2C-116.0706588"
+  },
+  {
+    "name": "Comet Lovejoy",
+    "description": "Comet Lovejoy is a name shared by several comets discovered by Terry Lovejoy. The most famous, C/2014 Q2, was visible to the naked eye in late 2014 and early 2015, glowing with an unusual green hue.",
+    "page_url": "https://images.nasa.gov/details/PIA00132",
+    "thumbnail_filename": "placeholder_comet_3.webp",
+    "road_trip_stop": "UFO Experience, Scottsdale",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=33.5551288%2C-111.8764531"
+  },
+  {
+    "name": "Comet Tempel 1",
+    "description": "Comet Tempel 1 was the target of NASA's Deep Impact mission in 2005, when a probe deliberately struck the comet to study its composition. The mission revealed surprising details about cometary surfaces.",
+    "page_url": "https://images.nasa.gov/details/PIA02136",
+    "thumbnail_filename": "placeholder_comet_4.webp",
+    "road_trip_stop": "Sedona, AZ",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=34.8626140%2C-111.8137258"
   }
 ]

@@ -81,10 +81,12 @@ export const supernovaTier = {
 
       // Trigger full-screen takeover
       if (appContext.supporterTakeover && !appContext.supporterTakeover.isCurrentlyActive()) {
-        log(`🌟 Supernova clicked: ${supporter.name || supporter.id}`);
+        const displayName = supporter.backer?.name || supporter.id || 'Anonymous Supporter';
+        log(`🌟 Supernova clicked: ${displayName}`);
         appContext.supporterTakeover.show({
-          name: supporter.name || supporter.id || 'Anonymous Supporter',
-          color: color
+          name: displayName,
+          color: color,
+          transmission: supporter.backer?.transmission || ''
         });
       }
     });

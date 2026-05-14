@@ -1,1 +1,38 @@
-[]
+[
+  {
+    "id": "galaxy-1",
+    "x": 2618.261600242714,
+    "y": 1437.264855498048,
+    "backer": {
+      "name": "Winona",
+      "tier": "galaxy",
+      "socialhandle": "@ms.winona_g",
+      "socialplatform": "instagram",
+      "video_name": "Winona"
+    }
+  },
+  {
+    "id": "comet-1",
+    "x": 2380.563665087481,
+    "y": 1501.3688192526902,
+    "backer": {
+      "name": "Anthony",
+      "tier": "comet",
+      "socialhandle": "@AnthonyHand",
+      "socialplatform": "instagram",
+      "video_name": "Anthony"
+    }
+  },
+  {
+    "id": "ufo-1",
+    "x": 2484.1187049348123,
+    "y": 1330.6734338772155,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "ufo",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "color": "#e71d36"
+  }
+]

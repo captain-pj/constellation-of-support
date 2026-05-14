@@ -371,10 +371,30 @@ canvas {
   background: rgba(255, 255, 255, 0.1);
 }
 
-/* Search highlight styles - minimal impact on layout */
+/* "1 of N" indicator shown next to the X button when there are multiple matches.
+   Hint to the user that pressing Enter will cycle to the next match. */
+.search-match-counter {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.8rem;
+  font-family: 'ethnocentric', Arial, sans-serif;
+  letter-spacing: 1px;
+  margin-right: 8px;
+  white-space: nowrap;
+}
+
+/* Search highlight styles - minimal impact on layout.
+   Uses both an outline (visible on small/transparent tiers like stars) AND a
+   filter drop-shadow (visible on image-based tiers like nebula/galaxy where
+   the rendered visual is larger than the 16x16 .supporter-dot anchor).
+   The `transition: none` override is required because `.supporter-dot` has
+   `transition: all 0.2s ease`, and the browser can't interpolate `filter:
+   none` → `filter: drop-shadow(...)`, so without this the filter renders
+   as transparent zeros (invisible). */
 .supporter-dot.search-highlight {
   outline: 3px solid rgba(255, 255, 0, 0.8) !important;
   outline-offset: 2px !important;
+  filter: drop-shadow(0 0 10px rgba(255, 255, 0, 0.95)) drop-shadow(0 0 22px rgba(255, 255, 0, 0.6)) !important;
+  transition: outline-color 0.15s ease !important;
   animation: searchBlink 1s infinite !important;
   z-index: 999 !important;
 }
@@ -449,6 +469,31 @@ canvas {
 #tooltip .comet-link:hover {
   color: #e8b86a;
   text-decoration: underline;
+}
+
+#tooltip .supernova-link {
+  color: #e8a54a;
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s ease;
+  display: block;
+  margin-top: 5px;
+  text-align: right;
+}
+
+#tooltip .supernova-link:hover {
+  color: #e8b86a;
+  text-decoration: underline;
+}
+
+/* Supernova art preview rendered inline in the tooltip */
+#tooltip .supernova-art {
+  display: block;
+  max-width: 100%;
+  max-height: 220px;
+  margin: 8px auto 4px;
+  border-radius: 6px;
+  box-shadow: 0 0 18px rgba(255, 240, 200, 0.4);
 }
 
 /* Social media icons */
@@ -580,6 +625,38 @@ canvas {
   opacity: 0.9;
 }
 
+/* Transmission block (shown at the top of the takeover when supporter has a transmission) */
+.takeover-transmission-block {
+  margin-bottom: 40px;
+}
+
+.takeover-transmission-block.hidden {
+  display: none;
+}
+
+.takeover-transmission-from {
+  font-family: 'ethnocentric', Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 400;
+  margin: 0 0 12px 0;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.takeover-transmission {
+  font-family: 'ethnocentric', Arial, sans-serif;
+  font-size: 1.5rem;
+  font-style: italic;
+  font-weight: 300;
+  margin: 0 auto;
+  max-width: 720px;
+  line-height: 1.45;
+  letter-spacing: 1px;
+  opacity: 0.95;
+  padding: 0 24px;
+}
+
 @keyframes takeoverPulse {
   0%, 100% {
     transform: scale(1);
@@ -601,6 +678,20 @@ canvas {
   .supporter-takeover h2 {
     font-size: 1.2rem;
     letter-spacing: 1px;
+  }
+
+  .takeover-transmission-block {
+    margin-bottom: 24px;
+  }
+
+  .takeover-transmission-from {
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+  }
+
+  .takeover-transmission {
+    font-size: 1.1rem;
+    max-width: 90vw;
   }
 
   /* ── Mobile search UI ── */

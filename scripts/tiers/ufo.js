@@ -2,6 +2,7 @@
 import { CONFIG } from '../config/constants.js';
 import { appContext } from '../config/appContext.js';
 import { log } from '../utils/logger.js';
+import Tooltip from '../ui/Tooltip.js';
 
 // UFO Movement System
 const ufoMovementData = new Map();
@@ -384,10 +385,30 @@ export const ufoTier = {
 
         // After abduction completes, show the takeover (5 s display + 0.5 s fade = 5.5 s)
         if (appContext.supporterTakeover && !appContext.supporterTakeover.isCurrentlyActive()) {
-          log(`🛸 Abduction complete, showing takeover for: ${supporter.name || supporter.id}`);
+          const displayName = supporter.backer?.name || supporter.id || 'Anonymous UFO';
+          log(`🛸 Abduction complete, showing takeover for: ${displayName}`);
+
+          // After the takeover fades out, freeze the UFO in place and show its
+          // pinned tooltip so the visitor can click through to the supporter's link.
+          const freezeAndPin = () => {
+            log(`🛸 Takeover ended — freezing UFO and pinning tooltip for ${displayName}`);
+            // Bring the DOM UFO back immediately (overriding the longer setTimeout below)
+            element.style.display = 'block';
+            // Pin the supporter so ufoMovement skips it (existing logic in updateUFOPositions)
+            appContext.updatePinnedSupporterState?.(supporter);
+            element.classList.add('pinned');
+            if (element.activateGlow) element.activateGlow();
+            // Compute current adjusted Y from the element (it may have moved during hover)
+            const adjustedY = parseFloat(element.dataset.adjustedY) || supporter.y;
+            // Show the pinned tooltip with the supporter's social/link info
+            Tooltip.showPinnedTooltip(supporter, adjustedY);
+          };
+
           appContext.supporterTakeover.show({
-            name: supporter.name || supporter.id || 'Anonymous UFO',
-            color: color
+            name: displayName,
+            color: color,
+            transmission: supporter.backer?.transmission || '',
+            onHide: freezeAndPin
           });
         }
 
@@ -398,10 +419,13 @@ export const ufoTier = {
           }
         }, 6000);
 
-        // Bring the DOM UFO back 2 s after the van reappears
+        // Safety net: if the freeze-and-pin callback didn't run for some reason,
+        // bring the DOM UFO back 2 s after the van reappears.
         setTimeout(() => {
-          element.style.display = 'block';
-          log('🛸 DOM UFO reappeared in original position');
+          if (element.style.display === 'none') {
+            element.style.display = 'block';
+            log('🛸 DOM UFO reappeared in original position (fallback)');
+          }
         }, 8000);
 
       } else if (appContext.canvasUFO && appContext.canvasUFO.isAbducting) {
