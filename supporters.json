@@ -34,5 +34,126 @@
       "socialplatform": ""
     },
     "color": "#e71d36"
+  },
+  {
+    "id": "supernova-1",
+    "x": 2621.6877721957726,
+    "y": 1553.1680976679204,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "supernova",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true,
+    "color": "#e71d36"
+  },
+  {
+    "id": "galaxy-2",
+    "x": 2279.811370847396,
+    "y": 1424.6836257023936,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
+  },
+  {
+    "id": "galaxy-3",
+    "x": 2706.6769940061963,
+    "y": 1364.5438591278091,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
+  },
+  {
+    "id": "galaxy-4",
+    "x": 2459.7855302718554,
+    "y": 1630.2946725098109,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
+  },
+  {
+    "id": "nebula-1",
+    "x": 2369.6358069314642,
+    "y": 1286.844591409106,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "nebula",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
+  },
+  {
+    "id": "nebula-2",
+    "x": 2789.439374296781,
+    "y": 1505.1385219608933,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "nebula",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
+  },
+  {
+    "id": "comet-2",
+    "x": 2215.2515741674224,
+    "y": 1560.3094028176029,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
+  },
+  {
+    "id": "comet-3",
+    "x": 2601.8961125479004,
+    "y": 1232.4718957952844,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
+  },
+  {
+    "id": "star-1",
+    "x": 2603.6749718208152,
+    "y": 1664.8458955672302,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
+  },
+  {
+    "id": "star-2",
+    "x": 2188.04366191285,
+    "y": 1332.4897016374073,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
   }
 ]
