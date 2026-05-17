@@ -155,5 +155,65 @@
       "socialplatform": ""
     },
     "_placeholder": true
+  },
+  {
+    "id": "star-3",
+    "x": 2858.4002128791562,
+    "y": 1354.5172095681392,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
+  },
+  {
+    "id": "star-4",
+    "x": 2277.253329902801,
+    "y": 1655.9422409459933,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
+  },
+  {
+    "id": "star-5",
+    "x": 2448.5957240804028,
+    "y": 1192.15588783868,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
+  },
+  {
+    "id": "star-6",
+    "x": 2815.2728574787707,
+    "y": 1622.7129937351406,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
+  },
+  {
+    "id": "star-7",
+    "x": 2082.745196653562,
+    "y": 1456.9490023222008,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
   }
 ]
