@@ -215,5 +215,65 @@
       "socialplatform": ""
     },
     "_placeholder": true
+  },
+  {
+    "id": "galaxy-5",
+    "x": 2778.97940889343,
+    "y": 1217.1143707864167,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
+  },
+  {
+    "id": "nebula-3",
+    "x": 2479.342557379668,
+    "y": 1740.3785574077463,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "nebula",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
+  },
+  {
+    "id": "comet-4",
+    "x": 3047.1886548548036,
+    "y": 322.02092899314755,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
+  },
+  {
+    "id": "comet-5",
+    "x": 4393.069692688157,
+    "y": 1119.2719171196113,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
+  },
+  {
+    "id": "comet-6",
+    "x": 1087.7539145883095,
+    "y": 1159.5470010712447,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "_placeholder": true
   }
 ]
