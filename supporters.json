@@ -1,8 +1,8 @@
 [
   {
     "id": "galaxy-1",
-    "x": 2618.261600242714,
-    "y": 1437.264855498048,
+    "x": 2660,
+    "y": 1445,
     "backer": {
       "name": "Winona",
       "tier": "galaxy",
@@ -13,8 +13,8 @@
   },
   {
     "id": "comet-1",
-    "x": 2380.563665087481,
-    "y": 1501.3688192526902,
+    "x": 2339,
+    "y": 1522,
     "backer": {
       "name": "Anthony",
       "tier": "comet",
@@ -25,8 +25,8 @@
   },
   {
     "id": "ufo-1",
-    "x": 2484.1187049348123,
-    "y": 1330.6734338772155,
+    "x": 2479,
+    "y": 1317,
     "backer": {
       "name": "Anonymous",
       "tier": "ufo",
@@ -37,21 +37,20 @@
   },
   {
     "id": "supernova-1",
-    "x": 2621.6877721957726,
-    "y": 1553.1680976679204,
+    "x": 2219,
+    "y": 224,
     "backer": {
-      "name": "Anonymous",
+      "name": "Tor Rayne",
       "tier": "supernova",
       "socialhandle": "",
       "socialplatform": ""
     },
-    "_placeholder": true,
-    "color": "#e71d36"
+    "color": "#f3722c"
   },
   {
     "id": "galaxy-2",
-    "x": 2279.811370847396,
-    "y": 1424.6836257023936,
+    "x": 2203,
+    "y": 1430,
     "backer": {
       "name": "Queer German Girl",
       "tier": "galaxy",
@@ -62,218 +61,813 @@
   },
   {
     "id": "galaxy-3",
-    "x": 2706.6769940061963,
-    "y": 1364.5438591278091,
+    "x": 2779,
+    "y": 1357,
     "backer": {
-      "name": "Anonymous",
+      "name": "Fawaz Al-Matrouk",
       "tier": "galaxy",
-      "socialhandle": "",
-      "socialplatform": ""
-    },
-    "_placeholder": true
+      "socialhandle": "@fawazam",
+      "socialplatform": "instagram"
+    }
   },
   {
     "id": "galaxy-4",
-    "x": 2459.7855302718554,
-    "y": 1630.2946725098109,
+    "x": 2584,
+    "y": 597,
     "backer": {
       "name": "Anonymous",
       "tier": "galaxy",
       "socialhandle": "",
       "socialplatform": ""
-    },
-    "_placeholder": true
+    }
   },
   {
     "id": "nebula-1",
-    "x": 2369.6358069314642,
-    "y": 1286.844591409106,
+    "x": 1978,
+    "y": 679,
     "backer": {
-      "name": "Anonymous",
+      "name": "Ken Ochiai",
       "tier": "nebula",
       "socialhandle": "",
       "socialplatform": ""
-    },
-    "_placeholder": true
+    }
   },
   {
     "id": "nebula-2",
-    "x": 2789.439374296781,
-    "y": 1505.1385219608933,
+    "x": 3868,
+    "y": 960,
+    "backer": {
+      "name": "Twiglyfigly",
+      "tier": "nebula",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "comet-2",
+    "x": 1290,
+    "y": 1049,
+    "backer": {
+      "name": "Tara Cilke",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "comet-3",
+    "x": 1485,
+    "y": 766,
+    "backer": {
+      "name": "Marley Jaxx",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-1",
+    "x": 1980,
+    "y": 989,
+    "backer": {
+      "name": "Daniella Haviv",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-2",
+    "x": 4405,
+    "y": 425,
+    "backer": {
+      "name": "Julia Macri",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-3",
+    "x": 4553,
+    "y": 1077,
+    "backer": {
+      "name": "William Barrios",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-4",
+    "x": 3265,
+    "y": 1500,
+    "backer": {
+      "name": "Yoni",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-5",
+    "x": 1351,
+    "y": 1392,
+    "backer": {
+      "name": "Gudrun Pennitz",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-6",
+    "x": 4501,
+    "y": 1539,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-7",
+    "x": 1637,
+    "y": 1500,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "galaxy-5",
+    "x": 2845,
+    "y": 393,
+    "backer": {
+      "name": "Adam & Stephe",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "nebula-3",
+    "x": 1596,
+    "y": 943,
+    "backer": {
+      "name": "Allison Brady",
+      "tier": "nebula",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "comet-4",
+    "x": 2039,
+    "y": 1312,
+    "backer": {
+      "name": "Meghana Pannala",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "comet-5",
+    "x": 2997,
+    "y": 1043,
+    "backer": {
+      "name": "Chuck Lawhead",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "comet-6",
+    "x": 3307,
+    "y": 1160,
+    "backer": {
+      "name": "Jonathan de Armas",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "nova-1",
+    "x": 4006,
+    "y": 164,
+    "backer": {
+      "name": "Angelika & Evelyn",
+      "tier": "nova",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "color": "#ffd93d"
+  },
+  {
+    "id": "ufo-2",
+    "x": 3113,
+    "y": 368,
+    "backer": {
+      "name": "Sonyl Nagale",
+      "tier": "ufo",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "color": "#00bbf9"
+  },
+  {
+    "id": "star-8",
+    "x": 2128,
+    "y": 828,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "comet-7",
+    "x": 881,
+    "y": 1295,
+    "backer": {
+      "name": "Matt Thompson",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "galaxy-6",
+    "x": 2006,
+    "y": 242,
+    "backer": {
+      "name": "Geneva Bailey",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-9",
+    "x": 3535,
+    "y": 1566,
+    "backer": {
+      "name": "Alexandra Kreuter",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-10",
+    "x": 1767,
+    "y": 1308,
+    "backer": {
+      "name": "Justin Giddings",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-11",
+    "x": 3919,
+    "y": 1284,
+    "backer": {
+      "name": "Patrons Circle",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-12",
+    "x": 2698,
+    "y": 862,
+    "backer": {
+      "name": "Juan Carlos Vargas",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "ufo-3",
+    "x": 3638,
+    "y": 509,
+    "backer": {
+      "name": "Alexandra & Hanno",
+      "tier": "ufo",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "color": "#4ecdc4"
+  },
+  {
+    "id": "nebula-4",
+    "x": 1192,
+    "y": 699,
     "backer": {
       "name": "Anonymous",
       "tier": "nebula",
       "socialhandle": "",
       "socialplatform": ""
-    },
-    "_placeholder": true
+    }
   },
   {
-    "id": "comet-2",
-    "x": 2215.2515741674224,
-    "y": 1560.3094028176029,
+    "id": "star-13",
+    "x": 999,
+    "y": 757,
+    "backer": {
+      "name": "Gregor Pogöschnik",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "comet-8",
+    "x": 682,
+    "y": 345,
     "backer": {
       "name": "Anonymous",
       "tier": "comet",
       "socialhandle": "",
       "socialplatform": ""
-    },
-    "_placeholder": true
+    }
   },
   {
-    "id": "comet-3",
-    "x": 2601.8961125479004,
-    "y": 1232.4718957952844,
+    "id": "galaxy-7",
+    "x": 2926,
+    "y": 177,
     "backer": {
-      "name": "Anonymous",
+      "name": "Lizzy Esau",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-14",
+    "x": 606,
+    "y": 1028,
+    "backer": {
+      "name": "Perry Daniel",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "nova-2",
+    "x": 4153,
+    "y": 981,
+    "backer": {
+      "name": "Donn Kasper",
+      "tier": "nova",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "color": "#90be6d"
+  },
+  {
+    "id": "comet-9",
+    "x": 1142,
+    "y": 285,
+    "backer": {
+      "name": "Anna Langston",
       "tier": "comet",
       "socialhandle": "",
       "socialplatform": ""
-    },
-    "_placeholder": true
+    }
   },
   {
-    "id": "star-1",
-    "x": 2603.6749718208152,
-    "y": 1664.8458955672302,
+    "id": "star-15",
+    "x": 2500,
+    "y": 795,
+    "backer": {
+      "name": "barrington smith-seetachitt",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "comet-10",
+    "x": 1061,
+    "y": 1034,
+    "backer": {
+      "name": "Peter Stelzhammer",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-16",
+    "x": 2841,
+    "y": 1577,
     "backer": {
       "name": "Anonymous",
       "tier": "star",
       "socialhandle": "",
       "socialplatform": ""
-    },
-    "_placeholder": true
+    }
   },
   {
-    "id": "star-2",
-    "x": 2188.04366191285,
-    "y": 1332.4897016374073,
+    "id": "star-17",
+    "x": 1646,
+    "y": 313,
     "backer": {
       "name": "Anonymous",
       "tier": "star",
       "socialhandle": "",
       "socialplatform": ""
-    },
-    "_placeholder": true
+    }
   },
   {
-    "id": "star-3",
-    "x": 2858.4002128791562,
-    "y": 1354.5172095681392,
+    "id": "comet-11",
+    "x": 4008,
+    "y": 804,
+    "backer": {
+      "name": "Elizabeth Zosso",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "comet-12",
+    "x": 2269,
+    "y": 449,
+    "backer": {
+      "name": "Elliot M. Smith",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-18",
+    "x": 2466,
+    "y": 383,
     "backer": {
       "name": "Anonymous",
       "tier": "star",
       "socialhandle": "",
       "socialplatform": ""
-    },
-    "_placeholder": true
+    }
   },
   {
-    "id": "star-4",
-    "x": 2277.253329902801,
-    "y": 1655.9422409459933,
+    "id": "comet-13",
+    "x": 4031,
+    "y": 372,
+    "backer": {
+      "name": "Fatima De Leon Koolmees",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-19",
+    "x": 2320,
+    "y": 911,
+    "backer": {
+      "name": "Melanie LaForce",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-20",
+    "x": 3717,
+    "y": 1291,
+    "backer": {
+      "name": "Boho Camper Vans",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-21",
+    "x": 1003,
+    "y": 1481,
+    "backer": {
+      "name": "Knoxalicious",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "comet-14",
+    "x": 3459,
+    "y": 663,
+    "backer": {
+      "name": "Mama Bear",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "nova-3",
+    "x": 3235,
+    "y": 664,
+    "backer": {
+      "name": "Julia Irmgard",
+      "tier": "nova",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "color": "#00bbf9"
+  },
+  {
+    "id": "star-22",
+    "x": 4455,
+    "y": 641,
+    "backer": {
+      "name": "Beth Barany",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "nebula-5",
+    "x": 3706,
+    "y": 248,
+    "backer": {
+      "name": "Lucy Koerbel",
+      "tier": "nebula",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-23",
+    "x": 4257,
+    "y": 765,
     "backer": {
       "name": "Anonymous",
       "tier": "star",
       "socialhandle": "",
       "socialplatform": ""
-    },
-    "_placeholder": true
+    }
   },
   {
-    "id": "star-5",
-    "x": 2448.5957240804028,
-    "y": 1192.15588783868,
+    "id": "galaxy-8",
+    "x": 652,
+    "y": 1230,
+    "backer": {
+      "name": "Thomas McPherson",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-24",
+    "x": 1380,
+    "y": 566,
+    "backer": {
+      "name": "Elmont Kristiansen",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "nova-4",
+    "x": 1612,
+    "y": 607,
+    "backer": {
+      "name": "Kristie Lastowski",
+      "tier": "nova",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "color": "#ff9f1c"
+  },
+  {
+    "id": "star-25",
+    "x": 3503,
+    "y": 888,
+    "backer": {
+      "name": "Michael Callahan",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "galaxy-9",
+    "x": 719,
+    "y": 681,
+    "backer": {
+      "name": "Tom Downsborough",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-26",
+    "x": 1858,
+    "y": 1511,
+    "backer": {
+      "name": "Sean Conaty",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-27",
+    "x": 3834,
+    "y": 1522,
+    "backer": {
+      "name": "Tristan",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-28",
+    "x": 1507,
+    "y": 1261,
     "backer": {
       "name": "Anonymous",
       "tier": "star",
       "socialhandle": "",
       "socialplatform": ""
-    },
-    "_placeholder": true
+    }
   },
   {
-    "id": "star-6",
-    "x": 2815.2728574787707,
-    "y": 1622.7129937351406,
+    "id": "star-29",
+    "x": 3037,
+    "y": 823,
+    "backer": {
+      "name": "Daria Butler",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-30",
+    "x": 2488,
+    "y": 1037,
+    "backer": {
+      "name": "Meredith Morris",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-31",
+    "x": 3355,
+    "y": 244,
+    "backer": {
+      "name": "Charles & Emily",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "nebula-6",
+    "x": 4411,
+    "y": 1297,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "nebula",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-32",
+    "x": 875,
+    "y": 465,
     "backer": {
       "name": "Anonymous",
       "tier": "star",
       "socialhandle": "",
       "socialplatform": ""
-    },
-    "_placeholder": true
+    }
   },
   {
-    "id": "star-7",
-    "x": 2082.745196653562,
-    "y": 1456.9490023222008,
+    "id": "nova-5",
+    "x": 405,
+    "y": 504,
     "backer": {
-      "name": "Anonymous",
-      "tier": "star",
+      "name": "Amos Posner",
+      "tier": "nova",
       "socialhandle": "",
       "socialplatform": ""
     },
-    "_placeholder": true
+    "color": "#6bcb77"
   },
   {
-    "id": "galaxy-5",
-    "x": 2778.97940889343,
-    "y": 1217.1143707864167,
+    "id": "galaxy-10",
+    "x": 3658,
+    "y": 1097,
     "backer": {
       "name": "Anonymous",
       "tier": "galaxy",
       "socialhandle": "",
       "socialplatform": ""
-    },
-    "_placeholder": true
+    }
   },
   {
-    "id": "nebula-3",
-    "x": 2479.342557379668,
-    "y": 1740.3785574077463,
+    "id": "nova-6",
+    "x": 438,
+    "y": 861,
     "backer": {
-      "name": "Anonymous",
-      "tier": "nebula",
+      "name": "Jeff Goldsmith",
+      "tier": "nova",
       "socialhandle": "",
       "socialplatform": ""
     },
-    "_placeholder": true
+    "color": "#4ecdc4"
   },
   {
-    "id": "comet-4",
-    "x": 3047.1886548548036,
-    "y": 322.02092899314755,
+    "id": "star-33",
+    "x": 1419,
+    "y": 329,
     "backer": {
-      "name": "Anonymous",
+      "name": "Dan Nicolai",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-34",
+    "x": 619,
+    "y": 1459,
+    "backer": {
+      "name": "John Rizzo",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-35",
+    "x": 441,
+    "y": 1154,
+    "backer": {
+      "name": "Diana Poulden",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-36",
+    "x": 3358,
+    "y": 444,
+    "backer": {
+      "name": "David Purcell",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "galaxy-11",
+    "x": 4138,
+    "y": 1234,
+    "backer": {
+      "name": "Katie And Dan Kalins",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "comet-15",
+    "x": 2650,
+    "y": 254,
+    "backer": {
+      "name": "Dave Palmer",
       "tier": "comet",
       "socialhandle": "",
       "socialplatform": ""
-    },
-    "_placeholder": true
-  },
-  {
-    "id": "comet-5",
-    "x": 4393.069692688157,
-    "y": 1119.2719171196113,
-    "backer": {
-      "name": "Anonymous",
-      "tier": "comet",
-      "socialhandle": "",
-      "socialplatform": ""
-    },
-    "_placeholder": true
-  },
-  {
-    "id": "comet-6",
-    "x": 1087.7539145883095,
-    "y": 1159.5470010712447,
-    "backer": {
-      "name": "Anonymous",
-      "tier": "comet",
-      "socialhandle": "",
-      "socialplatform": ""
-    },
-    "_placeholder": true
+    }
   }
 ]

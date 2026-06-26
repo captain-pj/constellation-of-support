@@ -28,17 +28,32 @@
  *      Netlify will auto-deploy within ~30 seconds.
  *
  * ── FLAGS ─────────────────────────────────────────────────────────────────────
- *   (none)         Append mode — adds new entries, skips duplicates (safe default)
+ *   (none)         Default: fill any matching placeholders first (FIFO), then
+ *                  append remaining rows as new entries. Skips name+tier dups.
  *   --replace      Replace ALL existing supporters with the CSV data.
  *                  Use this when going live to swap test data for real supporters.
  *   --tier <tier>  Force the tier for every row in the CSV. Required when the
  *                  CSV has no "Tier" column (e.g. per-tier Tally exports).
  *                  One of: star, nebula, galaxy, comet, nova, supernova, ufo.
+ *   --update <id>  Swap the backer fields of a specific existing entry with the
+ *                  first row of the CSV. Preserves id, x, y.
+ *   --no-fill      Skip placeholder auto-fill — append all rows as new entries.
+ *                  Use this if you want to preserve every placeholder for later
+ *                  manual --update assignment.
+ *
+ * ── PLACEHOLDER AUTO-FILL ────────────────────────────────────────────────────
+ *   If tools/reserve-batch.js (or reserve-supporter.js) created placeholder
+ *   entries (marked with `_placeholder: true`), the import script defaults to
+ *   filling the oldest matching placeholder of each tier with the next CSV row.
+ *   This lets you reserve spots ahead of time and have them populate as forms
+ *   arrive, without typing --update <id> per backer.
  *
  * ── EXAMPLES ─────────────────────────────────────────────────────────────────
  *   node tools/import-supporters.js ~/Downloads/responses.csv
  *   node tools/import-supporters.js ~/Downloads/responses.csv --replace
  *   node tools/import-supporters.js ~/Downloads/star-export.csv --tier star
+ *   node tools/import-supporters.js ~/Downloads/sara.csv --tier galaxy --update galaxy-3
+ *   node tools/import-supporters.js ~/Downloads/star.csv --tier star --no-fill
  */
 
 'use strict';
@@ -142,6 +157,27 @@ function normalizePlatform(platform) {
   // X / Twitter variants
   if (/^(twitter\s*\(x\)|x\s*\(twitter\)|twitter|x)$/.test(lower)) return 'x';
   return lower;
+}
+
+/**
+ * Build the `backer` object for a supporter from a parsed CSV row.
+ * Shared between the append and --update paths so both produce identical shapes.
+ */
+function buildBackerFields(row) {
+  const backer = {
+    name:           row.name,
+    tier:           row.tier,
+    socialhandle:   normalizeHandle(row.handle),
+    socialplatform: row.platform || '',
+  };
+  if (row.wish)         backer.wish         = row.wish;
+  if (row.mapUrl)       backer.map_url      = normalizeUrl(row.mapUrl);
+  if (row.linkUrl)      backer.link_url     = normalizeUrl(row.linkUrl);
+  if (row.photoUrl)     backer.photo_url    = row.photoUrl; // Tally-hosted URL, do not re-normalize
+  if (row.videoName)    backer.video_name   = row.videoName.trim();
+  if (row.transmission) backer.transmission = row.transmission;
+  if (row.artUrl)       backer.art_url      = row.artUrl;   // supernova art upload
+  return backer;
 }
 
 /**
@@ -392,6 +428,7 @@ function maxIdsByTier(existing) {
 function main() {
   const argv       = process.argv.slice(2);
   const replaceAll = argv.includes('--replace');
+  const noFill     = argv.includes('--no-fill');
 
   // Parse --tier <value> flag
   let forcedTier = null;
@@ -404,28 +441,52 @@ function main() {
     }
   }
 
-  // Find the CSV path, skipping values that immediately follow --tier
-  const csvPath = argv.find((a, i) =>
-    !a.startsWith('-') && argv[i - 1] !== '--tier'
-  );
+  // Parse --update <id> flag
+  let updateId = null;
+  const updateFlagIdx = argv.indexOf('--update');
+  if (updateFlagIdx !== -1) {
+    updateId = argv[updateFlagIdx + 1] || '';
+    if (!updateId || updateId.startsWith('-')) {
+      console.error('Error: --update requires a supporter ID (e.g. --update galaxy-3)');
+      process.exit(1);
+    }
+  }
+
+  if (updateId && replaceAll) {
+    console.error('Error: --update cannot be combined with --replace.');
+    process.exit(1);
+  }
+
+  // Find the CSV path, skipping values that immediately follow flags that take values
+  const csvPath = argv.find((a, i) => {
+    if (a.startsWith('-')) return false;
+    const prev = argv[i - 1];
+    if (prev === '--tier' || prev === '--update') return false;
+    return true;
+  });
 
   if (!csvPath) {
     console.log([
       '',
       'USAGE',
       '  node tools/import-supporters.js <export.csv> [--tier <tier>] [--replace]',
+      '  node tools/import-supporters.js <export.csv> --tier <tier> --update <id>',
       '',
       'OPTIONS',
-      '  --tier <t>  Force the tier for every row in the CSV. Required when the',
-      '              CSV has no "Tier" column (e.g. per-tier Tally exports).',
-      '              One of: star, nebula, galaxy, comet, nova, supernova, ufo.',
-      '  --replace   Replace ALL existing supporters with the CSV data.',
-      '              Default (no flag): append new supporters, skip duplicates.',
+      '  --tier <t>     Force the tier for every row in the CSV. Required when',
+      '                 the CSV has no "Tier" column (Tally per-tier exports).',
+      '                 One of: star, nebula, galaxy, comet, nova, supernova, ufo.',
+      '  --replace      Replace ALL existing supporters with the CSV data.',
+      '                 Default (no flag): append new supporters, skip duplicates.',
+      '  --update <id>  Swap the backer fields of an existing entry (e.g. a',
+      '                 reserved placeholder) with the first row of the CSV.',
+      '                 Preserves id, x, y. Cannot be combined with --replace.',
       '',
       'EXAMPLES',
       '  node tools/import-supporters.js ~/Downloads/responses.csv',
       '  node tools/import-supporters.js ~/Downloads/responses.csv --replace',
       '  node tools/import-supporters.js ~/Downloads/star-export.csv --tier star',
+      '  node tools/import-supporters.js ~/Downloads/sara.csv --tier galaxy --update galaxy-3',
       '',
     ].join('\n'));
     process.exit(1);
@@ -470,6 +531,63 @@ function main() {
     process.exit(0);
   }
 
+  // ── --update path: swap a single existing entry in place ───────────────────
+
+  if (updateId) {
+    const target = existing.find(s => s.id === updateId);
+    if (!target) {
+      console.error(`Error: no existing supporter with id "${updateId}" in supporters.json.`);
+      console.error(`       Available ids: ${existing.map(s => s.id).join(', ')}`);
+      process.exit(1);
+    }
+
+    if (csvRows.length > 1) {
+      console.warn(`  Warning: CSV has ${csvRows.length} rows; only the first will be used for --update.`);
+    }
+    const row = csvRows[0];
+
+    if (target.backer?.tier && row.tier && target.backer.tier !== row.tier) {
+      console.error(
+        `Error: tier mismatch — placeholder "${updateId}" is tier "${target.backer.tier}" ` +
+        `but the CSV row's tier is "${row.tier}". Re-check the form / --tier flag.`
+      );
+      process.exit(1);
+    }
+
+    const oldName = target.backer?.name || '(unknown)';
+    target.backer = buildBackerFields(row);
+
+    // Refresh tier-specific color, in case the placeholder was a premium tier
+    // (color is derived from the supporter's display name).
+    if (['nova', 'supernova', 'ufo'].includes(row.tier)) {
+      target.color = colorFromName(row.name);
+    } else {
+      delete target.color;
+    }
+
+    // The placeholder's _label field is no longer needed once real data lands.
+    delete target._label;
+
+    // Backup + write
+    if (fs.existsSync(supportersPath)) {
+      fs.copyFileSync(supportersPath, supportersPath + '.backup');
+      console.log(`\nBackup saved → supporters.json.backup`);
+    }
+    fs.writeFileSync(supportersPath, JSON.stringify(existing, null, 2) + '\n');
+
+    console.log([
+      '',
+      '─────────────────────────────────────────────',
+      `  Updated ${updateId} in place.`,
+      `  Was : "${oldName}"`,
+      `  Now : "${row.name}"`,
+      `  Position preserved: (${Math.round(target.x)}, ${Math.round(target.y)})`,
+      '─────────────────────────────────────────────',
+      '',
+    ].join('\n'));
+    return;
+  }
+
   // ── Deduplicate ───────────────────────────────────────────────────────────
   // A supporter is considered a duplicate if both name (case-insensitive) and
   // tier already exist in supporters.json. This prevents re-adding someone on
@@ -495,45 +613,72 @@ function main() {
 
   console.log(`\nImporting ${toAdd.length} new supporter(s)…`);
 
-  // ── Assign IDs and positions ──────────────────────────────────────────────
+  // ── Fill placeholders first (FIFO), then assign IDs + positions for the rest
 
-  const idMax     = maxIdsByTier(existing);
-  const positions = existing.map(s => ({ x: s.x, y: s.y }));
+  // Build a map of available placeholders per tier, ordered by id number (FIFO).
+  // Only entries with _placeholder: true are considered fillable.
+  const placeholdersByTier = {};
+  if (!noFill) {
+    for (const s of existing) {
+      if (s._placeholder !== true) continue;
+      const t = s.backer?.tier;
+      if (!t) continue;
+      if (!placeholdersByTier[t]) placeholdersByTier[t] = [];
+      placeholdersByTier[t].push(s);
+    }
+    for (const t of Object.keys(placeholdersByTier)) {
+      placeholdersByTier[t].sort((a, b) => {
+        const an = parseInt((a.id || '').split('-').pop(), 10) || 0;
+        const bn = parseInt((b.id || '').split('-').pop(), 10) || 0;
+        return an - bn;
+      });
+    }
+  }
 
-  const newEntries = toAdd.map(r => {
+  const idMax       = maxIdsByTier(existing);
+  const positions   = existing.map(s => ({ x: s.x, y: s.y }));
+  const newEntries  = [];
+  const filledIds   = []; // for the summary line
+
+  for (const r of toAdd) {
+    // Try to fill the oldest matching placeholder of this tier
+    const pool = placeholdersByTier[r.tier];
+    if (pool && pool.length > 0) {
+      const target = pool.shift(); // FIFO — oldest first
+      const oldLabel = target._label || '';
+      target.backer  = buildBackerFields(r);
+      if (['nova', 'supernova', 'ufo'].includes(r.tier)) {
+        target.color = colorFromName(r.name);
+      } else {
+        delete target.color;
+      }
+      delete target._placeholder;
+      delete target._label;
+      filledIds.push(target.id);
+      console.log(`  ↺ ${target.id.padEnd(16)} "${r.name}"${oldLabel ? ` (was reserved for "${oldLabel}")` : ' (was placeholder)'}`);
+      continue;
+    }
+
+    // No matching placeholder — append as a new entry
     idMax[r.tier] = (idMax[r.tier] || 0) + 1;
     const id  = `${r.tier}-${idMax[r.tier]}`;
     const pos = placeSupporter(r.tier, positions);
-    positions.push(pos); // keep future placements from colliding with this one
+    positions.push(pos);
 
     const entry = {
       id,
       x: pos.x,
       y: pos.y,
-      backer: {
-        name:           r.name,
-        tier:           r.tier,
-        socialhandle:   normalizeHandle(r.handle),
-        socialplatform: r.platform || '',
-      },
+      backer: buildBackerFields(r),
     };
 
-    // Assign a distinct color for premium tiers
     if (['nova', 'supernova', 'ufo'].includes(r.tier)) {
       entry.color = colorFromName(r.name);
     }
 
-    if (r.wish)         entry.backer.wish         = r.wish;
-    if (r.mapUrl)       entry.backer.map_url      = normalizeUrl(r.mapUrl);
-    if (r.linkUrl)      entry.backer.link_url     = normalizeUrl(r.linkUrl);
-    if (r.photoUrl)     entry.backer.photo_url    = r.photoUrl; // Tally-hosted URL, do not re-normalize
-    if (r.videoName)    entry.backer.video_name   = r.videoName;
-    if (r.transmission) entry.backer.transmission = r.transmission;
-    if (r.artUrl)       entry.backer.art_url      = r.artUrl;   // supernova art upload
-
     console.log(`  + ${id.padEnd(16)} "${r.name}"`);
-    return entry;
-  });
+    newEntries.push(entry);
+  }
 
   // ── Write supporters.json ─────────────────────────────────────────────────
 
@@ -548,16 +693,31 @@ function main() {
 
   // ── Summary ───────────────────────────────────────────────────────────────
 
-  const tally = {};
-  newEntries.forEach(e => { tally[e.backer.tier] = (tally[e.backer.tier] || 0) + 1; });
-  const tallyStr = VALID_TIERS.filter(t => tally[t]).map(t => `${t} ×${tally[t]}`).join(', ');
+  const addTally  = {};
+  newEntries.forEach(e => { addTally[e.backer.tier] = (addTally[e.backer.tier] || 0) + 1; });
+  const addStr    = VALID_TIERS.filter(t => addTally[t]).map(t => `${t} ×${addTally[t]}`).join(', ') || '—';
+  const fillStr   = filledIds.length ? filledIds.join(', ') : '—';
+
+  // Count remaining placeholders so the user knows the inventory
+  const remainingByTier = {};
+  combined.forEach(s => {
+    if (s._placeholder === true) {
+      const t = s.backer?.tier || '?';
+      remainingByTier[t] = (remainingByTier[t] || 0) + 1;
+    }
+  });
+  const remainingStr = Object.keys(remainingByTier).length
+    ? VALID_TIERS.filter(t => remainingByTier[t]).map(t => `${t} ×${remainingByTier[t]}`).join(', ')
+    : 'none';
 
   console.log([
     '',
     '─────────────────────────────────────────────',
-    `  Before : ${existing.length} supporter(s)`,
-    `  Added  : ${newEntries.length} supporter(s)  (${tallyStr})`,
-    `  Total  : ${combined.length} supporter(s)`,
+    `  Before              : ${existing.length} supporter(s)`,
+    `  Placeholders filled : ${filledIds.length}  (${fillStr})`,
+    `  New entries added   : ${newEntries.length}  (${addStr})`,
+    `  Total now           : ${combined.length} supporter(s)`,
+    `  Placeholders remain : ${remainingStr}`,
     '─────────────────────────────────────────────',
     '',
     'Next steps:',
@@ -571,4 +731,23 @@ function main() {
   ].join('\n'));
 }
 
-main();
+// Only run main() when invoked directly via `node tools/import-supporters.js`.
+// When require()'d from another script (e.g. reserve-supporter.js), expose
+// helpers so we don't duplicate placement/build logic across tools.
+if (require.main === module) {
+  main();
+} else {
+  module.exports = {
+    placeSupporter,
+    maxIdsByTier,
+    colorFromName,
+    normalizeHandle,
+    normalizeUrl,
+    normalizePlatform,
+    buildBackerFields,
+    VALID_TIERS,
+    CENTER_X,
+    CENTER_Y,
+    CENTER_PLACEMENT_THRESHOLD,
+  };
+}
