@@ -9,7 +9,7 @@ const ufoMovementData = new Map();
 let lastUFOUpdateTime = Date.now();
 
 // UFO boundaries
-const UFO_Y_MIN = 0;
+const UFO_Y_MIN = 170; // Below navbar so UFOs stay clickable/hoverable
 const UFO_Y_MAX = CONFIG.CANVAS.DESERT_START_Y - 300; // Stay well above desert
 
 // Initialize UFO movement - hovering around middle of scene

@@ -106,15 +106,17 @@ function redistribute(supporters, pinnedIds) {
   const pinned = new Set(pinnedIds || []);
   const MIN_DIST = MIN_SPACING;
 
-  // Tier placement zones — higher tiers get placed higher in the sky
+  // Tier placement zones — higher tiers get placed higher in the sky.
+  // yMin=170 keeps objects below the navbar so they're clickable/hoverable.
+  const NAVBAR_Y = 170;
   const ZONES = {
-    star:      { xMin: 400, xMax: 4600, yMin: 200, yMax: 1600 },
-    nebula:    { xMin: 400, xMax: 4600, yMin: 150, yMax: 1500 },
-    galaxy:    { xMin: 400, xMax: 4600, yMin: 150, yMax: 1400 },
-    comet:     { xMin: 500, xMax: 4500, yMin: 200, yMax: 1500 },
-    nova:      { xMin: 400, xMax: 4600, yMin: 100, yMax: 1000 },
-    supernova: { xMin: 500, xMax: 4500, yMin: 100, yMax:  800 },
-    ufo:       { xMin: 500, xMax: 4500, yMin: 100, yMax:  600 },
+    star:      { xMin: 400, xMax: 4600, yMin: 250, yMax: 1600 },
+    nebula:    { xMin: 400, xMax: 4600, yMin: 220, yMax: 1500 },
+    galaxy:    { xMin: 400, xMax: 4600, yMin: 200, yMax: 1400 },
+    comet:     { xMin: 500, xMax: 4500, yMin: 250, yMax: 1500 },
+    nova:      { xMin: 400, xMax: 4600, yMin: NAVBAR_Y, yMax: 1000 },
+    supernova: { xMin: 500, xMax: 4500, yMin: NAVBAR_Y, yMax:  800 },
+    ufo:       { xMin: 500, xMax: 4500, yMin: NAVBAR_Y, yMax:  600 },
   };
 
   // Collect pinned positions first — these are immovable
@@ -192,7 +194,7 @@ function redistribute(supporters, pinnedIds) {
       supporters[i].y += vy[i] * 0.5;
       vx[i] = 0; vy[i] = 0;
       supporters[i].x = Math.max(MARGIN, Math.min(CANVAS_WIDTH - MARGIN, supporters[i].x));
-      supporters[i].y = Math.max(80, Math.min(DESERT_START_Y - 60, supporters[i].y));
+      supporters[i].y = Math.max(NAVBAR_Y, Math.min(DESERT_START_Y - 60, supporters[i].y));
     }
   }
 

@@ -37,8 +37,8 @@
   },
   {
     "id": "supernova-1",
-    "x": 2219,
-    "y": 224,
+    "x": 1946,
+    "y": 268,
     "backer": {
       "name": "Tor Rayne",
       "tier": "supernova",
@@ -72,8 +72,8 @@
   },
   {
     "id": "galaxy-4",
-    "x": 2584,
-    "y": 597,
+    "x": 2596,
+    "y": 573,
     "backer": {
       "name": "Anonymous",
       "tier": "galaxy",
@@ -83,8 +83,8 @@
   },
   {
     "id": "nebula-1",
-    "x": 1978,
-    "y": 679,
+    "x": 900,
+    "y": 383,
     "backer": {
       "name": "Ken Ochiai",
       "tier": "nebula",
@@ -94,8 +94,8 @@
   },
   {
     "id": "nebula-2",
-    "x": 3868,
-    "y": 960,
+    "x": 937,
+    "y": 740,
     "backer": {
       "name": "Twiglyfigly",
       "tier": "nebula",
@@ -105,8 +105,8 @@
   },
   {
     "id": "comet-2",
-    "x": 1290,
-    "y": 1049,
+    "x": 1486,
+    "y": 1244,
     "backer": {
       "name": "Tara Cilke",
       "tier": "comet",
@@ -116,8 +116,8 @@
   },
   {
     "id": "comet-3",
-    "x": 1485,
-    "y": 766,
+    "x": 1808,
+    "y": 638,
     "backer": {
       "name": "Marley Jaxx",
       "tier": "comet",
@@ -127,8 +127,8 @@
   },
   {
     "id": "star-1",
-    "x": 1980,
-    "y": 989,
+    "x": 2051,
+    "y": 927,
     "backer": {
       "name": "Daniella Haviv",
       "tier": "star",
@@ -138,8 +138,8 @@
   },
   {
     "id": "star-2",
-    "x": 4405,
-    "y": 425,
+    "x": 1808,
+    "y": 1260,
     "backer": {
       "name": "Julia Macri",
       "tier": "star",
@@ -149,8 +149,8 @@
   },
   {
     "id": "star-3",
-    "x": 4553,
-    "y": 1077,
+    "x": 3944,
+    "y": 376,
     "backer": {
       "name": "William Barrios",
       "tier": "star",
@@ -160,8 +160,8 @@
   },
   {
     "id": "star-4",
-    "x": 3265,
-    "y": 1500,
+    "x": 2298,
+    "y": 494,
     "backer": {
       "name": "Yoni",
       "tier": "star",
@@ -171,8 +171,8 @@
   },
   {
     "id": "star-5",
-    "x": 1351,
-    "y": 1392,
+    "x": 443,
+    "y": 347,
     "backer": {
       "name": "Gudrun Pennitz",
       "tier": "star",
@@ -182,8 +182,8 @@
   },
   {
     "id": "star-6",
-    "x": 4501,
-    "y": 1539,
+    "x": 4385,
+    "y": 642,
     "backer": {
       "name": "Anonymous",
       "tier": "star",
@@ -193,8 +193,8 @@
   },
   {
     "id": "star-7",
-    "x": 1637,
-    "y": 1500,
+    "x": 2804,
+    "y": 608,
     "backer": {
       "name": "Anonymous",
       "tier": "star",
@@ -204,8 +204,8 @@
   },
   {
     "id": "galaxy-5",
-    "x": 2845,
-    "y": 393,
+    "x": 2590,
+    "y": 849,
     "backer": {
       "name": "Adam & Stephe",
       "tier": "galaxy",
@@ -215,8 +215,8 @@
   },
   {
     "id": "nebula-3",
-    "x": 1596,
-    "y": 943,
+    "x": 1129,
+    "y": 1442,
     "backer": {
       "name": "Allison Brady",
       "tier": "nebula",
@@ -226,8 +226,8 @@
   },
   {
     "id": "comet-4",
-    "x": 2039,
-    "y": 1312,
+    "x": 3354,
+    "y": 1455,
     "backer": {
       "name": "Meghana Pannala",
       "tier": "comet",
@@ -237,8 +237,8 @@
   },
   {
     "id": "comet-5",
-    "x": 2997,
-    "y": 1043,
+    "x": 3468,
+    "y": 1210,
     "backer": {
       "name": "Chuck Lawhead",
       "tier": "comet",
@@ -248,8 +248,8 @@
   },
   {
     "id": "comet-6",
-    "x": 3307,
-    "y": 1160,
+    "x": 4025,
+    "y": 1061,
     "backer": {
       "name": "Jonathan de Armas",
       "tier": "comet",
@@ -259,8 +259,8 @@
   },
   {
     "id": "nova-1",
-    "x": 4006,
-    "y": 164,
+    "x": 2296,
+    "y": 782,
     "backer": {
       "name": "Angelika & Evelyn",
       "tier": "nova",
@@ -271,8 +271,8 @@
   },
   {
     "id": "ufo-2",
-    "x": 3113,
-    "y": 368,
+    "x": 3753,
+    "y": 552,
     "backer": {
       "name": "Sonyl Nagale",
       "tier": "ufo",
@@ -283,8 +283,8 @@
   },
   {
     "id": "star-8",
-    "x": 2128,
-    "y": 828,
+    "x": 1054,
+    "y": 1037,
     "backer": {
       "name": "Anonymous",
       "tier": "star",
@@ -294,8 +294,8 @@
   },
   {
     "id": "comet-7",
-    "x": 881,
-    "y": 1295,
+    "x": 685,
+    "y": 1157,
     "backer": {
       "name": "Matt Thompson",
       "tier": "comet",
@@ -305,8 +305,8 @@
   },
   {
     "id": "galaxy-6",
-    "x": 2006,
-    "y": 242,
+    "x": 3063,
+    "y": 1219,
     "backer": {
       "name": "Geneva Bailey",
       "tier": "galaxy",
@@ -316,8 +316,8 @@
   },
   {
     "id": "star-9",
-    "x": 3535,
-    "y": 1566,
+    "x": 3798,
+    "y": 909,
     "backer": {
       "name": "Alexandra Kreuter",
       "tier": "star",
@@ -327,8 +327,8 @@
   },
   {
     "id": "star-10",
-    "x": 1767,
-    "y": 1308,
+    "x": 2905,
+    "y": 1584,
     "backer": {
       "name": "Justin Giddings",
       "tier": "star",
@@ -338,8 +338,8 @@
   },
   {
     "id": "star-11",
-    "x": 3919,
-    "y": 1284,
+    "x": 3451,
+    "y": 685,
     "backer": {
       "name": "Patrons Circle",
       "tier": "star",
@@ -349,8 +349,8 @@
   },
   {
     "id": "star-12",
-    "x": 2698,
-    "y": 862,
+    "x": 1637,
+    "y": 260,
     "backer": {
       "name": "Juan Carlos Vargas",
       "tier": "star",
@@ -360,8 +360,8 @@
   },
   {
     "id": "ufo-3",
-    "x": 3638,
-    "y": 509,
+    "x": 1273,
+    "y": 490,
     "backer": {
       "name": "Alexandra & Hanno",
       "tier": "ufo",
@@ -372,8 +372,8 @@
   },
   {
     "id": "nebula-4",
-    "x": 1192,
-    "y": 699,
+    "x": 4520,
+    "y": 1000,
     "backer": {
       "name": "Anonymous",
       "tier": "nebula",
@@ -383,8 +383,8 @@
   },
   {
     "id": "star-13",
-    "x": 999,
-    "y": 757,
+    "x": 3067,
+    "y": 765,
     "backer": {
       "name": "Gregor Pogöschnik",
       "tier": "star",
@@ -394,8 +394,8 @@
   },
   {
     "id": "comet-8",
-    "x": 682,
-    "y": 345,
+    "x": 4272,
+    "y": 1223,
     "backer": {
       "name": "Anonymous",
       "tier": "comet",
@@ -405,8 +405,8 @@
   },
   {
     "id": "galaxy-7",
-    "x": 2926,
-    "y": 177,
+    "x": 1263,
+    "y": 226,
     "backer": {
       "name": "Lizzy Esau",
       "tier": "galaxy",
@@ -416,8 +416,8 @@
   },
   {
     "id": "star-14",
-    "x": 606,
-    "y": 1028,
+    "x": 1567,
+    "y": 1501,
     "backer": {
       "name": "Perry Daniel",
       "tier": "star",
@@ -427,8 +427,8 @@
   },
   {
     "id": "nova-2",
-    "x": 4153,
-    "y": 981,
+    "x": 4244,
+    "y": 958,
     "backer": {
       "name": "Donn Kasper",
       "tier": "nova",
@@ -439,8 +439,8 @@
   },
   {
     "id": "comet-9",
-    "x": 1142,
-    "y": 285,
+    "x": 4002,
+    "y": 705,
     "backer": {
       "name": "Anna Langston",
       "tier": "comet",
@@ -450,8 +450,8 @@
   },
   {
     "id": "star-15",
-    "x": 2500,
-    "y": 795,
+    "x": 2163,
+    "y": 282,
     "backer": {
       "name": "barrington smith-seetachitt",
       "tier": "star",
@@ -461,8 +461,8 @@
   },
   {
     "id": "comet-10",
-    "x": 1061,
-    "y": 1034,
+    "x": 1507,
+    "y": 934,
     "backer": {
       "name": "Peter Stelzhammer",
       "tier": "comet",
@@ -472,8 +472,8 @@
   },
   {
     "id": "star-16",
-    "x": 2841,
-    "y": 1577,
+    "x": 534,
+    "y": 1006,
     "backer": {
       "name": "Anonymous",
       "tier": "star",
@@ -483,8 +483,8 @@
   },
   {
     "id": "star-17",
-    "x": 1646,
-    "y": 313,
+    "x": 2893,
+    "y": 983,
     "backer": {
       "name": "Anonymous",
       "tier": "star",
@@ -494,8 +494,8 @@
   },
   {
     "id": "comet-11",
-    "x": 4008,
-    "y": 804,
+    "x": 4482,
+    "y": 1344,
     "backer": {
       "name": "Elizabeth Zosso",
       "tier": "comet",
@@ -505,8 +505,8 @@
   },
   {
     "id": "comet-12",
-    "x": 2269,
-    "y": 449,
+    "x": 1306,
+    "y": 1013,
     "backer": {
       "name": "Elliot M. Smith",
       "tier": "comet",
@@ -516,8 +516,8 @@
   },
   {
     "id": "star-18",
-    "x": 2466,
-    "y": 383,
+    "x": 672,
+    "y": 1362,
     "backer": {
       "name": "Anonymous",
       "tier": "star",
@@ -527,8 +527,8 @@
   },
   {
     "id": "comet-13",
-    "x": 4031,
-    "y": 372,
+    "x": 4477,
+    "y": 300,
     "backer": {
       "name": "Fatima De Leon Koolmees",
       "tier": "comet",
@@ -538,8 +538,8 @@
   },
   {
     "id": "star-19",
-    "x": 2320,
-    "y": 911,
+    "x": 2268,
+    "y": 1005,
     "backer": {
       "name": "Melanie LaForce",
       "tier": "star",
@@ -549,8 +549,8 @@
   },
   {
     "id": "star-20",
-    "x": 3717,
-    "y": 1291,
+    "x": 4105,
+    "y": 1492,
     "backer": {
       "name": "Boho Camper Vans",
       "tier": "star",
@@ -560,8 +560,8 @@
   },
   {
     "id": "star-21",
-    "x": 1003,
-    "y": 1481,
+    "x": 1578,
+    "y": 525,
     "backer": {
       "name": "Knoxalicious",
       "tier": "star",
@@ -571,8 +571,8 @@
   },
   {
     "id": "comet-14",
-    "x": 3459,
-    "y": 663,
+    "x": 2618,
+    "y": 250,
     "backer": {
       "name": "Mama Bear",
       "tier": "comet",
@@ -582,8 +582,8 @@
   },
   {
     "id": "nova-3",
-    "x": 3235,
-    "y": 664,
+    "x": 3154,
+    "y": 298,
     "backer": {
       "name": "Julia Irmgard",
       "tier": "nova",
@@ -594,8 +594,8 @@
   },
   {
     "id": "star-22",
-    "x": 4455,
-    "y": 641,
+    "x": 402,
+    "y": 1520,
     "backer": {
       "name": "Beth Barany",
       "tier": "star",
@@ -605,8 +605,8 @@
   },
   {
     "id": "nebula-5",
-    "x": 3706,
-    "y": 248,
+    "x": 900,
+    "y": 1480,
     "backer": {
       "name": "Lucy Koerbel",
       "tier": "nebula",
@@ -616,8 +616,8 @@
   },
   {
     "id": "star-23",
-    "x": 4257,
-    "y": 765,
+    "x": 1254,
+    "y": 721,
     "backer": {
       "name": "Anonymous",
       "tier": "star",
@@ -627,8 +627,8 @@
   },
   {
     "id": "galaxy-8",
-    "x": 652,
-    "y": 1230,
+    "x": 764,
+    "y": 590,
     "backer": {
       "name": "Thomas McPherson",
       "tier": "galaxy",
@@ -638,8 +638,8 @@
   },
   {
     "id": "star-24",
-    "x": 1380,
-    "y": 566,
+    "x": 3718,
+    "y": 1138,
     "backer": {
       "name": "Elmont Kristiansen",
       "tier": "star",
@@ -649,8 +649,8 @@
   },
   {
     "id": "nova-4",
-    "x": 1612,
-    "y": 607,
+    "x": 3579,
+    "y": 402,
     "backer": {
       "name": "Kristie Lastowski",
       "tier": "nova",
@@ -661,8 +661,8 @@
   },
   {
     "id": "star-25",
-    "x": 3503,
-    "y": 888,
+    "x": 4179,
+    "y": 397,
     "backer": {
       "name": "Michael Callahan",
       "tier": "star",
@@ -672,8 +672,8 @@
   },
   {
     "id": "galaxy-9",
-    "x": 719,
-    "y": 681,
+    "x": 3509,
+    "y": 964,
     "backer": {
       "name": "Tom Downsborough",
       "tier": "galaxy",
@@ -683,8 +683,8 @@
   },
   {
     "id": "star-26",
-    "x": 1858,
-    "y": 1511,
+    "x": 1724,
+    "y": 829,
     "backer": {
       "name": "Sean Conaty",
       "tier": "star",
@@ -694,8 +694,8 @@
   },
   {
     "id": "star-27",
-    "x": 3834,
-    "y": 1522,
+    "x": 1899,
+    "y": 1471,
     "backer": {
       "name": "Tristan",
       "tier": "star",
@@ -705,8 +705,8 @@
   },
   {
     "id": "star-28",
-    "x": 1507,
-    "y": 1261,
+    "x": 2829,
+    "y": 315,
     "backer": {
       "name": "Anonymous",
       "tier": "star",
@@ -716,8 +716,8 @@
   },
   {
     "id": "star-29",
-    "x": 3037,
-    "y": 823,
+    "x": 2500,
+    "y": 1043,
     "backer": {
       "name": "Daria Butler",
       "tier": "star",
@@ -727,8 +727,8 @@
   },
   {
     "id": "star-30",
-    "x": 2488,
-    "y": 1037,
+    "x": 4414,
+    "y": 1592,
     "backer": {
       "name": "Meredith Morris",
       "tier": "star",
@@ -738,8 +738,8 @@
   },
   {
     "id": "star-31",
-    "x": 3355,
-    "y": 244,
+    "x": 427,
+    "y": 737,
     "backer": {
       "name": "Charles & Emily",
       "tier": "star",
@@ -749,8 +749,8 @@
   },
   {
     "id": "nebula-6",
-    "x": 4411,
-    "y": 1297,
+    "x": 3984,
+    "y": 1288,
     "backer": {
       "name": "Anonymous",
       "tier": "nebula",
@@ -760,8 +760,8 @@
   },
   {
     "id": "star-32",
-    "x": 875,
-    "y": 465,
+    "x": 1100,
+    "y": 353,
     "backer": {
       "name": "Anonymous",
       "tier": "star",
@@ -771,8 +771,8 @@
   },
   {
     "id": "nova-5",
-    "x": 405,
-    "y": 504,
+    "x": 3350,
+    "y": 256,
     "backer": {
       "name": "Amos Posner",
       "tier": "nova",
@@ -783,8 +783,8 @@
   },
   {
     "id": "galaxy-10",
-    "x": 3658,
-    "y": 1097,
+    "x": 2120,
+    "y": 1248,
     "backer": {
       "name": "Anonymous",
       "tier": "galaxy",
@@ -794,8 +794,8 @@
   },
   {
     "id": "nova-6",
-    "x": 438,
-    "y": 861,
+    "x": 3205,
+    "y": 577,
     "backer": {
       "name": "Jeff Goldsmith",
       "tier": "nova",
@@ -806,8 +806,8 @@
   },
   {
     "id": "star-33",
-    "x": 1419,
-    "y": 329,
+    "x": 616,
+    "y": 1579,
     "backer": {
       "name": "Dan Nicolai",
       "tier": "star",
@@ -817,8 +817,8 @@
   },
   {
     "id": "star-34",
-    "x": 619,
-    "y": 1459,
+    "x": 3781,
+    "y": 1352,
     "backer": {
       "name": "John Rizzo",
       "tier": "star",
@@ -828,8 +828,8 @@
   },
   {
     "id": "star-35",
-    "x": 441,
-    "y": 1154,
+    "x": 664,
+    "y": 292,
     "backer": {
       "name": "Diana Poulden",
       "tier": "star",
@@ -839,8 +839,8 @@
   },
   {
     "id": "star-36",
-    "x": 3358,
-    "y": 444,
+    "x": 632,
+    "y": 814,
     "backer": {
       "name": "David Purcell",
       "tier": "star",
@@ -850,8 +850,8 @@
   },
   {
     "id": "galaxy-11",
-    "x": 4138,
-    "y": 1234,
+    "x": 3006,
+    "y": 471,
     "backer": {
       "name": "Katie And Dan Kalins",
       "tier": "galaxy",
@@ -861,8 +861,8 @@
   },
   {
     "id": "comet-15",
-    "x": 2650,
-    "y": 254,
+    "x": 3756,
+    "y": 292,
     "backer": {
       "name": "Dave Palmer",
       "tier": "comet",

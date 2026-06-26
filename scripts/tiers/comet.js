@@ -8,7 +8,7 @@ let cometMovementData = new Map(); // Store movement data for each comet
 let lastUpdateTime = Date.now(); // Initialize to current time
 
 // Comet Y boundaries - constrain to sky area only
-const COMET_Y_MIN = 0; // Top of screen
+const COMET_Y_MIN = 170; // Below navbar so comets stay clickable/hoverable
 const COMET_Y_MAX = CONFIG.CANVAS.DESERT_START_Y - 200; // 200px above desert floor (1600px)
 
 // Helper function to convert hex color to hue rotation for CSS filters

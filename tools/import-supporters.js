@@ -69,14 +69,16 @@ const DESERT_START_Y  = 1800; // Y at which desert begins; supporters must stay 
 
 // Sky placement zones per tier (used once the constellation grows past
 // CENTER_PLACEMENT_THRESHOLD supporters). Higher-tier supporters land higher.
+// yMin >= 170 keeps objects below the navbar so they're clickable/hoverable.
+const NAVBAR_Y = 170;
 const TIER_ZONES = {
-  star:      { xMin: 200, xMax: 4800, yMin: 100, yMax: 1600 },
-  nebula:    { xMin: 200, xMax: 4800, yMin: 100, yMax: 1500 },
-  galaxy:    { xMin: 200, xMax: 4800, yMin: 100, yMax: 1400 },
-  comet:     { xMin: 400, xMax: 4600, yMin: 100, yMax: 1500 },
-  nova:      { xMin: 300, xMax: 4700, yMin:  80, yMax:  900 },
-  supernova: { xMin: 300, xMax: 4700, yMin:  60, yMax:  700 },
-  ufo:       { xMin: 400, xMax: 4600, yMin:  50, yMax:  500 },
+  star:      { xMin: 200, xMax: 4800, yMin: 250, yMax: 1600 },
+  nebula:    { xMin: 200, xMax: 4800, yMin: 220, yMax: 1500 },
+  galaxy:    { xMin: 200, xMax: 4800, yMin: 200, yMax: 1400 },
+  comet:     { xMin: 400, xMax: 4600, yMin: 250, yMax: 1500 },
+  nova:      { xMin: 300, xMax: 4700, yMin: NAVBAR_Y, yMax:  900 },
+  supernova: { xMin: 300, xMax: 4700, yMin: NAVBAR_Y, yMax:  700 },
+  ufo:       { xMin: 400, xMax: 4600, yMin: NAVBAR_Y, yMax:  500 },
 };
 
 // "Cluster-near-center until N" placement.
@@ -200,7 +202,7 @@ function placeInCenterSpiral(index, existingPositions) {
     const y = CENTER_Y + Math.sin(angle) * radius * SPIRAL_Y_SQUISH;
 
     // Keep within sky (above desert) and within canvas bounds
-    if (y < 100 || y > DESERT_START_Y - 60) continue;
+    if (y < NAVBAR_Y || y > DESERT_START_Y - 60) continue;
     if (x < 200 || x > CANVAS_WIDTH - 200) continue;
 
     const tooClose = existingPositions.some(p =>
