@@ -382,29 +382,69 @@ canvas {
   white-space: nowrap;
 }
 
-/* Search highlight styles - minimal impact on layout.
-   Uses both an outline (visible on small/transparent tiers like stars) AND a
-   filter drop-shadow (visible on image-based tiers like nebula/galaxy where
-   the rendered visual is larger than the 16x16 .supporter-dot anchor).
-   The `transition: none` override is required because `.supporter-dot` has
-   `transition: all 0.2s ease`, and the browser can't interpolate `filter:
-   none` → `filter: drop-shadow(...)`, so without this the filter renders
-   as transparent zeros (invisible). */
+/* Search highlight — big yellow bounding box for ALL tiers.
+   Uses a pseudo-element so the box is visible regardless of the
+   supporter-dot's tiny 16×16 size or transparent background. */
 .supporter-dot.search-highlight {
-  outline: 3px solid rgba(255, 255, 0, 0.8) !important;
-  outline-offset: 2px !important;
-  filter: drop-shadow(0 0 10px rgba(255, 255, 0, 0.95)) drop-shadow(0 0 22px rgba(255, 255, 0, 0.6)) !important;
-  transition: outline-color 0.15s ease !important;
-  animation: searchBlink 1s infinite !important;
   z-index: 999 !important;
+}
+
+.supporter-dot.search-highlight::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 3px solid rgba(255, 255, 0, 0.9);
+  border-radius: 8px;
+  box-shadow: 0 0 15px rgba(255, 255, 0, 0.7), 0 0 30px rgba(255, 255, 0, 0.3);
+  animation: searchBlink 1s infinite;
+  pointer-events: none;
+}
+
+/* Size the bounding box per tier so it wraps the actual visual.
+   Actual element sizes: star=20, nebula=16, galaxy=16, comet=270,
+   nova=90, supernova=120, ufo=45. Nebula/galaxy images overflow
+   the 16px dot so their box needs to be larger. */
+.supporter-dot.star.search-highlight::after {
+  width: 36px;
+  height: 36px;
+}
+
+.supporter-dot.nebula.search-highlight::after,
+.supporter-dot.galaxy.search-highlight::after {
+  width: 140px;
+  height: 140px;
+}
+
+.supporter-dot.supernova.search-highlight::after {
+  width: 140px;
+  height: 140px;
+}
+
+.supporter-dot.comet.search-highlight::after {
+  width: 290px;
+  height: 290px;
+}
+
+.supporter-dot.nova.search-highlight::after {
+  width: 110px;
+  height: 110px;
+}
+
+.supporter-dot.ufo.search-highlight::after {
+  width: 65px;
+  height: 65px;
 }
 
 @keyframes searchBlink {
   0%, 50% {
-    outline-color: rgba(255, 255, 0, 0.9);
+    border-color: rgba(255, 255, 0, 0.9);
+    box-shadow: 0 0 15px rgba(255, 255, 0, 0.7), 0 0 30px rgba(255, 255, 0, 0.3);
   }
   51%, 100% {
-    outline-color: rgba(255, 255, 0, 0.3);
+    border-color: rgba(255, 255, 0, 0.4);
+    box-shadow: 0 0 8px rgba(255, 255, 0, 0.3), 0 0 15px rgba(255, 255, 0, 0.1);
   }
 }
 
