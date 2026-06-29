@@ -869,5 +869,371 @@
       "socialhandle": "",
       "socialplatform": ""
     }
+  },
+  {
+    "id": "galaxy-12",
+    "x": 2364,
+    "y": 219,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-37",
+    "x": 3166,
+    "y": 1044,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "ufo-4",
+    "x": 2110,
+    "y": 576,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "ufo",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "color": "#e71d36"
+  },
+  {
+    "id": "star-38",
+    "x": 2707,
+    "y": 1065,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-39",
+    "x": 3915,
+    "y": 1584,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "nebula-7",
+    "x": 835,
+    "y": 914,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "nebula",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "comet-16",
+    "x": 885,
+    "y": 1153,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-40",
+    "x": 3111,
+    "y": 1494,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-41",
+    "x": 4602,
+    "y": 810,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-42",
+    "x": 1845,
+    "y": 1014,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-43",
+    "x": 3538,
+    "y": 1555,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-44",
+    "x": 487,
+    "y": 1218,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "nebula-8",
+    "x": 1211,
+    "y": 1202,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "nebula",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-45",
+    "x": 4595,
+    "y": 471,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "galaxy-13",
+    "x": 1652,
+    "y": 1100,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "galaxy-14",
+    "x": 1481,
+    "y": 703,
+    "backer": {
+      "name": "Eric Edmonds",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "comet-17",
+    "x": 1856,
+    "y": 445,
+    "backer": {
+      "name": "Cameron Cole",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "galaxy-15",
+    "x": 1985,
+    "y": 731,
+    "backer": {
+      "name": "Brad Bishop",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "nebula-9",
+    "x": 1350,
+    "y": 1480,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "nebula",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-46",
+    "x": 3326,
+    "y": 879,
+    "backer": {
+      "name": "Philip Greenstreet",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-47",
+    "x": 3665,
+    "y": 748,
+    "backer": {
+      "name": "Frieder Hochheim",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "ufo-5",
+    "x": 4144,
+    "y": 198,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "ufo",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "color": "#e71d36"
+  },
+  {
+    "id": "comet-18",
+    "x": 1063,
+    "y": 555,
+    "backer": {
+      "name": "Tyler Anthony Paulo",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "galaxy-16",
+    "x": 560,
+    "y": 579,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "comet-19",
+    "x": 3991,
+    "y": 884,
+    "backer": {
+      "name": "Pericles Lewnes",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-48",
+    "x": 4202,
+    "y": 749,
+    "backer": {
+      "name": "Adam Key",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "galaxy-17",
+    "x": 3365,
+    "y": 458,
+    "backer": {
+      "name": "Shannon",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-49",
+    "x": 1440,
+    "y": 356,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "star-50",
+    "x": 4404,
+    "y": 839,
+    "backer": {
+      "name": "Larry Hoskins",
+      "tier": "star",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "nebula-10",
+    "x": 3265,
+    "y": 1222,
+    "backer": {
+      "name": "Ian",
+      "tier": "nebula",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "ufo-6",
+    "x": 985,
+    "y": 186,
+    "backer": {
+      "name": "Anonymous",
+      "tier": "ufo",
+      "socialhandle": "",
+      "socialplatform": ""
+    },
+    "color": "#e71d36"
+  },
+  {
+    "id": "comet-20",
+    "x": 4292,
+    "y": 1422,
+    "backer": {
+      "name": "Michael Koerbel",
+      "tier": "comet",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
+  },
+  {
+    "id": "galaxy-18",
+    "x": 2320,
+    "y": 1197,
+    "backer": {
+      "name": "Karl Jerabek",
+      "tier": "galaxy",
+      "socialhandle": "",
+      "socialplatform": ""
+    }
   }
 ]

@@ -329,10 +329,14 @@ function main() {
     candidates.push({ name, tier });
   }
 
-  // Merge Tor Rayne → supernova
+  // Merge Tor Rayne → supernova (only if not already in constellation)
   if (torRayneRows.length > 0) {
-    console.log(`  Tor Rayne: ${torRayneRows.length} pledges → merging as supernova`);
-    candidates.push({ name: 'Tor Rayne', tier: 'supernova' });
+    if (existingNames.has('tor rayne')) {
+      console.log(`  Skip (exists): "Tor Rayne" (${torRayneRows.length} pledges, already supernova)`);
+    } else {
+      console.log(`  Tor Rayne: ${torRayneRows.length} pledges → merging as supernova`);
+      candidates.push({ name: 'Tor Rayne', tier: 'supernova' });
+    }
   }
 
   console.log(`\n${candidates.length} new supporter(s) to import.\n`);
@@ -410,8 +414,8 @@ function main() {
 
   const combined = [...existing, ...newEntries];
 
-  // Pin original Tally supporters — these keep their exact positions
-  const pinnedIds = ['galaxy-1', 'comet-1', 'ufo-1', 'galaxy-2', 'galaxy-3'];
+  // Pin all existing supporters so only new ones get placed
+  const pinnedIds = existing.map(s => s.id);
 
   console.log(`\nRedistributing ${combined.length} supporter(s) (${pinnedIds.length} pinned)...`);
   redistribute(combined, pinnedIds);
