@@ -95,22 +95,21 @@ class Search {
     }
   }
 
-  // Render "1 of N" indicator inside the search bar when multi-match.
   updateMatchCounter() {
     if (!this.searchContainer) return;
     let counter = this.searchContainer.querySelector('.search-match-counter');
-    if (this.currentHighlights.length > 1) {
+    if (this.currentHighlights.length >= 1) {
       if (!counter) {
         counter = document.createElement('span');
         counter.className = 'search-match-counter';
-        // Insert before the clear button if it exists, else append
         if (this.searchClear && this.searchClear.parentNode === this.searchContainer) {
           this.searchContainer.insertBefore(counter, this.searchClear);
         } else {
           this.searchContainer.appendChild(counter);
         }
       }
-      counter.textContent = `${this.currentMatchIndex + 1} of ${this.currentHighlights.length}`;
+      const count = this.currentHighlights.length;
+      counter.textContent = count === 1 ? '1 found' : `${count} found`;
     } else if (counter) {
       counter.remove();
     }
@@ -192,20 +191,14 @@ class Search {
     const element = this.supporterElements.get(supporter.id);
     if (!element) return;
 
-    // Get element position
-    const rect = element.getBoundingClientRect();
-    const elementX = rect.left + rect.width / 2;
-    const elementY = rect.top + rect.height / 2;
+    const container = document.getElementById('canvas-wrapper') || document.documentElement;
+    const x = parseFloat(element.style.left) || 0;
+    const y = parseFloat(element.style.top) || 0;
 
-    // Calculate scroll position to center the element
-    const viewportCenterX = window.innerWidth / 2;
-    const viewportCenterY = window.innerHeight / 2;
+    const targetScrollX = x - container.clientWidth / 2;
+    const targetScrollY = y - container.clientHeight / 2;
 
-    const targetScrollX = window.scrollX + (elementX - viewportCenterX);
-    const targetScrollY = window.scrollY + (elementY - viewportCenterY);
-
-    // Smooth scroll to center the supporter
-    window.scrollTo({
+    container.scrollTo({
       left: Math.max(0, targetScrollX),
       top: Math.max(0, targetScrollY),
       behavior: 'smooth'
