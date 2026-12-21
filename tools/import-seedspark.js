@@ -280,6 +280,7 @@ function main() {
   // Parse rows into candidate supporters
   const candidates = [];
   const torRayneRows = [];
+  const seenNames = new Set();
 
   for (let i = 1; i < lines.length; i++) {
     const raw = lines[i].trim();
@@ -309,8 +310,12 @@ function main() {
 
     let tier = tierFromIncentive(incentive);
 
-    // Special case: Sonyl Nagale → ufo
+    // Special case: Sonyl Nagale → single ufo (multiple pledges)
     if (name.toLowerCase() === 'sonyl nagale') {
+      if (existingNames.has('sonyl nagale')) {
+        console.log(`  Skip (exists): "${name}"`);
+        continue;
+      }
       tier = 'ufo';
     }
 
@@ -319,12 +324,13 @@ function main() {
       name = 'Anonymous';
     }
 
-    // Skip if name+tier already exists (non-placeholder)
+    // Skip if name already exists or was already seen in this CSV
     const nameKey = name.toLowerCase();
-    if (nameKey !== 'anonymous' && existingNames.has(nameKey)) {
+    if (nameKey !== 'anonymous' && (existingNames.has(nameKey) || seenNames.has(nameKey))) {
       console.log(`  Skip (exists): "${name}"`);
       continue;
     }
+    if (nameKey !== 'anonymous') seenNames.add(nameKey);
 
     candidates.push({ name, tier });
   }
