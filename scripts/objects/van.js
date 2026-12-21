@@ -1,14 +1,15 @@
 import { log } from '../utils/logger.js';
 
 export class Van {
-  constructor(canvas, ctx) {
+  constructor(canvas, ctx, worldWidth, worldHeight) {
     this.canvas = canvas;
     this.ctx = ctx;
-    this.x = canvas.width / 2; // Center of screen
+    this.worldWidth = worldWidth;
+    this.x = worldWidth / 2; // Center of the world
     // Road surface — sits at canvas bottom by default.
     // index.html adjusts this after layout to subtract the measured
     // horizontal scrollbar height (0 on Mac, ~17px on Windows desktop).
-    this.y = canvas.height;
+    this.y = worldHeight;
     this.width = 100;
     this.height = 60;
     this.bounceOffset = 0;
@@ -71,7 +72,7 @@ export class Van {
     // render below the road surface.  This also produces a clean lift
     // during abduction as the clip boundary rises with this.y.
     this.ctx.beginPath();
-    this.ctx.rect(0, 0, this.canvas.width, this.y);
+    this.ctx.rect(0, 0, this.worldWidth, this.y);
     this.ctx.clip();
 
     // Apply rotation if set (for UFO abduction)

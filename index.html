@@ -160,20 +160,36 @@
       const topCtx = topCanvas.getContext('2d');
       const wrapper = document.getElementById('canvas-wrapper');
 
-      // Canvas dimensions from config (single source of truth)
+      // World dimensions from config (single source of truth). The world is the
+      // full 5000x2000 sky; the canvases are only as big as the visible viewport.
       const CANVAS_WIDTH = CONFIG.CANVAS.WIDTH;
       const CANVAS_HEIGHT = CONFIG.CANVAS.HEIGHT;
 
-      // Set canvas dimensions
-      canvas.width = CANVAS_WIDTH;
-      canvas.height = CANVAS_HEIGHT;
-      canvas.style.width = CANVAS_WIDTH + 'px';
-      canvas.style.height = CANVAS_HEIGHT + 'px';
+      // The supporters overlay defines the scrollable world size (the canvases are
+      // fixed to the viewport, so they no longer give the wrapper its scroll extent).
+      const overlay = document.getElementById('supporters-overlay');
+      overlay.style.width = CANVAS_WIDTH + 'px';
+      overlay.style.height = CANVAS_HEIGHT + 'px';
 
-      topCanvas.width = CANVAS_WIDTH;
-      topCanvas.height = CANVAS_HEIGHT;
-      topCanvas.style.width = CANVAS_WIDTH + 'px';
-      topCanvas.style.height = CANVAS_HEIGHT + 'px';
+      // Offscreen canvas for background stars (redrawn at a reduced rate)
+      const bgStarCanvas = document.createElement('canvas');
+      const bgStarCtx = bgStarCanvas.getContext('2d');
+
+      // Size every canvas to the visible area of the wrapper. clientWidth/Height
+      // exclude scrollbars, so the canvas never covers them.
+      let viewW = 0;
+      let viewH = 0;
+      function resizeCanvases() {
+        viewW = wrapper.clientWidth;
+        viewH = wrapper.clientHeight;
+        for (const c of [canvas, topCanvas, bgStarCanvas]) {
+          c.width = viewW;
+          c.height = viewH;
+          c.style.width = viewW + 'px';
+          c.style.height = viewH + 'px';
+        }
+        lastBgStarDraw = 0; // force a star redraw at the new size
+      }
 
       // Adjust canvas wrapper for iframe embedding
       const isInIframe = window.self !== window.top;
@@ -195,17 +211,18 @@
       const isMobile = window.innerWidth < 768;
       const isSafariMobile = isSafari && isMobile;
 
-      // Apply global transform for Safari mobile (persistent offset)
-      if (isSafariMobile) {
-        ctx.translate(0, -70);
-      }
+      // Safari mobile shifts the main canvas scene up by a fixed offset
+      const SAFARI_MOBILE_OFFSET_Y = isSafariMobile ? -70 : 0;
 
-      // Initialize van
-      const van = new Van(canvas, ctx);
+      let lastBgStarDraw = 0;
+      resizeCanvases();
+
+      // Initialize van (positions are in world coordinates)
+      const van = new Van(canvas, ctx, CANVAS_WIDTH, CANVAS_HEIGHT);
       van.start(); // Start the van
 
       // Initialize canvas UFO on the top canvas (above supporters)
-      const canvasUFO = new CanvasUFO(topCanvas, topCtx);
+      const canvasUFO = new CanvasUFO(topCanvas, topCtx, CANVAS_WIDTH, CANVAS_HEIGHT);
 
       // Expose instances for UFO abduction, takeover, and testing
       appContext.vanInstance = van;
@@ -227,31 +244,31 @@
         }
       };
 
-      // ── Offscreen canvas for background stars (redraws at ~10fps) ──
-      const bgStarCanvas = document.createElement('canvas');
-      bgStarCanvas.width = CANVAS_WIDTH;
-      bgStarCanvas.height = CANVAS_HEIGHT;
-      const bgStarCtx = bgStarCanvas.getContext('2d');
-      let lastBgStarDraw = 0;
-      const BG_STAR_INTERVAL = isMobile ? 200 : 100; // ms between redraws
+      // ── Background stars: drawn to the offscreen canvas at ~10fps for twinkle,
+      // and immediately whenever the view scrolls so they never lag behind. ──
+      const BG_STAR_INTERVAL = isMobile ? 200 : 100; // ms between twinkle redraws
+      const STAR_MARGIN = 4; // px: draw stars just outside the edge so none pop in
 
-      function drawBackgroundStarsToOffscreen() {
-        bgStarCtx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
-        const scrollX = wrapper.scrollLeft;
-        const scrollY = wrapper.scrollTop;
+      function drawBackgroundStarsToOffscreen(scrollX, scrollY, now) {
+        bgStarCtx.clearRect(0, 0, viewW, viewH);
         const parallaxStrength = 0.8;
 
         backgroundStarLayers.forEach(({ backgroundStars, depth }) => {
-          const offsetX = scrollX * depth * parallaxStrength;
-          const offsetY = scrollY * depth * parallaxStrength;
+          // Screen position = world position - parallax offset - scroll
+          const offsetX = scrollX * depth * parallaxStrength + scrollX;
+          const offsetY = scrollY * depth * parallaxStrength + scrollY;
 
           backgroundStars.forEach((backgroundStar) => {
             const x = backgroundStar.x - offsetX;
-            const y = backgroundStar.y - offsetY;
+            const y = backgroundStar.y - offsetY + SAFARI_MOBILE_OFFSET_Y;
+
+            // Cull: skip stars outside the visible area
+            if (x < -STAR_MARGIN || x > viewW + STAR_MARGIN ||
+                y < -STAR_MARGIN || y > viewH + STAR_MARGIN) return;
 
             // Twinkling effect for background stars
             const twinkle =
-              0.7 + 0.3 * Math.sin(Date.now() * 0.001 + backgroundStar.twinkle);
+              0.7 + 0.3 * Math.sin(now * 0.001 + backgroundStar.twinkle);
             const radius = backgroundStar.radius * twinkle;
 
             bgStarCtx.fillStyle = backgroundStar.color;
@@ -263,6 +280,8 @@
       }
 
       // Animation loop
+      let lastScrollX = -1;
+      let lastScrollY = -1;
       let frameCount = 0;
       let lastTime = performance.now();
       let fps = 60;
@@ -283,21 +302,36 @@
           }
         }
 
-        // Clear main canvas
-        ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        // Read scroll once per frame; everything below draws in world
+        // coordinates shifted by this amount.
+        const scrollX = wrapper.scrollLeft;
+        const scrollY = wrapper.scrollTop;
+        const scrolled = scrollX !== lastScrollX || scrollY !== lastScrollY;
+        lastScrollX = scrollX;
+        lastScrollY = scrollY;
+
+        // Clear main canvas (screen space)
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, viewW, viewH);
 
         // Only clear top canvas if it's visible (during UFO abduction)
-        if (topCanvas.style.display === 'block') {
-          topCtx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+        const topVisible = topCanvas.style.display === 'block';
+        if (topVisible) {
+          topCtx.setTransform(1, 0, 0, 1, 0, 0);
+          topCtx.clearRect(0, 0, viewW, viewH);
         }
 
-        // Redraw background stars to offscreen canvas at reduced rate
-        if (currentTime - lastBgStarDraw > BG_STAR_INTERVAL) {
-          drawBackgroundStarsToOffscreen();
+        // Redraw stars on the twinkle interval, or right away if the view moved
+        if (scrolled || currentTime - lastBgStarDraw > BG_STAR_INTERVAL) {
+          drawBackgroundStarsToOffscreen(scrollX, scrollY, currentTime);
           lastBgStarDraw = currentTime;
         }
-        // Blit offscreen canvas to main canvas
+        // Blit offscreen canvas to main canvas (both are screen space)
         ctx.drawImage(bgStarCanvas, 0, 0);
+
+        // Shift into world coordinates for the desert, van and UFO
+        ctx.setTransform(1, 0, 0, 1, -scrollX, -scrollY + SAFARI_MOBILE_OFFSET_Y);
+        if (topVisible) topCtx.setTransform(1, 0, 0, 1, -scrollX, -scrollY);
 
         // Update comet positions (throttled internally; uses internal state)
         updateCometPositions();
@@ -376,9 +410,10 @@
         }
       }
 
-      // Handle window resize — debounced re-center instead of page reload
+      // Handle window resize — resize canvases now, debounced re-center
       let resizeTimeout;
       window.addEventListener('resize', () => {
+        resizeCanvases();
         clearTimeout(resizeTimeout);
         resizeTimeout = setTimeout(() => {
           const viewportWidth = window.innerWidth;

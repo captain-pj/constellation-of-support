@@ -2,12 +2,13 @@
 import { log } from '../utils/logger.js';
 
 export class CanvasUFO {
-  constructor(canvas, ctx) {
+  constructor(canvas, ctx, worldWidth, worldHeight) {
     this.canvas = canvas;
     this.ctx = ctx;
+    this.worldHeight = worldHeight;
     
-    // UFO properties
-    this.x = canvas.width / 2;
+    // UFO properties (world coordinates)
+    this.x = worldWidth / 2;
     this.y = -200; // Start above screen
     this.targetY = 600; // Hover position above van
     // The source PNG is 400 x 220 (aspect ratio ~1.818). Match that aspect when
@@ -207,7 +208,7 @@ export class CanvasUFO {
   // Called by ufo.js after the takeover screen has finished
   restoreVan() {
     if (this.targetVan) {
-      this.targetVan.y = this._vanOriginalY ?? this.canvas.height;
+      this.targetVan.y = this._vanOriginalY ?? this.worldHeight;
       this.targetVan.rotation = 0;
       this.targetVan.bounceOffset = 0;
       this.targetVan.bumpTime = 0;
