@@ -1,6 +1,7 @@
 // Tooltip.js - Consolidated tooltip logic for all supporter types
 import { TOOLTIP_CONFIG, CANVAS_CONFIG, CONFIG } from '../config/constants.js';
 import { appContext } from '../config/appContext.js';
+import { icon } from './icons.js';
 
 // State
 let pinnedSupporter = null;
@@ -66,35 +67,23 @@ const getSocialUrl = (handle, platform) => {
 };
 
 
-const getSocialIcon = (platform) => {
-  if (!platform) return '<i class="social-icon fas fa-link"></i>';
-
-  switch (platform.toLowerCase()) {
-    case 'instagram':
-      return '<i class="social-icon fab fa-instagram"></i>';
-    case 'x':
-    case 'twitter':
-      return '<i class="social-icon fab fa-x-twitter"></i>';
-    case 'tiktok':
-      return '<i class="social-icon fab fa-tiktok"></i>';
-    case 'youtube':
-      return '<i class="social-icon fab fa-youtube"></i>';
-    case 'facebook':
-      return '<i class="social-icon fab fa-facebook-f"></i>';
-    case 'bluesky':
-      return '<i class="social-icon fas fa-cloud"></i>';
-    case 'snapchat':
-      return '<i class="social-icon fab fa-snapchat-ghost"></i>';
-    case 'linkedin':
-      return '<i class="social-icon fab fa-linkedin-in"></i>';
-    case 'twitch':
-      return '<i class="social-icon fab fa-twitch"></i>';
-    case 'discord':
-      return '<i class="social-icon fab fa-discord"></i>';
-    default:
-      return '<i class="social-icon fas fa-link"></i>';
-  }
+// Platform -> icon name in icons.js (Bluesky uses a cloud, unknown platforms a link)
+const SOCIAL_ICONS = {
+  instagram: 'instagram',
+  x: 'x-twitter',
+  twitter: 'x-twitter',
+  tiktok: 'tiktok',
+  youtube: 'youtube',
+  facebook: 'facebook',
+  bluesky: 'cloud',
+  snapchat: 'snapchat',
+  linkedin: 'linkedin',
+  twitch: 'twitch',
+  discord: 'discord',
 };
+
+const getSocialIcon = (platform) =>
+  icon(SOCIAL_ICONS[platform?.toLowerCase()] || 'link', 'social-icon');
 
 // Create tooltip content based on supporter type
 const createTooltipContent = (supporter, includeCloseButton = false) => {
@@ -122,7 +111,7 @@ const createTooltipContent = (supporter, includeCloseButton = false) => {
       .replace(/\/$/, '');
     tooltipContent += `
       <br><br>
-      <i class="social-icon fas fa-link"></i> <a href="${websiteUrl}" target="_blank" rel="noopener noreferrer" class="social-link">${escapeHtml(displayUrl)}</a>
+      ${icon('link', 'social-icon')} <a href="${websiteUrl}" target="_blank" rel="noopener noreferrer" class="social-link">${escapeHtml(displayUrl)}</a>
     `;
   }
 

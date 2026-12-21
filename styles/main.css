@@ -550,13 +550,16 @@ canvas {
   box-shadow: 0 0 18px rgba(255, 240, 200, 0.4);
 }
 
+/* Inline SVG icons (scripts/ui/icons.js): sized like text, colored by currentColor */
+.icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
 /* Social media icons */
-#tooltip .fab,
-#tooltip .fas {
+#tooltip .social-icon {
   margin-right: 8px;
-  color: #4a90e2;
-  width: 16px;
-  text-align: center;
 }
 
 /* Close button */

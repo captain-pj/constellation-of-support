@@ -1,17 +1,15 @@
 /**
- * Logger — gated by CONFIG.DEBUG so log/warn can be turned off for production.
- * Import and use instead of console.*; error() always forwards to console.error.
+ * Logger — log/warn only print on a local dev server, so visitors to the live
+ * site don't pay for debug output. error() always reaches the console.
  */
-import { CONFIG } from '../config/constants.js';
-
-const debug = () => CONFIG.DEBUG === true;
+const isLocalDev = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
 export const log = (...args) => {
-  if (debug()) console.log(...args);
+  if (isLocalDev) console.log(...args);
 };
 
 export const warn = (...args) => {
-  if (debug()) console.warn(...args);
+  if (isLocalDev) console.warn(...args);
 };
 
 export const error = (...args) => {

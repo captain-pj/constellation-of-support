@@ -70,10 +70,7 @@ export const CONFIG = {
     MAX_FPS: 60,
     BATCH_SIZE: 100,       // number of elements to process per frame
     DEBOUNCE_DELAY: 16     // ms for input debouncing
-  },
-
-  // Debug: set false for production to quiet log/warn (errors still fire)
-  DEBUG: true
+  }
 };
 
 // Individual exports for specific use cases

@@ -4,8 +4,8 @@
   "description": "Constellation of Support for Alienation, an independent film about UFOs, road trips, and alienation. Directed by Courtney Hoskins.",
   "main": "index.html",
   "scripts": {
-    "start": "npx serve . -l 3000",
-    "dev": "npx serve . -l 3000"
+    "build": "esbuild scripts/main.js --bundle --minify --format=esm --target=es2020 --sourcemap --outfile=dist/app.js",
+    "dev": "esbuild scripts/main.js --bundle --format=esm --sourcemap --outfile=dist/app.js --watch --servedir=. --serve=3000"
   },
   "keywords": [
     "starfield",
@@ -32,5 +32,8 @@
     "canvas"
   ],
   "author": "Courtney Hoskins",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
 }
