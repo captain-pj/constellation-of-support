@@ -7,18 +7,36 @@ let pinnedSupporter = null;
 // DOM
 const tooltip = document.getElementById('tooltip');
 
+// Security: tooltip HTML is built from supporter-submitted form data, so every
+// value inserted into it must be escaped (text) or validated (URLs).
 const escapeHtml = (str) => {
   if (str == null || str === '') return '';
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+};
+
+// Only allow http(s) links (blocks javascript:, data:, etc.). Returns an
+// attribute-safe string, or null if the URL isn't allowed.
+const safeUrl = (url) => {
+  if (!url) return null;
+  try {
+    const parsed = new URL(String(url).trim());
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    return escapeHtml(parsed.href);
+  } catch {
+    return null;
+  }
 };
 
 // Social media utility functions
 const getSocialUrl = (handle, platform) => {
   if (!handle || !platform) return null;
 
-  const cleanHandle = handle.replace('@', '');
+  const cleanHandle = encodeURIComponent(handle.replace('@', '').trim());
 
   switch (platform.toLowerCase()) {
     case 'instagram':
@@ -81,25 +99,30 @@ const getSocialIcon = (platform) => {
 // Create tooltip content based on supporter type
 const createTooltipContent = (supporter, includeCloseButton = false) => {
   let tooltipContent = `
-    <strong class="supporter-name">${supporter.backer.tier === 'comet' ? 'Comet' : ''} ${supporter.backer?.name || 'Unknown'}</strong>
-    <p class="supporter-tier">${supporter.backer.tier || 'star'}</p>
+    <strong class="supporter-name">${supporter.backer.tier === 'comet' ? 'Comet' : ''} ${escapeHtml(supporter.backer?.name || 'Unknown')}</strong>
+    <p class="supporter-tier">${escapeHtml(supporter.backer.tier || 'star')}</p>
   `;
 
   // Add social media link with icon — or, if the backer didn't share socials
   // but did share a website (link_url), fall back to showing that.
+  const websiteUrl = safeUrl(supporter.backer?.link_url);
   if (supporter.backer?.socialhandle && supporter.backer?.socialplatform) {
     const socialIcon = getSocialIcon(supporter.backer.socialplatform);
+    const socialUrl = safeUrl(getSocialUrl(supporter.backer.socialhandle, supporter.backer.socialplatform));
+    const handle = escapeHtml(supporter.backer.socialhandle);
     tooltipContent += `
       <br><br>
-      ${socialIcon} <a href="${getSocialUrl(supporter.backer.socialhandle, supporter.backer.socialplatform)}" target="_blank" rel="noopener noreferrer" class="social-link">${supporter.backer.socialhandle}</a>
+      ${socialIcon} ${socialUrl
+        ? `<a href="${socialUrl}" target="_blank" rel="noopener noreferrer" class="social-link">${handle}</a>`
+        : `<span class="social-link">${handle}</span>`}
     `;
-  } else if (supporter.backer?.link_url) {
+  } else if (websiteUrl) {
     const displayUrl = supporter.backer.link_url
       .replace(/^https?:\/\//, '')
       .replace(/\/$/, '');
     tooltipContent += `
       <br><br>
-      <i class="social-icon fas fa-link"></i> <a href="${supporter.backer.link_url}" target="_blank" rel="noopener noreferrer" class="social-link">${escapeHtml(displayUrl)}</a>
+      <i class="social-icon fas fa-link"></i> <a href="${websiteUrl}" target="_blank" rel="noopener noreferrer" class="social-link">${escapeHtml(displayUrl)}</a>
     `;
   }
 
@@ -107,20 +130,20 @@ const createTooltipContent = (supporter, includeCloseButton = false) => {
   if (supporter.nebulaData) {
     tooltipContent += `
       <br><br>
-      <strong class="object-name">${supporter.nebulaData.name}</strong><br>
-      <p class="object-description">${supporter.nebulaData.description.substring(0, 200)}...</p><br>
-      <a href="${supporter.nebulaData.page_url}" target="_blank" rel="noopener noreferrer" class="nebula-link">View on NASA/ESA →</a>
+      <strong class="object-name">${escapeHtml(supporter.nebulaData.name)}</strong><br>
+      <p class="object-description">${escapeHtml(supporter.nebulaData.description.substring(0, 200))}...</p><br>
+      ${safeUrl(supporter.nebulaData.page_url) ? `<a href="${safeUrl(supporter.nebulaData.page_url)}" target="_blank" rel="noopener noreferrer" class="nebula-link">View on NASA/ESA →</a>` : ''}
     `;
   }
 
   // Add galaxy-specific information
   if (supporter.galaxyData) {
     const description = supporter.galaxyData.description || 'A beautiful galaxy in the cosmos.';
-    const pageUrl = supporter.galaxyData.link || 'https://www.nasa.gov';
+    const pageUrl = safeUrl(supporter.galaxyData.link) || 'https://www.nasa.gov';
     tooltipContent += `
       <br><br>
-      <strong class="object-name">${supporter.galaxyData.name}</strong><br>
-      <p class="object-description">${description.substring(0, 200)}...</p><br>
+      <strong class="object-name">${escapeHtml(supporter.galaxyData.name)}</strong><br>
+      <p class="object-description">${escapeHtml(description.substring(0, 200))}...</p><br>
       <a href="${pageUrl}" target="_blank" rel="noopener noreferrer" class="galaxy-link">View on NASA/ESA →</a>
     `;
   }
@@ -129,7 +152,7 @@ const createTooltipContent = (supporter, includeCloseButton = false) => {
   // and an optional legacy/dedication message. Persistent post-burst display is a
   // separate follow-up — for now we surface the upload here in the tooltip.
   if (supporter.backer?.tier === 'supernova') {
-    const artUrl = supporter.backer.art_url;
+    const artUrl = safeUrl(supporter.backer.art_url);
     if (artUrl) {
       // Try to render images inline; for non-image media (audio/video) link out.
       const isImage = /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(artUrl);
@@ -145,11 +168,11 @@ const createTooltipContent = (supporter, includeCloseButton = false) => {
 
   // Add comet-specific information: road-trip map link with the current stop name
   if (supporter.cometData) {
-    const mapUrl = supporter.cometData.map_url;
+    const mapUrl = safeUrl(supporter.cometData.map_url);
     const stopName = supporter.cometData.road_trip_stop || 'a stop on the road';
     tooltipContent += `
       <br><br>
-      <p>Comets are travelers on a road trip through the cosmos. Here's where ${supporter.backer?.name} will meet Ash on her journey:</p>
+      <p>Comets are travelers on a road trip through the cosmos. Here's where ${escapeHtml(supporter.backer?.name)} will meet Ash on her journey:</p>
       ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="comet-link">Where Ash is now: ${escapeHtml(stopName)} →</a>` : `<p class="comet-link">Where Ash is now: ${escapeHtml(stopName)}</p>`}
     `;
   }
