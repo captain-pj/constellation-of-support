@@ -51,6 +51,19 @@ body.iframe-embed #canvas-wrapper {
   touch-action: none; /* Let TouchHandler.js manage all gestures (standalone mode) */
 }
 
+/* Mouse users can click and drag the sky (MouseDragHandler.js) */
+@media (hover: hover) and (pointer: fine) {
+  #canvas-wrapper {
+    cursor: grab;
+  }
+}
+
+body.is-dragging,
+body.is-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
 /* Canvases are viewport-sized windows onto the world: fixed in place while the
    wrapper scrolls, and redrawn each frame at the current scroll offset. */
 canvas {

@@ -137,6 +137,7 @@
         backgroundStarLayers,
       } from './scripts/scene/BackgroundStars.js';
       import { TouchHandler } from './scripts/utils/TouchHandler.js';
+      import { MouseDragHandler } from './scripts/utils/MouseDragHandler.js';
       import {
         drawDesert,
         updateDesertScroll,
@@ -401,6 +402,9 @@
             appContext.touchHandler = touchHandler;
             log('📱 Touch handler initialized');
           }
+
+          // Click-and-drag panning for mouse users (filters to pointerType 'mouse')
+          new MouseDragHandler(wrapper);
 
           log('✅ Scene initialized successfully!');
           return Promise.resolve();
