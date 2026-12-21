@@ -45,9 +45,9 @@ const getSocialUrl = (handle, platform) => {
     case 'twitter':
       return `https://x.com/${cleanHandle}`;
     case 'tiktok':
-      return `https://tiktok.com/${cleanHandle}`;
+      return `https://tiktok.com/@${cleanHandle}`; // TikTok profile URLs need the @
     case 'youtube':
-      return `https://youtube.com/${cleanHandle}`;
+      return `https://youtube.com/@${cleanHandle}`; // so do YouTube handle URLs
     case 'facebook':
       return `https://facebook.com/${cleanHandle}`;
     case 'bluesky':
