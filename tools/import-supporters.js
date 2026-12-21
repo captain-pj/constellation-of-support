@@ -175,10 +175,19 @@ function buildBackerFields(row) {
   if (row.wish)         backer.wish         = row.wish;
   if (row.mapUrl)       backer.map_url      = normalizeUrl(row.mapUrl);
   if (row.linkUrl)      backer.link_url     = normalizeUrl(row.linkUrl);
-  if (row.photoUrl)     backer.photo_url    = row.photoUrl; // Tally-hosted URL, do not re-normalize
+  // photo_url is intentionally NOT written: supporters.json is public, and Tally
+  // upload links carry private access tokens. Photos stay in the Tally export.
   if (row.videoName)    backer.video_name   = row.videoName.trim();
   if (row.transmission) backer.transmission = row.transmission;
-  if (row.artUrl)       backer.art_url      = row.artUrl;   // supernova art upload
+  if (row.artUrl) {
+    if (/tally\.so\/private/.test(row.artUrl)) {
+      // Private Tally links expose an access token. Download the art into
+      // assets/ and point art_url there instead of publishing the link.
+      console.warn(`⚠️  ${row.name}: art_url is a private Tally link; skipped. Self-host it in assets/.`);
+    } else {
+      backer.art_url = row.artUrl; // supernova art upload
+    }
+  }
   return backer;
 }
 
