@@ -113,8 +113,6 @@ canvas {
   box-shadow: none !important;
 }
 
-/* Remove this conflicting rule - now handled by universal scaling below */
-
 /* Star-specific styling and animations */
 .supporter-dot.star {
   border-radius: 0 !important;
@@ -151,84 +149,6 @@ canvas {
 .supporter-dot.star.pinned {
   transform: translate(-50%, -50%) scale(var(--pinned-scale-stars, 3)) !important;
   transition: transform 0.2s ease;
-}
-
-/* UFO animations */
-@keyframes ufoLights {
-  0% { opacity: 0.3; }
-  100% { opacity: 1; }
-}
-
-@keyframes tractorBeamPulse {
-  0%, 100% { opacity: 0.4; transform: scaleX(1); }
-  25% { opacity: 0.8; transform: scaleX(1.1); }
-  50% { opacity: 1; transform: scaleX(1.2); }
-  75% { opacity: 0.8; transform: scaleX(1.1); }
-}
-
-/* UFO abduction sequence elements */
-#abduction-ufo {
-  position: fixed;
-  width: 80px;
-  height: 40px;
-  background: linear-gradient(ellipse, #666 0%, #333 50%, #666 100%);
-  border-radius: 50%;
-  border: 2px solid #999;
-  box-shadow: 0 0 20px #00ff00, inset 0 5px 10px rgba(255,255,255,0.3);
-  z-index: 1000;
-  left: 50%;
-  top: -100px;
-  transform: translateX(-50%);
-  transition: all 0.3s ease;
-}
-
-.abduction-light {
-  position: absolute;
-  bottom: -5px;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-}
-
-.abduction-light--red {
-  left: 15%;
-  background: #ff0000;
-  box-shadow: 0 0 8px #ff0000;
-  animation: ufoLights 1s infinite alternate;
-}
-
-.abduction-light--green {
-  left: 50%;
-  transform: translateX(-50%);
-  background: #00ff00;
-  box-shadow: 0 0 8px #00ff00;
-  animation: ufoLights 1s infinite alternate 0.3s;
-}
-
-.abduction-light--blue {
-  right: 15%;
-  background: #0000ff;
-  box-shadow: 0 0 8px #0000ff;
-  animation: ufoLights 1s infinite alternate 0.6s;
-}
-
-.tractor-beam {
-  position: fixed;
-  z-index: 998;
-  animation: tractorBeamPulse 0.5s infinite;
-  pointer-events: none;
-}
-
-/* Abduction van (DOM overlay for lift animation) */
-.abduction-van {
-  position: fixed;
-  width: 100px;
-  height: 60px;
-  background: #4a4a4a;
-  border-radius: 10px;
-  z-index: 999;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 10px rgba(0,0,0,0.3);
 }
 
 /* DOM UFO tier — SVG illustration */
@@ -301,13 +221,6 @@ canvas {
   gap: 10px;
 }
 
-/* Removed navigation logo styles - no longer needed */
-
-/* Removed lens flare effects - no longer needed without navigation */
-
-/* Removed full-flare - no longer needed */
-
-/* Search styles moved to #fixed-search */
 
 .search-toggle {
   background: rgba(0, 0, 0, 0.7);
@@ -557,10 +470,6 @@ canvas {
   vertical-align: -0.125em;
 }
 
-/* Social media icons */
-#tooltip .social-icon {
-  margin-right: 8px;
-}
 
 /* Close button */
 .close-btn {
@@ -626,15 +535,14 @@ canvas {
   margin: 8px 0;
 }
 
+/* Social media icons (inline SVG from scripts/ui/icons.js) */
 #tooltip .social-icon {
-  font-size: 18px;
-  line-height: 1;
+  width: 16px;
+  height: 18px;
+  margin-right: 8px;
   flex-shrink: 0;
-  display: inline-block;
   vertical-align: middle;
   color: #9bb0ff;
-  width: 16px;
-  text-align: center;
 }
 
 /* Full-screen supporter takeover */

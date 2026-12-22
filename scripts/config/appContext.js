@@ -1,11 +1,11 @@
 /**
- * App context — shared refs used across modules instead of window.*
- * Modules import this and read/write properties. No globals required.
+ * App context — shared references between modules that would otherwise import
+ * each other in a circle. Modules import this object and read/write properties.
  *
- * Set by index: vanInstance, canvasUFO, supporterTakeover, testAbduction
- * Set by supporters: supporterElements, updatePinnedSupporterState, resetNovaAnimation, playNovaAnimation, closeTooltip
- * Set by Tooltip: closeTooltip (and uses supporterElements, updatePinnedSupporterState, resetNovaAnimation)
- * Set by nova: novaBlinkingData, startNovaBlinking, initializeNovaBlinking
- * Set by Search: search (optional, for debugging)
+ * Set in main.js:       vanInstance, canvasUFO, supporterTakeover
+ * Set in supporters.js: supporterElements, updatePinnedSupporterState,
+ *                       resetNovaAnimation, freezeNovaAnimation, playSpriteAnimation
+ * Set in Tooltip.js:    closeTooltip
+ * Set in tiers/nova.js: novaBlinkingData, startNovaBlinking
  */
 export const appContext = {};

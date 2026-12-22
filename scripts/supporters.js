@@ -11,7 +11,7 @@ import Tooltip from './ui/Tooltip.js';
 import { CONFIG } from './config/constants.js';
 import { appContext } from './config/appContext.js';
 import { log, error } from './utils/logger.js';
-import { calculateSpritePosition, NOVA_SPRITE, SUPERNOVA_SPRITE } from './utils/SpriteAnimation.js';
+import { calculateSpritePosition, NOVA_SPRITE } from './utils/SpriteAnimation.js';
 
 // Database Manager - consolidates all database loading
 const DatabaseManager = {
@@ -65,8 +65,6 @@ const DatabaseManager = {
 
 // Enhanced supporter data structure
 let enhancedSupporters = [];
-
-// Comet movement system now handled by comet.js
 
 // Merge supporter data with nebula database info
 const enhanceSupporterData = (supporters) => {
@@ -298,10 +296,7 @@ const resetNovaAnimation = (element) => resetSpriteAnimation(element, NOVA_SPRIT
 // Expose via appContext for Tooltip and nova/supernova integration
 appContext.resetNovaAnimation = resetNovaAnimation;
 appContext.freezeNovaAnimation = freezeNovaAnimation;
-appContext.playNovaAnimation = playNovaAnimation;
 appContext.playSpriteAnimation = playSpriteAnimation;
-appContext.freezeSpriteAnimation = freezeSpriteAnimation;
-appContext.resetSpriteAnimation = resetSpriteAnimation;
 
 // Detect touch-capable devices
 const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
@@ -500,7 +495,7 @@ const createSupporterElements = () => {
   });
 };
 
-// No longer need to update positions - they stay fixed relative to canvas
+// Supporters are fixed in the world; only a pinned tooltip needs to follow its supporter
 export const renderSupportersAsHTML = () => {
   // Only update tooltip position if there's a pinned supporter
   if (pinnedSupporter) {
@@ -516,9 +511,6 @@ const updateTooltipPosition = (element) => {
   Tooltip.updateTooltipPosition(element);
 };
 
-// Get pinned supporter (for compatibility)
-export const getPinnedSupporter = () => pinnedSupporter;
-
 // Function to update pinned supporter state (called from Tooltip module)
 export const updatePinnedSupporterState = (newPinnedSupporter) => {
   pinnedSupporter = newPinnedSupporter;
@@ -528,12 +520,11 @@ export const updatePinnedSupporterState = (newPinnedSupporter) => {
 // Expose via appContext for Tooltip
 appContext.updatePinnedSupporterState = updatePinnedSupporterState;
 
-// Comet movement now handled by comet.js
+// Called every frame: move comets and UFOs (logic lives in tiers/comet.js and tiers/ufo.js)
 export const updateCometPositions = () => {
   cometMovement.update(supporterElements, pinnedSupporter, updateTooltipPosition);
 };
 
-// UFO movement now handled by ufo.js
 export const updateUFOPositions = () => {
   ufoMovement.update(supporterElements, pinnedSupporter);
 };

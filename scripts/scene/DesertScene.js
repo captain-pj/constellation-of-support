@@ -32,10 +32,6 @@ desertImages.forEach((layer) => {
   layer.img.src = layer.src;
 });
 
-export function allDesertImagesLoaded() {
-  return desertLoaded === desertImages.length;
-}
-
 let desertScroll = 0;
 
 export const drawDesert = (ctx, width, height) => {
@@ -53,8 +49,4 @@ export const drawDesert = (ctx, width, height) => {
 
 export function updateDesertScroll(amount = 1) {
   desertScroll += amount;
-}
-
-export function getDesertScroll() {
-  return desertScroll;
 }

@@ -6,15 +6,11 @@ import { calculateBackgroundSize, calculateSpritePosition, SUPERNOVA_SPRITE } fr
 import {
   createBreathingMap,
   initializeBreathing,
-  startBreathingLoop,
   createSpriteGlowFunctions
 } from './nova.js';
 
 // ── Supernova breathing data (registered in shared loop with nova) ───
 const supernovaBlinkingData = createBreathingMap();
-
-// Expose for supporters.js resetSpriteAnimation
-appContext.supernovaBlinkingData = supernovaBlinkingData;
 
 export const supernovaTier = {
   name: 'supernova',

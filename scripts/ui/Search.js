@@ -1,5 +1,4 @@
 // Search functionality for finding supporters
-import { appContext } from '../config/appContext.js';
 import { log, warn } from '../utils/logger.js';
 
 class Search {
@@ -207,69 +206,9 @@ class Search {
     log(`🎯 Search: Centered on ${supporter.backer?.name || supporter.id}`);
   }
 
-  showAllMatches(matches) {
-    if (matches.length === 0) return;
-
-    // Get all element positions
-    const positions = matches.map(supporter => {
-      const element = this.supporterElements.get(supporter.id);
-      if (!element) return null;
-      
-      const rect = element.getBoundingClientRect();
-      return {
-        x: rect.left + rect.width / 2 + window.scrollX,
-        y: rect.top + rect.height / 2 + window.scrollY,
-        supporter
-      };
-    }).filter(pos => pos !== null);
-
-    if (positions.length === 0) return;
-
-    // Calculate bounding box of all matches
-    const minX = Math.min(...positions.map(p => p.x));
-    const maxX = Math.max(...positions.map(p => p.x));
-    const minY = Math.min(...positions.map(p => p.y));
-    const maxY = Math.max(...positions.map(p => p.y));
-
-    // Calculate center point
-    const centerX = (minX + maxX) / 2;
-    const centerY = (minY + maxY) / 2;
-
-    // Calculate required zoom to fit all matches (with some padding)
-    const width = maxX - minX + 400; // Add padding
-    const height = maxY - minY + 400; // Add padding
-    const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
-
-    // For now, just center on the middle point
-    // TODO: Could add zoom functionality later
-    const targetScrollX = centerX - viewportWidth / 2;
-    const targetScrollY = centerY - viewportHeight / 2;
-
-    // Smooth scroll to show all matches
-    window.scrollTo({
-      left: Math.max(0, targetScrollX),
-      top: Math.max(0, targetScrollY),
-      behavior: 'smooth'
-    });
-
-    log(`🎯 Search: Showing ${matches.length} matches in view (center: ${Math.round(centerX)}, ${Math.round(centerY)})`);
-  }
-
-  // Public method to search programmatically
-  search(query) {
-    if (!this.isSearchOpen) {
-      this.toggleSearch();
-    }
-    this.searchInput.value = query;
-    this.handleSearch(query);
-  }
 }
 
 // Create and export singleton instance
 const searchInstance = new Search();
-
-// Expose via appContext for debugging (e.g. appContext.search)
-appContext.search = searchInstance;
 
 export default searchInstance;

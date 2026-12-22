@@ -1,5 +1,6 @@
-// TouchHandler.js — Mobile touch panning with momentum + pinch-to-zoom
+// TouchHandler.js — Mobile touch panning with momentum.
 // Only initialized on touch devices. Scrolls canvas-wrapper via touch gestures.
+// Two-finger gestures are blocked: browser pinch-zoom breaks tooltip positioning.
 
 import { log } from './logger.js';
 
@@ -10,8 +11,8 @@ export class TouchHandler {
   constructor(wrapper) {
     this.wrapper = wrapper;
 
-    // In an iframe, let the browser handle scrolling natively (touch-action: manipulation).
-    // We only keep pinch-zoom and supporter-tap handling; skip custom panning/momentum.
+    // In an iframe, let the browser handle scrolling natively (touch-action: manipulation)
+    // and skip custom panning/momentum.
     this.isInIframe = window.self !== window.top;
 
     // ── Pan state ──
@@ -24,21 +25,6 @@ export class TouchHandler {
     this.velocityY = 0;
     this.lastMoveTime = 0;
     this.momentumId = null;
-
-    // ── Pinch-zoom state ──
-    this.isPinching = false;
-    this.initialPinchDistance = 0;
-    this.initialScale = 1;
-    this.currentScale = 1;
-    this.minScale = 0.3;
-    this.maxScale = 3.0;
-
-    // The zoom target — the inner content (both canvases + overlay)
-    this.zoomTargets = [
-      wrapper.querySelector('#starCanvas'),
-      wrapper.querySelector('#topCanvas'),
-      wrapper.querySelector('#supporters-overlay')
-    ].filter(Boolean);
 
     // Momentum physics
     this.friction = 0.95;
@@ -66,8 +52,7 @@ export class TouchHandler {
     }
 
     if (e.touches.length === 2) {
-      // Pinch-zoom disabled — it breaks tooltip positioning and isn't needed.
-      // Just prevent default to stop the browser's native pinch-zoom.
+      // Block the browser's native pinch-zoom (it breaks tooltip positioning)
       e.preventDefault();
       return;
     } else if (e.touches.length === 1) {
@@ -108,7 +93,7 @@ export class TouchHandler {
     const deltaX = this.lastX - x; // Inverted: drag left → scroll right
     const deltaY = this.lastY - y;
 
-    // Apply scroll (accounting for zoom scale)
+    // Apply scroll
     this.wrapper.scrollLeft += deltaX;
     this.wrapper.scrollTop += deltaY;
 
@@ -128,11 +113,6 @@ export class TouchHandler {
 
   // ── Touch end ────────────────────────────────────────────────────────
   _onTouchEnd(e) {
-    if (this.isPinching && e.touches.length < 2) {
-      this.isPinching = false;
-      return;
-    }
-
     if (!this.isPanning) return;
     this.isPanning = false;
 
@@ -166,69 +146,5 @@ export class TouchHandler {
     };
 
     this.momentumId = requestAnimationFrame(animate);
-  }
-
-  // ── Pinch-to-zoom ───────────────────────────────────────────────────
-  _startPinch(e) {
-    this.isPanning = false; // Cancel any pan
-    this.isPinching = true;
-    this.initialPinchDistance = this._getPinchDistance(e);
-    this.initialScale = this.currentScale;
-
-    // Record the pinch midpoint in wrapper-scroll coordinates
-    const mid = this._getPinchMidpoint(e);
-    this._pinchMidX = mid.x + this.wrapper.scrollLeft;
-    this._pinchMidY = mid.y + this.wrapper.scrollTop;
-  }
-
-  _updatePinch(e) {
-    const dist = this._getPinchDistance(e);
-    const scaleRatio = dist / this.initialPinchDistance;
-    let newScale = this.initialScale * scaleRatio;
-
-    // Clamp
-    newScale = Math.max(this.minScale, Math.min(this.maxScale, newScale));
-
-    if (newScale === this.currentScale) return;
-
-    const prevScale = this.currentScale;
-    this.currentScale = newScale;
-
-    // Apply CSS transform to zoom targets
-    this.zoomTargets.forEach((el) => {
-      el.style.transformOrigin = '0 0';
-      el.style.transform = `scale(${this.currentScale})`;
-    });
-
-    // Adjust scroll so the pinch midpoint stays stable
-    const scaleDelta = this.currentScale / prevScale;
-    const mid = this._getPinchMidpoint(e);
-    const viewX = mid.x;
-    const viewY = mid.y;
-
-    this.wrapper.scrollLeft = (this.wrapper.scrollLeft + viewX) * scaleDelta - viewX;
-    this.wrapper.scrollTop = (this.wrapper.scrollTop + viewY) * scaleDelta - viewY;
-  }
-
-  _getPinchDistance(e) {
-    const dx = e.touches[0].clientX - e.touches[1].clientX;
-    const dy = e.touches[0].clientY - e.touches[1].clientY;
-    return Math.sqrt(dx * dx + dy * dy);
-  }
-
-  _getPinchMidpoint(e) {
-    return {
-      x: (e.touches[0].clientX + e.touches[1].clientX) / 2,
-      y: (e.touches[0].clientY + e.touches[1].clientY) / 2
-    };
-  }
-
-  /** Reset zoom to 1:1 */
-  resetZoom() {
-    this.currentScale = 1;
-    this.zoomTargets.forEach((el) => {
-      el.style.transform = '';
-      el.style.transformOrigin = '';
-    });
   }
 }

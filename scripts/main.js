@@ -99,25 +99,10 @@ van.start(); // Start the van
 // Initialize canvas UFO on the top canvas (above supporters)
 const canvasUFO = new CanvasUFO(topCanvas, topCtx, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-// Expose instances for UFO abduction, takeover, and testing
+// Shared instances for the UFO abduction and supporter takeover
 appContext.vanInstance = van;
 appContext.canvasUFO = canvasUFO;
 appContext.supporterTakeover = supporterTakeover;
-appContext.testAbduction = async () => {
-  if (
-    appContext.canvasUFO &&
-    appContext.vanInstance &&
-    !appContext.canvasUFO.isAbducting
-  ) {
-    log('🛸 Testing canvas UFO abduction sequence');
-    await appContext.canvasUFO.startAbduction(appContext.vanInstance);
-    log('🛸 Test abduction complete');
-  } else {
-    log(
-      '🛸 Abduction not available (already in progress or components not ready)'
-    );
-  }
-};
 
 // ── Background stars: drawn to the offscreen canvas at ~10fps for twinkle,
 // and immediately whenever the view scrolls so they never lag behind. ──
@@ -272,8 +257,7 @@ async function init() {
 
     // Initialize touch handling on mobile/touch devices
     if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
-      const touchHandler = new TouchHandler(wrapper);
-      appContext.touchHandler = touchHandler;
+      new TouchHandler(wrapper);
       log('📱 Touch handler initialized');
     }
 

@@ -11,35 +11,6 @@ let lastUpdateTime = Date.now(); // Initialize to current time
 const COMET_Y_MIN = 170; // Below navbar so comets stay clickable/hoverable
 const COMET_Y_MAX = CONFIG.CANVAS.DESERT_START_Y - 200; // 200px above desert floor (1600px)
 
-// Helper function to convert hex color to hue rotation for CSS filters
-function getHueRotationFromColor(hexColor) {
-  // Remove # if present
-  const hex = hexColor.replace('#', '');
-  
-  // Convert hex to RGB
-  const r = parseInt(hex.substr(0, 2), 16) / 255;
-  const g = parseInt(hex.substr(2, 2), 16) / 255;
-  const b = parseInt(hex.substr(4, 2), 16) / 255;
-  
-  // Convert RGB to HSL to get hue
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  let h = 0;
-  
-  if (max !== min) {
-    const d = max - min;
-    switch (max) {
-      case r: h = (g - b) / d + (g < b ? 6 : 0); break;
-      case g: h = (b - r) / d + 2; break;
-      case b: h = (r - g) / d + 4; break;
-    }
-    h /= 6;
-  }
-  
-  // Convert to degrees
-  return Math.round(h * 360);
-}
-
 // Update individual comet positions
 export const updateCometPositions = (supporterElements, pinnedSupporter, updateTooltipPosition) => {
   const currentTime = Date.now();
@@ -123,7 +94,7 @@ export const updateCometPositions = (supporterElements, pinnedSupporter, updateT
 };
 
 // Initialize individual comet movement with more randomness
-export const initializeCometMovement = (supporter, element, startY) => {
+const initializeCometMovement = (supporter, element, startY) => {
   // Generate multiple random seeds for more variation
   const seed1 = supporter.id.toString().split('').reduce((a, b) => a + b.charCodeAt(0), 0);
   const seed2 = supporter.x * 37 + startY * 73; // Position-based seed

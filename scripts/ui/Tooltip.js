@@ -1,5 +1,5 @@
 // Tooltip.js - Consolidated tooltip logic for all supporter types
-import { TOOLTIP_CONFIG, CANVAS_CONFIG, CONFIG } from '../config/constants.js';
+import { TOOLTIP_CONFIG, CANVAS_CONFIG } from '../config/constants.js';
 import { appContext } from '../config/appContext.js';
 import { icon } from './icons.js';
 

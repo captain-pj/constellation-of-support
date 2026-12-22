@@ -42,7 +42,7 @@ export const initializeBreathing = (dataMap, element, supporter) => {
 /**
  * Start the shared breathing RAF loop (idempotent — safe to call multiple times).
  */
-export const startBreathingLoop = () => {
+const startBreathingLoop = () => {
   if (breathingLoop) return;
 
   const animate = () => {
@@ -136,6 +136,5 @@ export const novaTier = {
 };
 
 // ── Expose via appContext for supporters.js and Tooltip ──────────────
-appContext.initializeNovaBlinking = (element, supporter) => initializeBreathing(novaBlinkingData, element, supporter);
 appContext.startNovaBlinking = startBreathingLoop;
 appContext.novaBlinkingData = novaBlinkingData;
