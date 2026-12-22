@@ -1,25 +1,19 @@
-// SpriteAnimation.js — Everything sprite-based tiers (nova, supernova) share:
+// SpriteAnimation.js — Everything sprite-based tiers (currently the supernova) share:
 // frame math, rendering, the click animation, reset, glow, and the "breathing"
 // pulse. Tiers call renderSpriteTier() once; supporters.js and Tooltip.js call
 // playSprite() / resetSprite() without needing to know which tier it is.
 
-export const NOVA_SPRITE = {
+// 24-frame explosion sheet
+export const SUPERNOVA_SPRITE = {
   image: './assets/images/novae/nova_plum.png',
   frameWidth: 462,
   frameHeight: 299,
   framesPerRow: 4,
   totalFrames: 24,
-  zoomFactor: 1.5,
-  frameDuration: 50, // ms per frame
+  zoomFactor: 2.0,   // zoomed in for drama
+  frameDuration: 60, // ms per frame
   sheetWidth: 1851,
   sheetHeight: 1794
-};
-
-// Uses the nova sheet until dedicated supernova artwork exists
-export const SUPERNOVA_SPRITE = {
-  ...NOVA_SPRITE,
-  zoomFactor: 2.0,   // more zoomed in for dramatic effect
-  frameDuration: 60  // slightly slower for weight
 };
 
 /**
@@ -90,7 +84,7 @@ const phaseFor = (supporter) => {
 /**
  * Style an element as a round window onto a sprite sheet, register it for
  * breathing, and give it activateGlow/deactivateGlow.
- * @param {object} opts.sprite     - sprite config (NOVA_SPRITE, SUPERNOVA_SPRITE)
+ * @param {object} opts.sprite     - sprite config (e.g. SUPERNOVA_SPRITE)
  * @param {number} opts.size       - element width/height in px
  * @param {string} opts.glowShadow - box-shadow used while hovered/pinned
  */

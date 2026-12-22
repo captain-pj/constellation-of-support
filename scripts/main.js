@@ -18,6 +18,7 @@ import {
 } from './scene/DesertScene.js';
 import { Van } from './objects/van.js';
 import { CanvasUFO } from './objects/CanvasUFO.js';
+import { drawNovaSystems } from './scene/NovaSystems.js';
 import {
   loadSupporters,
   renderSupportersAsHTML,
@@ -192,6 +193,9 @@ function animate() {
   // Shift into world coordinates for the desert, van and UFO
   ctx.setTransform(1, 0, 0, 1, -scrollX, -scrollY + SAFARI_MOBILE_OFFSET_Y);
   if (topVisible) topCtx.setTransform(1, 0, 0, 1, -scrollX, -scrollY);
+
+  // Nova binary systems: companion stars, gas streams and flares
+  drawNovaSystems(ctx, currentTime, { x: scrollX, y: scrollY, w: viewW, h: viewH });
 
   // Update comet positions (throttled internally; uses internal state)
   updateCometPositions();

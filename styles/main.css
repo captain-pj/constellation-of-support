@@ -171,15 +171,40 @@ canvas {
   transition: transform 0.2s ease;
 }
 
-/* Scaling for novae (sprite already large, use smaller scale) */
-.supporter-dot.nova:hover {
-  transform: translate(-50%, -50%) scale(var(--hover-scale-nova, 2)) !important;
-  transition: transform 0.2s ease;
+/* Nova: a white-dwarf core. The companion, gas stream and flares are drawn on the
+   canvas (scripts/scene/NovaSystems.js); this element is the core and click target. */
+.supporter-dot.nova {
+  background: radial-gradient(circle,
+    #ffffff 0, #ffffff 3px,
+    var(--nova-color) 6px,
+    color-mix(in srgb, var(--nova-color) 35%, transparent) 12px,
+    transparent 24px);
+  animation: novaShimmer 3s ease-in-out infinite;
 }
 
-.supporter-dot.nova.pinned {
-  transform: translate(-50%, -50%) scale(var(--pinned-scale-nova, 2.5)) !important;
-  transition: transform 0.2s ease;
+.supporter-dot.nova.nova-glow,
+.supporter-dot.nova:hover {
+  filter: brightness(1.6);
+}
+
+/* Flash at the moment of the flare (triggered by NovaSystems.flareNova) */
+.supporter-dot.nova.nova-flash {
+  animation: novaFlash 0.9s ease-out, novaShimmer 3s ease-in-out infinite 0.9s;
+}
+
+@keyframes novaShimmer {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+@keyframes novaFlash {
+  0% { transform: translate(-50%, -50%) scale(1); filter: brightness(1); }
+  12% { transform: translate(-50%, -50%) scale(1.9); filter: brightness(3.5); }
+  100% { transform: translate(-50%, -50%) scale(1); filter: brightness(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .supporter-dot.nova { animation: none; }
 }
 
 /* Scaling for nebulae, galaxies, supernova (larger dot objects) */
@@ -732,9 +757,6 @@ canvas {
   }
   .supporter-dot.comet.pinned {
     transform: translate(-50%, -50%) scale(var(--pinned-scale-comets, 3)) !important;
-  }
-  .supporter-dot.nova.pinned {
-    transform: translate(-50%, -50%) scale(var(--pinned-scale-nova, 2.5)) !important;
   }
   .supporter-dot.nebula.pinned,
   .supporter-dot.galaxy.pinned,
