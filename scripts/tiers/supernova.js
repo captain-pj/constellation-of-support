@@ -4,6 +4,7 @@ import { SUPPORTER_CONFIG } from '../config/constants.js';
 import { appContext } from '../config/appContext.js';
 import { log } from '../utils/logger.js';
 import { renderSpriteTier, SUPERNOVA_SPRITE } from '../utils/SpriteAnimation.js';
+import { TIMING } from '../scene/SupernovaEvent.js';
 
 export const supernovaTier = {
   name: 'supernova',
@@ -15,23 +16,29 @@ export const supernovaTier = {
     renderSpriteTier(element, supporter, {
       sprite: SUPERNOVA_SPRITE,
       size: supernovaTier.getSize(),
-      glowShadow: `0 0 30px ${color}, 0 0 60px ${color}80, 0 0 90px ${color}40` // brighter than nova
+      glowShadow: 'none' // the remnant nebula provides the glow (see SupernovaEvent.js)
     });
 
-    // Click also triggers the full-screen takeover (the sprite animation and
-    // tooltip are handled by the shared supporter click handler)
+    // Click also brings up the full-screen takeover, after the explosion has
+    // had time to play (the event itself and the tooltip are handled by the
+    // shared supporter click handler and scene/SupernovaEvent.js)
     element.addEventListener('click', (e) => {
       e.preventDefault();
 
-      if (appContext.supporterTakeover && !appContext.supporterTakeover.isCurrentlyActive()) {
-        const displayName = supporter.backer?.name || supporter.id || 'Anonymous Supporter';
-        log(`🌟 Supernova clicked: ${displayName}`);
-        appContext.supporterTakeover.show({
-          name: displayName,
-          color: color,
-          transmission: supporter.backer?.transmission || ''
-        });
-      }
+      setTimeout(() => {
+        // Skip if the supernova was unpinned meanwhile (this click closed it,
+        // or the visitor clicked elsewhere during the explosion)
+        if (!element.classList.contains('pinned')) return;
+        if (appContext.supporterTakeover && !appContext.supporterTakeover.isCurrentlyActive()) {
+          const displayName = supporter.backer?.name || supporter.id || 'Anonymous Supporter';
+          log(`🌟 Supernova takeover: ${displayName}`);
+          appContext.supporterTakeover.show({
+            name: displayName,
+            color: color,
+            transmission: supporter.backer?.transmission || ''
+          });
+        }
+      }, TIMING.TAKEOVER_AT);
     });
   }
 };

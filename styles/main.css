@@ -192,6 +192,29 @@ canvas {
   animation: novaFlash 0.9s ease-out, novaShimmer 3s ease-in-out infinite 0.9s;
 }
 
+/* Supernova event (scripts/scene/SupernovaEvent.js) */
+.supporter-dot.supernova.supernova-swell {
+  filter: brightness(2.4);
+  transition: filter 0.45s ease-in;
+}
+
+/* After the explosion, its debris fades and the remnant (on the canvas) takes over */
+.supporter-dot.supernova.supernova-spent {
+  opacity: 0 !important;
+  transition: opacity 1.5s ease-out;
+}
+
+/* The rest of the sky dims while the supernova swells */
+#supporters-overlay.sky-dimmed .supporter-dot:not(.supernova) {
+  filter: brightness(0.35);
+}
+
+/* A supporter catching the passing shockwave */
+#supporters-overlay .supporter-dot.shock-glint {
+  filter: brightness(3) !important;
+  transition: filter 0.08s ease-out;
+}
+
 @keyframes novaShimmer {
   0%, 100% { opacity: 0.85; }
   50% { opacity: 1; }
@@ -216,9 +239,14 @@ canvas {
 }
 
 .supporter-dot.nebula.pinned,
-.supporter-dot.galaxy.pinned,
-.supporter-dot.supernova.pinned {
+.supporter-dot.galaxy.pinned {
   transform: translate(-50%, -50%) scale(var(--pinned-scale-large, 6)) !important;
+  transition: transform 0.2s ease;
+}
+
+/* Supernova pins smaller so its shockwave and remnant have room around it */
+.supporter-dot.supernova.pinned {
+  transform: translate(-50%, -50%) scale(var(--pinned-scale-supernova, 3)) !important;
   transition: transform 0.2s ease;
 }
 
@@ -759,9 +787,11 @@ canvas {
     transform: translate(-50%, -50%) scale(var(--pinned-scale-comets, 3)) !important;
   }
   .supporter-dot.nebula.pinned,
-  .supporter-dot.galaxy.pinned,
-  .supporter-dot.supernova.pinned {
+  .supporter-dot.galaxy.pinned {
     transform: translate(-50%, -50%) scale(var(--pinned-scale-large, 6)) !important;
+  }
+  .supporter-dot.supernova.pinned {
+    transform: translate(-50%, -50%) scale(var(--pinned-scale-supernova, 3)) !important;
   }
   .supporter-dot.ufo.pinned {
     transform: translate(-50%, -50%) scale(var(--pinned-scale-nova, 2.5)) !important;

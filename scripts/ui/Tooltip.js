@@ -3,6 +3,7 @@ import { TOOLTIP_CONFIG, CANVAS_CONFIG } from '../config/constants.js';
 import { appContext } from '../config/appContext.js';
 import { icon } from './icons.js';
 import { resetSprite } from '../utils/SpriteAnimation.js';
+import { endSupernova } from '../scene/SupernovaEvent.js';
 
 // State
 let pinnedSupporter = null;
@@ -328,6 +329,7 @@ const closeTooltip = () => {
       element.classList.remove('pinned');
       if (element.deactivateGlow) element.deactivateGlow();
       resetSprite(element);
+      endSupernova(element); // remnant fades out
     }
     hideTooltip();
     pinnedSupporter = null;

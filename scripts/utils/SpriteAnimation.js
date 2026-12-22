@@ -3,9 +3,9 @@
 // pulse. Tiers call renderSpriteTier() once; supporters.js and Tooltip.js call
 // playSprite() / resetSprite() without needing to know which tier it is.
 
-// 24-frame explosion sheet
+// 24-frame explosion sheet (4 x 6 grid)
 export const SUPERNOVA_SPRITE = {
-  image: './assets/images/novae/nova_plum.png',
+  image: './assets/images/supernova/explosion.webp', // background noise cleaned out of the original nova_plum.png
   frameWidth: 462,
   frameHeight: 299,
   framesPerRow: 4,
@@ -127,7 +127,7 @@ export function renderSpriteTier(element, supporter, { sprite, size, glowShadow 
 }
 
 /** Is this a sprite-based supporter element? */
-export const isSpriteElement = (element) => Boolean(element?._sprite);
+const isSpriteElement = (element) => Boolean(element?._sprite);
 
 /**
  * Play the sprite from frame 1 to the end, then hold the last frame.

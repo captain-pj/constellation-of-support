@@ -11,8 +11,9 @@ import Tooltip from './ui/Tooltip.js';
 import { CONFIG } from './config/constants.js';
 import { appContext } from './config/appContext.js';
 import { log, error } from './utils/logger.js';
-import { playSprite, resetSprite, isSpriteElement } from './utils/SpriteAnimation.js';
+import { resetSprite } from './utils/SpriteAnimation.js';
 import { flareNova } from './scene/NovaSystems.js';
+import { triggerSupernova, endSupernova } from './scene/SupernovaEvent.js';
 
 // Database Manager - consolidates all database loading
 const DatabaseManager = {
@@ -245,6 +246,7 @@ const addSupporterEventListeners = (dot, supporter, adjustedY) => {
             element.deactivateGlow();
           }
           resetSprite(element);
+          endSupernova(element);
         }
       });
 
@@ -254,8 +256,8 @@ const addSupporterEventListeners = (dot, supporter, adjustedY) => {
         dot.activateGlow();
       }
 
-      // Supernova plays its explosion sprite; a nova flares
-      if (isSpriteElement(dot)) playSprite(dot);
+      // A supernova sets off its whole-sky event; a nova flares
+      if (supporter.backer?.tier === 'supernova') triggerSupernova(dot, supporter, supporter.x, adjustedY);
       if (supporter.backer?.tier === 'nova') flareNova(dot);
 
       // Show pinned tooltip

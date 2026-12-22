@@ -19,6 +19,7 @@ import {
 import { Van } from './objects/van.js';
 import { CanvasUFO } from './objects/CanvasUFO.js';
 import { drawNovaSystems } from './scene/NovaSystems.js';
+import { drawSupernova, getShockwave } from './scene/SupernovaEvent.js';
 import {
   loadSupporters,
   renderSupportersAsHTML,
@@ -110,7 +111,7 @@ appContext.supporterTakeover = supporterTakeover;
 const BG_STAR_INTERVAL = isMobile ? 200 : 100; // ms between twinkle redraws
 const STAR_MARGIN = 4; // px: draw stars just outside the edge so none pop in
 
-function drawBackgroundStarsToOffscreen(scrollX, scrollY, now) {
+function drawBackgroundStarsToOffscreen(scrollX, scrollY, now, shock) {
   bgStarCtx.clearRect(0, 0, viewW, viewH);
   const parallaxStrength = 0.8;
 
@@ -130,9 +131,19 @@ function drawBackgroundStarsToOffscreen(scrollX, scrollY, now) {
       // Twinkling effect for background stars
       const twinkle =
         0.7 + 0.3 * Math.sin(now * 0.001 + backgroundStar.twinkle);
-      const radius = backgroundStar.radius * twinkle;
+      let radius = backgroundStar.radius * twinkle;
+      let color = backgroundStar.color;
 
-      bgStarCtx.fillStyle = backgroundStar.color;
+      // A passing supernova shockwave makes stars glint
+      if (shock) {
+        const off = Math.abs(Math.hypot(x - shock.x, y - shock.y) - shock.radius);
+        if (off < shock.band) {
+          radius *= 1 + 2.5 * (1 - off / shock.band);
+          color = '#ffffff';
+        }
+      }
+
+      bgStarCtx.fillStyle = color;
       bgStarCtx.beginPath();
       bgStarCtx.arc(x, y, radius, 0, Math.PI * 2);
       bgStarCtx.fill();
@@ -182,9 +193,11 @@ function animate() {
     topCtx.clearRect(0, 0, viewW, viewH);
   }
 
-  // Redraw stars on the twinkle interval, or right away if the view moved
-  if (scrolled || currentTime - lastBgStarDraw > BG_STAR_INTERVAL) {
-    drawBackgroundStarsToOffscreen(scrollX, scrollY, currentTime);
+  // Redraw stars on the twinkle interval, right away if the view moved, and
+  // every frame while a supernova shockwave passes (screen coordinates)
+  const shock = getShockwave(currentTime, scrollX, scrollY - SAFARI_MOBILE_OFFSET_Y);
+  if (scrolled || shock || currentTime - lastBgStarDraw > BG_STAR_INTERVAL) {
+    drawBackgroundStarsToOffscreen(scrollX, scrollY, currentTime, shock);
     lastBgStarDraw = currentTime;
   }
   // Blit offscreen canvas to main canvas (both are screen space)
@@ -194,8 +207,10 @@ function animate() {
   ctx.setTransform(1, 0, 0, 1, -scrollX, -scrollY + SAFARI_MOBILE_OFFSET_Y);
   if (topVisible) topCtx.setTransform(1, 0, 0, 1, -scrollX, -scrollY);
 
-  // Nova binary systems: companion stars, gas streams and flares
-  drawNovaSystems(ctx, currentTime, { x: scrollX, y: scrollY, w: viewW, h: viewH });
+  // Supernova event (dim, flash, shockwave, remnant), then nova binary systems
+  const view = { x: scrollX, y: scrollY, w: viewW, h: viewH };
+  drawSupernova(ctx, currentTime, view);
+  drawNovaSystems(ctx, currentTime, view);
 
   // Update comet positions (throttled internally; uses internal state)
   updateCometPositions();
