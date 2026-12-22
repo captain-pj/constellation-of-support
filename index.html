@@ -32,6 +32,7 @@
           type="text"
           id="search-input"
           placeholder="Find a supporter..."
+          aria-label="Find a supporter"
           autocomplete="off"
         />
         <button
@@ -49,12 +50,18 @@
       </div>
     </div>
 
+    <h1 class="visually-hidden">Constellation of Support: the supporters of the film Alienation</h1>
+    <p class="visually-hidden">Each supporter is an object in the night sky. Press Tab to move between them from left to right, and Enter to open one.</p>
+
     <div id="canvas-wrapper">
-      <canvas id="starCanvas"></canvas>
-      <div id="supporters-overlay"></div>
-      <canvas id="topCanvas"></canvas>
-      <div id="tooltip"></div>
+      <canvas id="starCanvas" aria-hidden="true"></canvas>
+      <div id="supporters-overlay" role="group" aria-label="Supporters"></div>
+      <canvas id="topCanvas" aria-hidden="true"></canvas>
+      <div id="tooltip" role="dialog" tabindex="-1"></div>
     </div>
+
+    <!-- Screen readers read out text placed here (scripts/ui/announce.js) -->
+    <div id="sr-announcer" class="visually-hidden" role="status" aria-live="polite"></div>
 
     <!-- Full-screen takeover for premium supporters -->
     <div id="supporter-takeover" class="supporter-takeover hidden">

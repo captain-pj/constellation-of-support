@@ -260,13 +260,31 @@ const addSupporterEventListeners = (dot, supporter, adjustedY) => {
       if (supporter.backer?.tier === 'supernova') triggerSupernova(dot, supporter, supporter.x, adjustedY);
       if (supporter.backer?.tier === 'nova') flareNova(dot);
 
-      // Show pinned tooltip
+      // Show pinned tooltip; from the keyboard, move focus into it so its
+      // links and close button come next with Tab
       Tooltip.showPinnedTooltip(supporter, adjustedY);
+      if (openedByKeyboard) Tooltip.focusTooltip(dot);
     }
   };
 
   // Click handler (works on both desktop and touch, but touch uses touchend below)
   dot.addEventListener('click', handleActivation);
+
+  // Keyboard: Enter or Space opens it, like a button. Going through click()
+  // means UFOs still get their own click handler.
+  dot.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault(); // Space would otherwise scroll the page
+    openedByKeyboard = true;
+    dot.click();
+    openedByKeyboard = false;
+  });
+
+  // Bring a keyboard-focused supporter to the middle of the screen
+  dot.addEventListener('focus', () => {
+    if (!dot.matches(':focus-visible')) return; // mouse clicks don't recenter
+    centerInView(dot);
+  });
 
   // ── Touch-specific handling ──
   // UFOs manage their own touch events in ufo.js, so skip them here.
@@ -322,6 +340,24 @@ const addSupporterEventListeners = (dot, supporter, adjustedY) => {
   }
 };
 
+// Set while a keyboard press is opening a supporter (see keydown above)
+let openedByKeyboard = false;
+
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Scroll the sky so the element sits in the middle of the screen
+const centerInView = (element) => {
+  const wrapper = document.getElementById('canvas-wrapper');
+  if (!wrapper) return;
+  const x = parseFloat(element.style.left) || 0;
+  const y = parseFloat(element.style.top) || 0;
+  wrapper.scrollTo({
+    left: x - wrapper.clientWidth / 2,
+    top: y - wrapper.clientHeight / 2,
+    behavior: prefersReducedMotion ? 'auto' : 'smooth'
+  });
+};
+
 // Create a single supporter element
 const createSupporterElement = (supporter) => {
   const dot = document.createElement('div');
@@ -334,6 +370,12 @@ const createSupporterElement = (supporter) => {
     }
     
     dot.className = `supporter-dot ${tierConfig.name}`;
+
+    // Make it reachable and understandable without a mouse or sight:
+    // Tab focuses it, and a screen reader reads e.g. "Jane Doe, Supernova, button"
+    dot.tabIndex = 0;
+    dot.setAttribute('role', 'button');
+    dot.setAttribute('aria-label', `${supporter.backer?.name || 'Anonymous'}, ${tierConfig.displayName}`);
     dot.style.transform = `translate(-50%, -50%)`;
     dot.style.left = `${supporter.x}px`;
     dot.dataset.supporterId = supporter.id; // Add data attribute for tooltip integration
@@ -390,7 +432,9 @@ const createSupporterElements = () => {
   overlay.innerHTML = '';
   supporterElements.clear();
   
-  enhancedSupporters.forEach(supporter => {
+  // Add them left to right, so Tab moves across the sky in reading order
+  const leftToRight = [...enhancedSupporters].sort((a, b) => a.x - b.x);
+  leftToRight.forEach(supporter => {
     const dot = createSupporterElement(supporter);
     if (dot) {
       overlay.appendChild(dot);

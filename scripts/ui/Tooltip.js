@@ -1,5 +1,5 @@
 // Tooltip.js - Consolidated tooltip logic for all supporter types
-import { TOOLTIP_CONFIG, CANVAS_CONFIG } from '../config/constants.js';
+import { TOOLTIP_CONFIG, CANVAS_CONFIG, tierConfigs } from '../config/constants.js';
 import { appContext } from '../config/appContext.js';
 import { icon } from './icons.js';
 import { resetSprite } from '../utils/SpriteAnimation.js';
@@ -181,7 +181,7 @@ const createTooltipContent = (supporter, includeCloseButton = false) => {
 
   // Add close button if requested (handler attached via delegation)
   if (includeCloseButton) {
-    tooltipContent += `<div class="close-btn" role="button" tabindex="0">×</div>`;
+    tooltipContent += `<button type="button" class="close-btn" aria-label="Close">×</button>`;
   }
 
   return tooltipContent;
@@ -291,6 +291,17 @@ const showPinnedTooltip = (supporter, adjustedY) => {
   applyTooltipColor(supporter.color || '#ffffff');
   positionTooltip(supporter, adjustedY);
   tooltip.innerHTML = createTooltipContent(supporter, true);
+  tooltip.setAttribute('aria-label', `${supporter.backer?.name || 'Anonymous'}, ${tierConfigs[supporter.backer?.tier]?.displayName || 'Supporter'}`);
+};
+
+// The supporter that opened the tooltip from the keyboard; focus returns there on close
+let returnFocusTo = null;
+
+// Move keyboard focus into the open tooltip
+const focusTooltip = (opener) => {
+  if (!tooltip) return;
+  returnFocusTo = opener;
+  tooltip.focus({ preventScroll: true });
 };
 
 // Show tooltip for hover state
@@ -337,8 +348,21 @@ const closeTooltip = () => {
     hideTooltip();
     pinnedSupporter = null;
     appContext.updatePinnedSupporterState?.(null);
+
+    // If focus was in the tooltip, send it back to the supporter that opened it
+    if (tooltip?.contains(document.activeElement) && returnFocusTo) {
+      returnFocusTo.focus({ preventScroll: true });
+    }
+    returnFocusTo = null;
   }
 };
+
+// Escape closes the open tooltip
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !pinnedSupporter) return;
+  if (e.target.closest?.('#search-container')) return; // search has its own Escape
+  appContext.closeTooltip?.();
+});
 
 // Expose for callers and for delegated close-button clicks
 appContext.closeTooltip = closeTooltip;
@@ -368,6 +392,7 @@ export default {
   hideTooltip,
   updateTooltipPosition,
   closeTooltip,
+  focusTooltip,
   calculateTooltipPosition,
   get pinnedSupporter() { return pinnedSupporter; },
   set pinnedSupporter(val) { pinnedSupporter = val; },

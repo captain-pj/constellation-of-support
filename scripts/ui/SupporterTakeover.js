@@ -1,5 +1,6 @@
 // Full-screen supporter takeover for premium tiers
 import { log } from '../utils/logger.js';
+import { announce } from './announce.js';
 
 export class SupporterTakeover {
   constructor() {
@@ -60,8 +61,11 @@ export class SupporterTakeover {
       this.subtitle.textContent = 'Your support takes us to the stars!';
     }
 
-    // Show the takeover
+    // Show the takeover, and read it out for screen-reader users
     this.takeover.classList.remove('hidden');
+    announce(msg
+      ? `Incoming transmission from ${supporter.name}: ${msg}. Thank you!`
+      : `Thank you, ${supporter.name}! Your support takes us to the stars!`);
 
     // Hide after 5 seconds (or longer if there's a transmission to read)
     const displayMs = (msg && msg.length > 80) ? 7000 : 5000;

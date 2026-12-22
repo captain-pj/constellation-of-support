@@ -1,5 +1,6 @@
 // Search functionality for finding supporters
 import { log, warn } from '../utils/logger.js';
+import { announce } from './announce.js';
 
 class Search {
   constructor() {
@@ -109,8 +110,10 @@ class Search {
       }
       const count = this.currentHighlights.length;
       counter.textContent = count === 1 ? '1 found' : `${count} found`;
-    } else if (counter) {
-      counter.remove();
+      announce(counter.textContent);
+    } else {
+      if (counter) counter.remove();
+      if (this.searchInput?.value.trim()) announce('No supporters found');
     }
   }
 

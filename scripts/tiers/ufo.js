@@ -181,6 +181,9 @@ export const ufoTier = {
         tooltip.style.display = 'none';
       }
 
+      // Opened from the keyboard? Then focus goes to its tooltip at the end
+      const startedByKeyboard = element.matches(':focus-visible');
+
       // First, trigger the canvas UFO abduction
       if (appContext.canvasUFO && appContext.vanInstance && !appContext.canvasUFO.isAbducting) {
         log('🛸 DOM UFO activated, starting canvas abduction sequence');
@@ -211,6 +214,7 @@ export const ufoTier = {
             const adjustedY = parseFloat(element.dataset.adjustedY) || supporter.y;
             // Show the pinned tooltip with the supporter's social/link info
             Tooltip.showPinnedTooltip(supporter, adjustedY);
+            if (startedByKeyboard) Tooltip.focusTooltip(element);
           };
 
           appContext.supporterTakeover.show({
