@@ -153,7 +153,7 @@ export const ufoTier = {
 
     log(`🛸 Rendering UFO supporter: ${supporter.id} at (${supporter.x}, ${supporter.y}) with color ${color}`);
 
-    // UFO appearance — uses the real ufo.svg illustration
+    // UFO appearance — clean render of ufo.svg (see assets/images/ufo/)
     element.style.width = `${size}px`;
     element.style.height = `${size}px`;
     element.style.background = 'transparent';
@@ -167,7 +167,7 @@ export const ufoTier = {
 
     // Insert the SVG image
     element.innerHTML = `
-      <img src="./assets/images/ufo_optimized.png"
+      <img src="./assets/images/ufo/ufo-small.webp"
            class="ufo-image"
            alt="UFO"
            draggable="false" />

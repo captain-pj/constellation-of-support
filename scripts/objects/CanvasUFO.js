@@ -1,327 +1,342 @@
-// Canvas-based UFO for abduction sequences
+// CanvasUFO.js — The UFO that abducts the van, drawn on the top canvas.
+//
+// Sequence (all timing in ms, so it plays the same at any frame rate):
+//   enter    the saucer glides down above the van, banking slightly
+//   charge   it settles into a hover while its thrusters power up
+//   fire     the tractor beam shoots down and flashes where it hits the ground
+//   lift     the van rises through the beam, lit by it, rings travelling upward
+//   absorb   the van is pulled in with a flash
+//   retract  the beam pulls back up into the ship
+//   exit     the saucer tilts and shoots off into the sky
+// Positions are world coordinates; main.js applies the scroll transform.
 import { log } from '../utils/logger.js';
+
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const PHASES = [
+  ['enter', 2200],
+  ['charge', 1200],
+  ['fire', 450],
+  ['lift', 2800],
+  ['absorb', 350],
+  ['retract', 400],
+  ['exit', 1100]
+];
+
+// Image geometry (assets/images/ufo/ufo-large.webp): where the ring of lights
+// on the underside sits,
+// as fractions of the drawn width/height measured from the top-left
+const EMITTER = { y: 0.84, halfWidth: 0.15 };
+const BEAM_COLOR = '140, 225, 255'; // cool cyan
+const HOVER_HEIGHT = 520;           // px above the van
+const SPECKS = 70;                  // dust drifting up the beam
+
+const clamp01 = (t) => Math.min(1, Math.max(0, t));
+const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+const easeInCubic = (t) => t * t * t;
+const easeInOutSine = (t) => -(Math.cos(Math.PI * t) - 1) / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
 
 export class CanvasUFO {
   constructor(canvas, ctx, worldWidth, worldHeight) {
     this.canvas = canvas;
     this.ctx = ctx;
     this.worldHeight = worldHeight;
-    
-    // UFO properties (world coordinates)
-    this.x = worldWidth / 2;
-    this.y = -200; // Start above screen
-    this.targetY = 600; // Hover position above van
-    // The source PNG is 400 x 220 (aspect ratio ~1.818). Match that aspect when
-    // drawing so the UFO doesn't get stretched vertically (was 700x440 = 1.591).
+
     this.width = 700;
-    this.height = Math.round(this.width * (220 / 400)); // = 385, preserves source aspect
-    // The visible UFO occupies roughly the top 70% of the source image (the
-    // remaining ~30% is transparent padding below the saucer). Use this fraction
-    // when positioning the tractor beam so it appears to connect to the bottom
-    // of the actual ship instead of the bottom of the transparent bounding box.
-    this.visibleBottomFraction = 0.70;
+    this.height = Math.round(this.width * (388 / 1237)); // match the image's aspect
+    this.x = worldWidth / 2;
+    this.y = -this.height;
+    this.tilt = 0;
+
     this.isVisible = false;
     this.isAbducting = false;
-    
-    // Animation states
-    this.state = 'hidden'; // hidden, entering, hovering, abducting, exiting
-    this.animationProgress = 0;
-    this.animationSpeed = 0.02; // Slow, dramatic animations
-    
-    // Tractor beam properties
-    this.beamVisible = false;
-    this.beamOpacity = 0;
-    this.beamPulse = 0;
-    
-    // Load custom UFO SVG
-    this.svgImage = new Image();
-    this.svgLoaded = false;
-    this.svgImage.onload = () => {
-      this.svgLoaded = true;
-      log('🛸 Canvas UFO loaded custom UFO SVG');
+    this.phase = 'hidden';
+
+    this.image = new Image();
+    this.imageLoaded = false;
+    this.image.onload = () => {
+      this.imageLoaded = true;
+      this.height = Math.round(this.width * this.image.naturalHeight / this.image.naturalWidth);
     };
-    this.svgImage.onerror = () => {
-      log('❌ Failed to load UFO image, will draw simple shape');
-    };
-    this.svgImage.src = './assets/images/ufo_optimized.png';
+    this.image.src = './assets/images/ufo/ufo-large.webp';
+
+    // Fixed random seeds for the dust specks (x position in the beam, speed, size)
+    this.specks = Array.from({ length: SPECKS }, () => ({
+      x: Math.random() * 2 - 1,
+      speed: 0.08 + Math.random() * 0.14, // px per ms
+      offset: Math.random(),
+      size: 0.6 + Math.random() * 1.6
+    }));
   }
-  
-  // Start the abduction sequence - returns a Promise that resolves when complete
-  startAbduction(vanInstance) {
+
+  // Start the abduction; the Promise resolves once the UFO has left
+  startAbduction(van) {
     return new Promise((resolve) => {
-      log('🛸 Starting canvas-based UFO abduction sequence');
+      log('🛸 Starting UFO abduction');
+      this.van = van;
+      this.resolve = resolve;
       this.isVisible = true;
       this.isAbducting = true;
-      this.state = 'entering';
-      this.animationProgress = 0;
-      this.targetVan = vanInstance;
-      this.abductionResolve = resolve; // Store resolve function
+      this.start = performance.now();
 
-      // Keep the van visible — it should appear to be lifted into the UFO.
-      // Store the original Y so we can interpolate cleanly and restore later.
-      this._vanOriginalY = vanInstance.y;
+      this._vanOriginalY = van.y;
+      van.isBeingAbducted = true; // freezes road bounce
+      van.bounceOffset = 0;
 
-      // Freeze road bounce so the van sits perfectly still while the beam charges.
-      vanInstance.isBeingAbducted = true;
-      vanInstance.bounceOffset = 0;
-
-      // Show the top canvas to render UFO above DOM supporters
-      this.canvas.style.display = 'block';
-      log('🎯 Top canvas shown for UFO abduction');
-
-      // Position UFO above the van
-      this.x = vanInstance.x;
-      this.targetY = vanInstance.y - 500; // Hover 300px above van
+      this.x = van.x;
+      this.groundY = van.y;
+      this.hoverY = van.y - HOVER_HEIGHT;
+      this.canvas.style.display = 'block'; // top canvas, above the supporters
     });
   }
-  
+
+  // Which phase are we in, and how far through it (0..1)?
+  _phaseAt(elapsed) {
+    let t0 = 0;
+    for (const [name, duration] of PHASES) {
+      if (elapsed < t0 + duration) return { name, t: (elapsed - t0) / duration };
+      t0 += duration;
+    }
+    return { name: 'done', t: 1 };
+  }
+
+  get emitterY() {
+    return this.y - this.height / 2 + this.height * EMITTER.y;
+  }
+
   update() {
     if (!this.isVisible) return;
-    
-    switch (this.state) {
-      case 'entering':
-        this.updateEntering();
+    const now = performance.now();
+    const { name, t } = this._phaseAt(now - this.start);
+    this.phase = name;
+    this.phaseT = t;
+    this.now = now;
+
+    const bob = prefersReducedMotion ? 0 : Math.sin(now / 700) * 5;
+    const sway = prefersReducedMotion ? 0 : Math.sin(now / 1300) * 0.015;
+    const van = this.van;
+
+    switch (name) {
+      case 'enter':
+        this.y = lerp(-this.height, this.hoverY, easeOutCubic(t)) + bob * t;
+        this.tilt = (1 - easeOutCubic(t)) * -0.08 + sway; // banks in, levels out
         break;
-      case 'hovering':
-        this.updateHovering();
+      case 'charge':
+      case 'fire':
+        this.y = this.hoverY + bob;
+        this.tilt = sway;
         break;
-      case 'abducting':
-        this.updateAbducting();
+      case 'lift': {
+        this.y = this.hoverY + bob;
+        this.tilt = sway;
+        const lift = easeInOutSine(t);
+        van.y = lerp(this._vanOriginalY, this.emitterY + 20, lift);
+        van.rotation = Math.sin(t * Math.PI * 2) * 0.05 + lift * 0.12; // sways as it rises
         break;
-      case 'exiting':
-        this.updateExiting();
-        break;
-    }
-    
-    // Update beam pulse for animation
-    this.beamPulse += 0.1;
-  }
-  
-  updateEntering() {
-    // UFO descends from above
-    this.animationProgress += this.animationSpeed;
-    
-    // Smooth easing function
-    const easeOut = 1 - Math.pow(1 - this.animationProgress, 3);
-    this.y = -200 + (this.targetY + 200) * easeOut;
-    
-    if (this.animationProgress >= 1) {
-      this.state = 'hovering';
-      this.animationProgress = 0;
-      log('🛸 UFO reached hover position, activating tractor beam in 2 seconds...');
-      
-      // Wait 2 seconds before activating beam
-      setTimeout(() => {
-        if (this.state === 'hovering') {
-          this.beamVisible = true;
-          this.state = 'abducting';
-          this.animationProgress = 0;
-          log('🔦 Tractor beam activated');
-        }
-      }, 2000);
-    }
-  }
-  
-  updateHovering() {
-    // Gentle hovering motion
-    const hoverOffset = Math.sin(Date.now() * 0.001) * 3;
-    this.y = this.targetY + hoverOffset;
-  }
-  
-  updateAbducting() {
-    // Fade in tractor beam
-    if (this.beamOpacity < 1) {
-      this.beamOpacity += 0.02;
-    }
-
-    this.animationProgress += this.animationSpeed * 0.5; // Slower progression
-
-    if (this.animationProgress >= 0.5 && this.targetVan) {
-      const liftProgress = (this.animationProgress - 0.5) * 2; // 0 → 1
-      const easeIn = liftProgress * liftProgress;
-
-      // Use stored original Y as fixed start — never re-read targetVan.y or the
-      // interpolation compounds incorrectly across frames.
-      const startY = this._vanOriginalY;
-      // End at the visible underside of the saucer (the same point the beam
-      // attaches to), not the bottom of the transparent bounding box.
-      const ufoTop = this.targetY - this.height / 2;
-      const endY = ufoTop + this.height * this.visibleBottomFraction;
-
-      this.targetVan.y = startY + (endY - startY) * easeIn;
-      this.targetVan.rotation = easeIn * 0.15; // Gentle tilt
-
-      // Hide van only once it reaches the UFO (looks like it's absorbed)
-      if (liftProgress >= 0.95) {
-        this.targetVan.isVisible = false;
       }
-    }
-
-    if (this.animationProgress >= 1) {
-      this.targetVan.isVisible = false; // Ensure hidden before exit phase
-      this.state = 'exiting';
-      this.animationProgress = 0;
-      log('🛸 Van captured, UFO exiting...');
-    }
-  }
-  
-  updateExiting() {
-    this.animationProgress += this.animationSpeed;
-
-    // UFO flies up and off screen — van is already hidden inside it
-    const easeIn = this.animationProgress * this.animationProgress;
-    this.y = this.targetY - 800 * easeIn;
-
-    // Fade out beam
-    this.beamOpacity = Math.max(0, this.beamOpacity - 0.04);
-
-    if (this.animationProgress >= 1) {
-      this.finishAbduction();
+      case 'absorb':
+        this.y = this.hoverY + bob;
+        van.y = this.emitterY + 20 - t * 30;
+        if (t > 0.5) van.isVisible = false;
+        break;
+      case 'retract':
+        van.isVisible = false;
+        this.y = this.hoverY + bob;
+        break;
+      case 'exit':
+        this.y = this.hoverY - easeInCubic(t) * 1400;
+        this.x = this.van.x + easeInCubic(t) * 500;
+        this.tilt = -0.12 * easeOutCubic(t);
+        break;
+      case 'done':
+        this._finish();
+        break;
     }
   }
-  
-  finishAbduction() {
+
+  _finish() {
     log('🛸 Abduction sequence complete');
     this.isVisible = false;
     this.isAbducting = false;
-    this.state = 'hidden';
-    this.beamVisible = false;
-    this.beamOpacity = 0;
-
-    // Unfreeze bounce now that van is hidden (restoreVan will re-enable it)
-    if (this.targetVan) {
-      this.targetVan.isBeingAbducted = false;
-    }
-
-    // Hide the top canvas to restore DOM interactions
-    this.canvas.style.display = 'none';
-    log('🎯 Top canvas hidden - DOM interactions restored');
-
-    // Resolve the Promise immediately — the caller (ufo.js) is responsible for
-    // calling restoreVan() after the takeover screen finishes.
-    if (this.abductionResolve) {
-      this.abductionResolve();
-      this.abductionResolve = null;
+    this.phase = 'hidden';
+    if (this.van) this.van.isBeingAbducted = false;
+    this.canvas.style.display = 'none'; // restore clicks on the supporters
+    if (this.resolve) {
+      this.resolve();
+      this.resolve = null;
     }
   }
 
   // Called by ufo.js after the takeover screen has finished
   restoreVan() {
-    if (this.targetVan) {
-      this.targetVan.y = this._vanOriginalY ?? this.worldHeight;
-      this.targetVan.rotation = 0;
-      this.targetVan.bounceOffset = 0;
-      this.targetVan.bumpTime = 0;
-      this.targetVan.lastBump = 0;
-      this.targetVan.isBeingAbducted = false;
-      this.targetVan.isVisible = true;
-      log('🚐 Van reappeared at the bottom');
+    const van = this.van;
+    if (!van) return;
+    van.y = this._vanOriginalY ?? this.worldHeight;
+    van.rotation = 0;
+    van.bounceOffset = 0;
+    van.bumpTime = 0;
+    van.lastBump = 0;
+    van.isBeingAbducted = false;
+    van.isVisible = true;
+    log('🚐 Van reappeared at the bottom');
+  }
+
+  // How much of the beam exists (0..1 of the way to the ground) and its brightness
+  _beamState() {
+    const { phase, phaseT: t } = this;
+    switch (phase) {
+      case 'fire': return { reach: easeOutCubic(t), power: 1 };
+      case 'lift': return { reach: 1, power: 1 };
+      case 'absorb': return { reach: 1, power: 1 + (1 - t) * 0.6 };
+      case 'retract': return { reach: 1 - easeInCubic(t), power: 1 - t * 0.5, retracting: true };
+      default: return null;
     }
   }
-  
+
   draw() {
     if (!this.isVisible) return;
-    
-    this.ctx.save();
-    
-    // Draw tractor beam first (behind UFO)
-    if (this.beamVisible && this.targetVan) {
-      this.drawTractorBeam();
-    }
-    
-    // Draw UFO
-    this.drawUFO();
-    
-    this.ctx.restore();
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter'; // light adds up
+    const beam = this._beamState();
+    if (beam) this._drawBeam(ctx, beam);
+    this._drawThrusterGlow(ctx);
+    ctx.restore();
+    this._drawSaucer(ctx);
   }
-  
-  drawTractorBeam() {
-    // Start the beam at the visible bottom of the UFO ship (not the bottom of
-    // the transparent bounding box, which would leave a noticeable gap).
-    const ufoTop = this.y - this.height / 2;
-    const beamTop = ufoTop + this.height * this.visibleBottomFraction;
-    const beamBottom = this.targetVan.y;
-    const beamHeight = beamBottom - beamTop;
 
-    if (beamHeight <= 0) return;
-
-    // Pulsing opacity
-    const pulseOpacity = this.beamOpacity * (0.6 + 0.4 * Math.sin(this.beamPulse));
-
-    this.ctx.save();
-    this.ctx.globalAlpha = pulseOpacity;
-
-    // Create gradient for beam
-    const gradient = this.ctx.createLinearGradient(this.x, beamTop, this.x, beamBottom);
-    gradient.addColorStop(0, 'rgba(129, 179, 255, 0.8)');
-    gradient.addColorStop(0.5, 'rgba(72, 96, 255, 0.4)');
-    gradient.addColorStop(1, 'rgba(180, 255, 255, 0.6)');
-
-    // Widen the beam's top so it visually attaches to the underside of the
-    // saucer (was 40px wide, now 80px) and proportionally widen the bottom.
-    this.ctx.fillStyle = gradient;
-    this.ctx.beginPath();
-    this.ctx.moveTo(this.x - 40, beamTop);    // Top left
-    this.ctx.lineTo(this.x + 40, beamTop);    // Top right
-    this.ctx.lineTo(this.x + 100, beamBottom); // Bottom right
-    this.ctx.lineTo(this.x - 100, beamBottom); // Bottom left
-    this.ctx.closePath();
-    this.ctx.fill();
-
-    // Add pulsing outline
-    this.ctx.strokeStyle = 'rgba(72, 96, 255, 0.4)';
-    this.ctx.lineWidth = 1;
-    this.ctx.stroke();
-
-    this.ctx.restore();
+  _beamGeometry(reach, retracting) {
+    const top = this.emitterY;
+    const ground = this.groundY;
+    const fullLength = ground - top;
+    // A retracting beam shrinks upward from the ground
+    const start = retracting ? top : top;
+    const end = retracting ? top + fullLength * reach : top + fullLength * reach;
+    const topHalf = this.width * EMITTER.halfWidth;
+    const groundHalf = topHalf * 1.9;
+    const halfAt = (y) => lerp(topHalf, groundHalf, (y - top) / fullLength);
+    return { top: start, bottom: end, fullLength, halfAt, topHalf, groundHalf };
   }
-  
-  drawUFO() {
-    this.ctx.save();
-    this.ctx.translate(this.x, this.y);
-    
-    if (this.svgLoaded) {
-      // Draw custom UFO SVG
-      // Scale to fit our defined UFO dimensions (200x120)
-      this.ctx.drawImage(
-        this.svgImage,
-        -this.width / 2,
-        -this.height / 2,
-        this.width,
-        this.height
-      );
-    } else {
-      // Fallback: draw simple UFO shape
-      this.drawSimpleUFO();
+
+  _drawBeam(ctx, { reach, power, retracting }) {
+    const g = this._beamGeometry(reach, retracting);
+    if (g.bottom - g.top < 2) return;
+    const x = this.x;
+    const now = this.now;
+    const flicker = prefersReducedMotion ? 1 : 0.92 + 0.08 * Math.sin(now / 37) * Math.sin(now / 91);
+
+    // 1. Volumetric cone: three nested layers, wide and faint to narrow and bright
+    for (const [widthScale, alpha] of [[1.25, 0.10], [1.0, 0.16], [0.55, 0.20]]) {
+      const grad = ctx.createLinearGradient(0, g.top, 0, g.top + g.fullLength);
+      grad.addColorStop(0, `rgba(${BEAM_COLOR}, ${alpha * 1.6 * power * flicker})`);
+      grad.addColorStop(0.7, `rgba(${BEAM_COLOR}, ${alpha * power * flicker})`);
+      grad.addColorStop(1, `rgba(${BEAM_COLOR}, ${alpha * 0.7 * power * flicker})`);
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(x - g.halfAt(g.top) * widthScale, g.top);
+      ctx.lineTo(x + g.halfAt(g.top) * widthScale, g.top);
+      ctx.lineTo(x + g.halfAt(g.bottom) * widthScale, g.bottom);
+      ctx.ellipse(x, g.bottom, g.halfAt(g.bottom) * widthScale, g.halfAt(g.bottom) * widthScale * 0.16, 0, 0, Math.PI);
+      ctx.closePath();
+      ctx.fill();
     }
-    
-    this.ctx.restore();
+
+    // 2. Rings of light rippling along the beam (downward while it fires,
+    //    upward while it lifts the van)
+    if (!prefersReducedMotion) {
+      const spacing = 90;
+      const direction = this.phase === 'fire' ? 1 : -1;
+      const shift = ((now * 0.12 * direction) % spacing + spacing) % spacing;
+      ctx.lineWidth = 2;
+      for (let y = g.top + shift; y < g.bottom; y += spacing) {
+        const half = g.halfAt(y);
+        const fade = Math.sin(((y - g.top) / g.fullLength) * Math.PI); // fade at both ends
+        ctx.strokeStyle = `rgba(200, 245, 255, ${0.28 * fade * power})`;
+        ctx.beginPath();
+        ctx.ellipse(x, y, half * 0.95, half * 0.15, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    // 3. Dust and specks drifting up toward the ship
+    if (!prefersReducedMotion) {
+      for (const s of this.specks) {
+        const travel = ((now * s.speed) / g.fullLength + s.offset) % 1; // 0 = ground, 1 = ship
+        const y = g.top + g.fullLength * (1 - travel);
+        if (y < g.top || y > g.bottom) continue;
+        const px = x + s.x * g.halfAt(y) * 0.85;
+        const a = 0.55 * Math.sin(travel * Math.PI) * power;
+        ctx.fillStyle = `rgba(225, 250, 255, ${a})`;
+        ctx.beginPath();
+        ctx.arc(px, y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 4. Leading edge while the beam shoots down, and a flash where it lands
+    if (this.phase === 'fire') {
+      const edge = ctx.createRadialGradient(x, g.bottom, 0, x, g.bottom, g.halfAt(g.bottom) * 1.2);
+      edge.addColorStop(0, `rgba(235, 252, 255, ${0.7 * (1 - this.phaseT * 0.5)})`);
+      edge.addColorStop(1, `rgba(${BEAM_COLOR}, 0)`);
+      ctx.fillStyle = edge;
+      ctx.beginPath();
+      ctx.ellipse(x, g.bottom, g.halfAt(g.bottom) * 1.2, g.halfAt(g.bottom) * 0.35, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 5. Pool of light on the ground (only once the beam reaches it)
+    if (g.bottom >= this.groundY - 1) {
+      const landed = this.phase === 'lift' ? 1 : this.phase === 'absorb' ? 1 : this.phaseT;
+      const pulse = prefersReducedMotion ? 1 : 0.85 + 0.15 * Math.sin(now / 180);
+      const rx = g.groundHalf * 1.6;
+      const pool = ctx.createRadialGradient(x, this.groundY, 0, x, this.groundY, rx);
+      pool.addColorStop(0, `rgba(${BEAM_COLOR}, ${0.45 * pulse * power * landed})`);
+      pool.addColorStop(1, `rgba(${BEAM_COLOR}, 0)`);
+      ctx.save();
+      ctx.translate(x, this.groundY);
+      ctx.scale(1, 0.22); // flatten into an ellipse on the ground
+      ctx.translate(-x, -this.groundY);
+      ctx.fillStyle = pool;
+      ctx.beginPath();
+      ctx.arc(x, this.groundY, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
   }
-  
-  drawSimpleUFO() {
-    // Main body (ellipse)
-    this.ctx.fillStyle = '#666666';
-    this.ctx.beginPath();
-    this.ctx.ellipse(0, 0, this.width / 2, this.height / 4, 0, 0, Math.PI * 2);
-    this.ctx.fill();
-    
-    // Top dome
-    this.ctx.fillStyle = '#888888';
-    this.ctx.beginPath();
-    this.ctx.ellipse(0, -this.height / 8, this.width / 3, this.height / 6, 0, 0, Math.PI * 2);
-    this.ctx.fill();
-    
-    // Lights around the rim
-    const lightCount = 8;
-    for (let i = 0; i < lightCount; i++) {
-      const angle = (i / lightCount) * Math.PI * 2;
-      const lightX = Math.cos(angle) * (this.width / 2.5);
-      const lightY = Math.sin(angle) * (this.height / 8);
-      
-      this.ctx.fillStyle = `hsl(${(i * 45) % 360}, 100%, 70%)`;
-      this.ctx.beginPath();
-      this.ctx.arc(lightX, lightY, 4, 0, Math.PI * 2);
-      this.ctx.fill();
-    }
+
+  // Thrusters: glow builds during the charge, flares when the van is absorbed
+  _drawThrusterGlow(ctx) {
+    const { phase, phaseT: t, now } = this;
+    let level = 0.35;
+    if (phase === 'enter') level = 0.35 * t;
+    if (phase === 'charge') level = 0.35 + 0.65 * t * (prefersReducedMotion ? 1 : 0.8 + 0.2 * Math.sin(now / 60));
+    if (phase === 'fire' || phase === 'lift') level = 1;
+    if (phase === 'absorb') level = 1.6 - t * 0.6;
+    if (phase === 'retract' || phase === 'exit') level = 1 - (phase === 'exit' ? t : 0.3 * t);
+    const rx = this.width * 0.22;
+    const ey = this.emitterY - 6;
+    const glow = ctx.createRadialGradient(this.x, ey, 0, this.x, ey, rx);
+    glow.addColorStop(0, `rgba(190, 240, 255, ${0.55 * level})`);
+    glow.addColorStop(0.4, `rgba(${BEAM_COLOR}, ${0.25 * level})`);
+    glow.addColorStop(1, `rgba(${BEAM_COLOR}, 0)`);
+    ctx.save();
+    ctx.translate(this.x, ey);
+    ctx.scale(1, 0.35);
+    ctx.translate(-this.x, -ey);
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(this.x, ey, rx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  _drawSaucer(ctx) {
+    if (!this.imageLoaded) return;
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.rotate(this.tilt);
+    ctx.drawImage(this.image, -this.width / 2, -this.height / 2, this.width, this.height);
+    ctx.restore();
   }
 }
