@@ -200,10 +200,13 @@ const calculateTooltipPosition = (x, y) => {
   if (isMobileViewport()) {
     const wrapper = document.getElementById('canvas-wrapper');
     if (wrapper) {
-      const viewLeft = wrapper.scrollLeft;
-      const viewTop = wrapper.scrollTop;
-      const viewWidth = wrapper.clientWidth;
-      const viewHeight = wrapper.clientHeight;
+      // When pinch-zoomed, only part of the wrapper is on screen;
+      // visualViewport describes that part (offset and size in CSS px).
+      const vv = window.visualViewport;
+      const viewLeft = wrapper.scrollLeft + (vv ? vv.offsetLeft : 0);
+      const viewTop = wrapper.scrollTop + (vv ? vv.offsetTop : 0);
+      const viewWidth = vv ? Math.min(vv.width, wrapper.clientWidth) : wrapper.clientWidth;
+      const viewHeight = vv ? Math.min(vv.height, wrapper.clientHeight) : wrapper.clientHeight;
       const tooltipW = TOOLTIP_CONFIG.MAX_WIDTH;
 
       // Determine horizontal position within visible area

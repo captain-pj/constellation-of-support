@@ -48,7 +48,9 @@ body.iframe-embed #canvas-wrapper {
   position: relative;
   overscroll-behavior: none;
   overscroll-behavior-x: none;
-  touch-action: none; /* Let TouchHandler.js manage all gestures (standalone mode) */
+  /* One finger: TouchHandler.js pans the sky. Two fingers: the browser's own
+     pinch-zoom, so people who need things bigger can zoom in. */
+  touch-action: pinch-zoom;
 }
 
 /* Mouse users can click and drag the sky (MouseDragHandler.js) */

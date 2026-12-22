@@ -1,6 +1,6 @@
 // TouchHandler.js — Mobile touch panning with momentum.
 // Only initialized on touch devices. Scrolls canvas-wrapper via touch gestures.
-// Two-finger gestures are blocked: browser pinch-zoom breaks tooltip positioning.
+// Two-finger gestures are left to the browser, so pinch-zoom works.
 
 import { log } from './logger.js';
 
@@ -51,9 +51,9 @@ export class TouchHandler {
       this.momentumId = null;
     }
 
-    if (e.touches.length === 2) {
-      // Block the browser's native pinch-zoom (it breaks tooltip positioning)
-      e.preventDefault();
+    if (e.touches.length >= 2) {
+      // Pinch: stop panning and let the browser zoom
+      this.isPanning = false;
       return;
     } else if (e.touches.length === 1) {
       // Don't start panning if the touch is on a supporter element
@@ -77,10 +77,7 @@ export class TouchHandler {
 
   // ── Touch move ───────────────────────────────────────────────────────
   _onTouchMove(e) {
-    if (e.touches.length === 2) {
-      e.preventDefault(); // Block native pinch-zoom
-      return;
-    }
+    if (e.touches.length >= 2) return; // Browser handles pinch-zoom
 
     if (!this.isPanning || e.touches.length !== 1) return;
 
