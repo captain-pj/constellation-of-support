@@ -2,6 +2,7 @@
 import { TOOLTIP_CONFIG, CANVAS_CONFIG } from '../config/constants.js';
 import { appContext } from '../config/appContext.js';
 import { icon } from './icons.js';
+import { resetSprite } from '../utils/SpriteAnimation.js';
 
 // State
 let pinnedSupporter = null;
@@ -319,17 +320,14 @@ const hideTooltip = () => {
   // Don't reset nova when hiding tooltip — nova stays frozen (last frame, zoomed, glow) until clicked again
 };
 
-// Close tooltip and unpin supporter (nova: freeze on last frame — zoomed, glow)
+// Close tooltip and unpin supporter; sprite tiers return to their first frame
 const closeTooltip = () => {
   if (pinnedSupporter) {
     const element = appContext.supporterElements?.get(pinnedSupporter.id);
-    const isNova = pinnedSupporter.backer?.tier === 'nova';
-    if (element && isNova && appContext.freezeNovaAnimation) {
-      appContext.freezeNovaAnimation(element);
-    }
-    if (element && !isNova) {
+    if (element) {
       element.classList.remove('pinned');
       if (element.deactivateGlow) element.deactivateGlow();
+      resetSprite(element);
     }
     hideTooltip();
     pinnedSupporter = null;

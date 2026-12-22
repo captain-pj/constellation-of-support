@@ -11,7 +11,7 @@ import Tooltip from './ui/Tooltip.js';
 import { CONFIG } from './config/constants.js';
 import { appContext } from './config/appContext.js';
 import { log, error } from './utils/logger.js';
-import { calculateSpritePosition, NOVA_SPRITE } from './utils/SpriteAnimation.js';
+import { playSprite, resetSprite, isSpriteElement } from './utils/SpriteAnimation.js';
 
 // Database Manager - consolidates all database loading
 const DatabaseManager = {
@@ -215,89 +215,6 @@ export const loadSupporters = async () => {
   }
 };
 
-// Generic sprite animation function — works for nova, supernova, or any sprite-based tier
-const playSpriteAnimation = (element, spriteConfig) => {
-  if (element.dataset.isAnimating === 'true') return;
-
-  element.dataset.isAnimating = 'true';
-  if (element._spriteAnimationTimeoutId != null) {
-    clearTimeout(element._spriteAnimationTimeoutId);
-    element._spriteAnimationTimeoutId = null;
-  }
-
-  // Stop the pulsing animation during sprite animation
-  element.style.animation = 'none';
-  element.style.transformOrigin = 'center center';
-
-  let frame = 1; // Start from frame 1 (already showing frame 0)
-  const elementSize = parseFloat(element.style.width);
-
-  const animate = () => {
-    if (element.dataset.isAnimating !== 'true') return;
-    if (frame >= spriteConfig.totalFrames) {
-      // Animation complete — stay on last frame
-      const lastFrame = spriteConfig.totalFrames - 1;
-      const pos = calculateSpritePosition(elementSize, lastFrame, spriteConfig);
-      element.style.backgroundPosition = `${pos.x}px ${pos.y}px`;
-      element.dataset.currentFrame = lastFrame.toString();
-      element._spriteAnimationTimeoutId = null;
-      return;
-    }
-
-    const pos = calculateSpritePosition(elementSize, frame, spriteConfig);
-    element.style.backgroundPosition = `${pos.x}px ${pos.y}px`;
-    element.dataset.currentFrame = frame.toString();
-
-    frame++;
-    element._spriteAnimationTimeoutId = setTimeout(animate, spriteConfig.frameDuration);
-  };
-
-  animate();
-};
-
-// Convenience wrapper — nova uses NOVA_SPRITE config
-const playNovaAnimation = (element) => playSpriteAnimation(element, NOVA_SPRITE);
-
-// Freeze sprite on last frame (on tooltip close) — zoomed, glow, last frame
-const freezeSpriteAnimation = (element, spriteConfig) => {
-  element.dataset.isAnimating = 'false';
-  if (element._spriteAnimationTimeoutId != null) {
-    clearTimeout(element._spriteAnimationTimeoutId);
-    element._spriteAnimationTimeoutId = null;
-  }
-  const elementSize = parseFloat(element.style.width);
-  const lastFrame = spriteConfig.totalFrames - 1;
-  const pos = calculateSpritePosition(elementSize, lastFrame, spriteConfig);
-  element.style.backgroundPosition = `${pos.x}px ${pos.y}px`;
-  element.style.transformOrigin = 'center center';
-  element.dataset.currentFrame = String(lastFrame);
-};
-
-const freezeNovaAnimation = (element) => freezeSpriteAnimation(element, NOVA_SPRITE);
-
-// Reset sprite to first frame (on click when frozen) — back to breathing
-const resetSpriteAnimation = (element, spriteConfig, blinkingDataMap) => {
-  element.dataset.isAnimating = 'false';
-  if (element._spriteAnimationTimeoutId != null) {
-    clearTimeout(element._spriteAnimationTimeoutId);
-    element._spriteAnimationTimeoutId = null;
-  }
-  const elementSize = parseFloat(element.style.width);
-  const pos = calculateSpritePosition(elementSize, 0, spriteConfig);
-  element.style.backgroundPosition = `${pos.x}px ${pos.y}px`;
-  element.style.transformOrigin = 'center center';
-  element.dataset.currentFrame = '0';
-  const data = blinkingDataMap?.get(element);
-  if (data) data.isHovered = false;
-};
-
-const resetNovaAnimation = (element) => resetSpriteAnimation(element, NOVA_SPRITE, appContext.novaBlinkingData);
-
-// Expose via appContext for Tooltip and nova/supernova integration
-appContext.resetNovaAnimation = resetNovaAnimation;
-appContext.freezeNovaAnimation = freezeNovaAnimation;
-appContext.playSpriteAnimation = playSpriteAnimation;
-
 // Detect touch-capable devices
 const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 
@@ -312,28 +229,21 @@ const addSupporterEventListeners = (dot, supporter, adjustedY) => {
 
     e.stopPropagation();
 
-    // Nova frozen state: has pinned look but no tooltip; click unfreezes to original state
-    if (supporter.backer?.tier === 'nova' && dot.classList.contains('pinned') && !pinnedSupporter) {
-      if (appContext.resetNovaAnimation) appContext.resetNovaAnimation(dot);
-      dot.classList.remove('pinned');
-      if (dot.deactivateGlow) dot.deactivateGlow();
-      return;
-    }
-
     if (pinnedSupporter === supporter) {
-      // Close tooltip (nova stays frozen; others unpin via closeTooltip)
+      // Clicking the pinned supporter again closes its tooltip
       appContext.closeTooltip?.();
     } else {
       // Pin the new supporter
       pinnedSupporter = supporter;
 
-      // Remove pinned class from all other supporters and deactivate their glows
+      // Unpin every other supporter (and return any sprite to its first frame)
       supporterElements.forEach((element, id) => {
         if (id !== supporter.id) {
           element.classList.remove('pinned');
           if (element.deactivateGlow) {
             element.deactivateGlow();
           }
+          resetSprite(element);
         }
       });
 
@@ -343,10 +253,8 @@ const addSupporterEventListeners = (dot, supporter, adjustedY) => {
         dot.activateGlow();
       }
 
-      // If this is a nova, play sprite animation
-      if (supporter.backer?.tier === 'nova' && dot.dataset.isAnimating !== 'true') {
-        playNovaAnimation(dot);
-      }
+      // Sprite tiers (nova, supernova) play their animation when pinned
+      if (isSpriteElement(dot)) playSprite(dot);
 
       // Show pinned tooltip
       Tooltip.showPinnedTooltip(supporter, adjustedY);
@@ -390,8 +298,6 @@ const addSupporterEventListeners = (dot, supporter, adjustedY) => {
 
     dot.addEventListener('mouseenter', (e) => {
       if (hoverTimeout) clearTimeout(hoverTimeout);
-      // Don't show hover tooltip over a frozen nova (pinned look, no tooltip)
-      if (supporter.backer?.tier === 'nova' && dot.classList.contains('pinned') && !pinnedSupporter) return;
       if (!pinnedSupporter) {
         if (dot.activateGlow) dot.activateGlow();
         hoverTimeout = setTimeout(() => Tooltip.showHoverTooltip(supporter, adjustedY, dot), 50);
@@ -403,8 +309,6 @@ const addSupporterEventListeners = (dot, supporter, adjustedY) => {
         clearTimeout(hoverTimeout);
         hoverTimeout = null;
       }
-      // Don't unfreeze a nova on mouseleave
-      if (supporter.backer?.tier === 'nova' && dot.classList.contains('pinned') && !pinnedSupporter) return;
       if (!pinnedSupporter) {
         Tooltip.hideTooltip();
         if (dot.deactivateGlow) dot.deactivateGlow();
@@ -463,10 +367,6 @@ const createSupporterElement = (supporter) => {
   // Use the tier's render function to style the element
   tierRenderer.render(dot, supporter);
   
-  // Start nova blinking system if this is the first nova
-  if (supporter.backer?.tier === 'nova' && appContext.startNovaBlinking) {
-    appContext.startNovaBlinking();
-  }
   
   // Add event listeners
   addSupporterEventListeners(dot, supporter, adjustedY);
