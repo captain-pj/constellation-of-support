@@ -16,101 +16,17 @@ import { flareNova } from './scene/NovaSystems.js';
 import { triggerSupernova, endSupernova } from './scene/SupernovaEvent.js';
 import { reducedMotion } from './utils/motion.js';
 import { supporterLabel } from './utils/labels.js';
-
-// Database Manager - consolidates all database loading
-const DatabaseManager = {
-  nebulaDatabase: [],
-  galaxyDatabase: [],
-  cometDatabase: [],
-
-  async loadNebulaDatabase() {
-    try {
-      const response = await fetch('./nebula_database.json');
-      this.nebulaDatabase = await response.json();
-      log(`✅ Loaded ${this.nebulaDatabase.length} nebula database entries`);
-    } catch (err) {
-      error('❌ Failed to load nebula database:', err);
-      this.nebulaDatabase = [];
-    }
-  },
-
-  async loadGalaxyDatabase() {
-    try {
-      const response = await fetch('./galaxy_database.json');
-      this.galaxyDatabase = await response.json();
-      log(`✅ Loaded ${this.galaxyDatabase.length} galaxy database entries`);
-    } catch (err) {
-      error('❌ Failed to load galaxy database:', err);
-      this.galaxyDatabase = [];
-    }
-  },
-
-  async loadCometDatabase() {
-    try {
-      const response = await fetch('./comet_database.json');
-      this.cometDatabase = await response.json();
-      log(`✅ Loaded ${this.cometDatabase.length} comet database entries`);
-    } catch (err) {
-      error('❌ Failed to load comet database:', err);
-      this.cometDatabase = [];
-    }
-  },
-
-  async loadAllDatabases() {
-    await Promise.all([
-      this.loadNebulaDatabase(),
-      this.loadGalaxyDatabase(),
-      this.loadCometDatabase()
-    ]);
-  }
-};
-
-
+import { loadCatalogs, catalogEntryFor } from './data/catalogs.js';
 
 // Enhanced supporter data structure
 let enhancedSupporters = [];
 
-// Merge supporter data with nebula database info
-const enhanceSupporterData = (supporters) => {
-  return supporters.map(supporter => {
-    const enhanced = { ...supporter };
-    
-    // Add nebula data if this is a nebula supporter
-    if (supporter.backer?.tier === 'nebula') {
-      // Extract number from ID (e.g., "nebula-1" -> 1)
-      const nebulaNumber = parseInt(supporter.id.split('-')[1]) || 1;
-      const nebulaIndex = (nebulaNumber - 1) % DatabaseManager.nebulaDatabase.length;
-      enhanced.nebulaData = DatabaseManager.nebulaDatabase[nebulaIndex];
-      log(`🌟 Enhanced ${supporter.id} with nebula: ${enhanced.nebulaData.name}`);
-    }
-    
-    // Add galaxy data if this is a galaxy supporter
-    if (supporter.backer?.tier === 'galaxy') {
-      // Extract number from ID (e.g., "galaxy-1" -> 1)
-      const galaxyNumber = parseInt(supporter.id.split('-')[1]) || 1;
-      const galaxyIndex = (galaxyNumber - 1) % DatabaseManager.galaxyDatabase.length;
-      enhanced.galaxyData = DatabaseManager.galaxyDatabase[galaxyIndex];
-      log(`🌌 Enhanced ${supporter.id} with galaxy: ${enhanced.galaxyData.name}`);
-    }
-    
-    // Add comet data if this is a comet supporter (wish from donor, map_url from road-trip stops)
-    if (supporter.backer?.tier === 'comet') {
-      const cometNumber = parseInt(supporter.id.split('-')[1]) || 1;
-      const cometIndex = (cometNumber - 1) % DatabaseManager.cometDatabase.length;
-      const dbEntry = DatabaseManager.cometDatabase[cometIndex] || {};
-      enhanced.cometData = {
-        ...dbEntry,
-        wish: supporter.backer?.wish ?? null,
-        map_url: supporter.backer?.map_url ?? dbEntry.map_url ?? null
-      };
-      if (enhanced.cometData.name) {
-        log(`☄️ Enhanced ${supporter.id} with comet: ${enhanced.cometData.name}`);
-      }
-    }
-    
-    return enhanced;
+// Pair each nebula, galaxy and comet supporter with its real object (data/catalogs.js)
+const enhanceSupporterData = (supporters) =>
+  supporters.map(supporter => {
+    const catalog = catalogEntryFor(supporter);
+    return catalog ? { ...supporter, catalog } : supporter;
   });
-};
 
 let supporters = [];
 let pinnedSupporter = null;
@@ -194,17 +110,17 @@ const Utils = {
 // Load supporters from JSON
 export const loadSupporters = async () => {
   try {
-    // Load supporters, nebula database, and galaxy database
+    // Load supporters and the catalogs of real objects at the same time
     const [supportersResponse] = await Promise.all([
       fetch('./supporters.json'),
-      DatabaseManager.loadAllDatabases()
+      loadCatalogs()
     ]);
     
     const data = await supportersResponse.json();
     supporters = data;
     log(`✅ Loaded ${supporters.length} supporters`);
     
-    // Enhance supporter data with nebula database info
+    // Pair supporters with their catalog objects
     enhancedSupporters = enhanceSupporterData(supporters);
     
     // Create HTML elements once when supporters are loaded

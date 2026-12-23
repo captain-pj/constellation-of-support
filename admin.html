@@ -344,11 +344,9 @@
         card.className = 'item-card';
         card.id = `${type}-${index}`;
 
-        const imagePath = item.thumbnail_filename.includes('assets/')
-          ? `./${item.thumbnail_filename}` // Nebulae (full path already included)
-          : type === 'galaxies'
-          ? `./assets/images/thumbnails/galaxies/${item.thumbnail_filename}` // Galaxies (just filename)
-          : `./assets/images/thumbnails/comets/${item.thumbnail_filename}`; // Comets (just filename)
+        // Every catalog uses the same fields: name, description, url, image (full path).
+        // Comets have no photo of their own (their look comes from the supporter's color).
+        const imagePath = item.image ? `./${item.image}` : '';
 
         card.innerHTML = `
                 <img src="${imagePath}" alt="${item.name}" class="item-image" 
@@ -360,7 +358,7 @@
                       0,
                       200
                     )}${item.description.length > 200 ? '...' : ''}</div>
-                    <div class="item-filename">${item.thumbnail_filename}</div>
+                    <div class="item-filename">${item.image || '(no image)'}</div>
                     
                     <div class="item-actions">
                         <button class="edit-btn" onclick="editItem('${type}', ${index})">✏️ Edit</button>
@@ -375,23 +373,12 @@
                     <textarea placeholder="Description" id="desc-${type}-${index}">${
           item.description
         }</textarea>
-                    <input type="text" placeholder="Thumbnail filename" value="${
-                      item.thumbnail_filename
+                    <input type="text" placeholder="Image path (assets/images/...)" value="${
+                      item.image || ''
                     }" id="thumb-${type}-${index}">
-                                         ${
-                                           type === 'galaxies'
-                                             ? `<input type="text" placeholder="Link URL" value="${
-                                                 item.link || ''
-                                               }" id="link-${type}-${index}">`
-                                             : ''
-                                         }
-                     ${
-                       type === 'nebulae' || type === 'comets'
-                         ? `<input type="text" placeholder="Page URL" value="${
-                             item.page_url || ''
-                           }" id="page-${type}-${index}">`
-                         : ''
-                     }
+                    <input type="text" placeholder="Page URL" value="${
+                      item.url || ''
+                    }" id="page-${type}-${index}">
                     
                     <div class="item-actions">
                         <button class="save-btn" onclick="saveItem('${type}', ${index})">💾 Save</button>
@@ -444,17 +431,8 @@
         item.description = document.getElementById(
           `desc-${type}-${index}`
         ).value;
-        item.thumbnail_filename = document.getElementById(
-          `thumb-${type}-${index}`
-        ).value;
-
-        if (type === 'galaxies') {
-          item.link = document.getElementById(`link-${type}-${index}`).value;
-        } else {
-          item.page_url = document.getElementById(
-            `page-${type}-${index}`
-          ).value;
-        }
+        item.image = document.getElementById(`thumb-${type}-${index}`).value;
+        item.url = document.getElementById(`page-${type}-${index}`).value;
 
         // Re-render the database
         renderDatabase(type, data);
@@ -492,14 +470,9 @@
         const newItem = {
           name: 'New ' + type.slice(0, -1),
           description: 'Add description here...',
-          thumbnail_filename: 'placeholder.webp',
+          url: '',
+          image: '',
         };
-
-        if (type === 'galaxies') {
-          newItem.link = '';
-        } else {
-          newItem.page_url = '';
-        }
 
         data.push(newItem);
         renderDatabase(type, data);
@@ -514,9 +487,7 @@
       function updateStats(type, data) {
         const statsDiv = document.getElementById(type + '-stats');
         const imageCount = data.filter(
-          (item) =>
-            item.thumbnail_filename &&
-            item.thumbnail_filename !== 'placeholder.webp'
+          (item) => item.image
         ).length;
 
         statsDiv.innerHTML = `
@@ -543,7 +514,9 @@
 
         const a = document.createElement('a');
         a.href = url;
-        a.download = `${type}_database.json`;
+        // Same file names the site loads (nebula_database.json, not nebulae_...)
+        const fileNames = { nebulae: 'nebula', galaxies: 'galaxy', comets: 'comet' };
+        a.download = `${fileNames[type]}_database.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);

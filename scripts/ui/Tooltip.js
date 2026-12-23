@@ -118,25 +118,16 @@ const createTooltipContent = (supporter, includeCloseButton = false) => {
     `;
   }
 
-  // Add nebula-specific information
-  if (supporter.nebulaData) {
+  // Nebula and galaxy: the real object this supporter is paired with
+  const tier = supporter.backer?.tier;
+  if ((tier === 'nebula' || tier === 'galaxy') && supporter.catalog) {
+    const { name, description = '', url } = supporter.catalog;
+    const pageUrl = safeUrl(url);
     tooltipContent += `
       <br><br>
-      <strong class="object-name">${escapeHtml(supporter.nebulaData.name)}</strong><br>
-      <p class="object-description">${escapeHtml(supporter.nebulaData.description.substring(0, 200))}...</p><br>
-      ${safeUrl(supporter.nebulaData.page_url) ? `<a href="${safeUrl(supporter.nebulaData.page_url)}" target="_blank" rel="noopener noreferrer" class="nebula-link">View on NASA/ESA →</a>` : ''}
-    `;
-  }
-
-  // Add galaxy-specific information
-  if (supporter.galaxyData) {
-    const description = supporter.galaxyData.description || 'A beautiful galaxy in the cosmos.';
-    const pageUrl = safeUrl(supporter.galaxyData.link) || 'https://www.nasa.gov';
-    tooltipContent += `
-      <br><br>
-      <strong class="object-name">${escapeHtml(supporter.galaxyData.name)}</strong><br>
+      <strong class="object-name">${escapeHtml(name)}</strong><br>
       <p class="object-description">${escapeHtml(description.substring(0, 200))}...</p><br>
-      <a href="${pageUrl}" target="_blank" rel="noopener noreferrer" class="galaxy-link">View on NASA/ESA →</a>
+      ${pageUrl ? `<a href="${pageUrl}" target="_blank" rel="noopener noreferrer" class="${tier}-link">View on NASA/ESA →</a>` : ''}
     `;
   }
 
@@ -159,9 +150,10 @@ const createTooltipContent = (supporter, includeCloseButton = false) => {
   }
 
   // Add comet-specific information: road-trip map link with the current stop name
-  if (supporter.cometData) {
-    const mapUrl = safeUrl(supporter.cometData.map_url);
-    const stopName = supporter.cometData.road_trip_stop || 'a stop on the road';
+  if (tier === 'comet') {
+    // A supporter's own map link (from the import) wins over the catalog's
+    const mapUrl = safeUrl(supporter.backer?.map_url ?? supporter.catalog?.map_url);
+    const stopName = supporter.catalog?.road_trip_stop || 'a stop on the road';
     tooltipContent += `
       <br><br>
       <p>Comets are travelers on a road trip through the cosmos. Here's where ${escapeHtml(supporter.backer?.name)} will meet Ash on her journey:</p>

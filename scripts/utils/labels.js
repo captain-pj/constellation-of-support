@@ -6,8 +6,7 @@ import { tierConfigs } from '../config/constants.js';
 export function supporterLabel(supporter) {
   const name = supporter.backer?.name || 'Anonymous';
   const tier = tierConfigs[supporter.backer?.tier]?.displayName || 'Supporter';
-  // The real object a nebula, galaxy or comet is paired with, from the catalogs
-  const catalogName =
-    supporter.galaxyData?.name || supporter.nebulaData?.name || supporter.cometData?.name;
+  // The real object a nebula, galaxy or comet is paired with (data/catalogs.js)
+  const catalogName = supporter.catalog?.name;
   return catalogName ? `${name}, ${tier}: ${catalogName}` : `${name}, ${tier}`;
 }

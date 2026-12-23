@@ -10,13 +10,11 @@ export const galaxyTier = {
   getColor: (supporter) => supporter?.color || '#3498db',
   getSize: () => SUPPORTER_CONFIG.DEFAULT_SIZE,
   render: (element, supporter) => {
-    const entry = supporter.galaxyData;
+    const entry = supporter.catalog;
     renderCatalogImage(element, {
       size: galaxyTier.getSize(),
       color: galaxyTier.getColor(supporter),
-      imageUrl: entry?.thumbnail_filename
-        ? `./assets/images/thumbnails/galaxies/${entry.thumbnail_filename}`
-        : FALLBACK_IMAGE,
+      imageUrl: entry?.image || FALLBACK_IMAGE,
       alt: entry?.name || 'Galaxy',
       fallback: 'G'
     });

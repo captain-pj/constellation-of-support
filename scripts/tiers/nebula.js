@@ -8,11 +8,11 @@ export const nebulaTier = {
   getColor: (supporter) => supporter?.color || '#4a90e2',
   getSize: () => SUPPORTER_CONFIG.DEFAULT_SIZE,
   render: (element, supporter) => {
-    const entry = supporter.nebulaData;
+    const entry = supporter.catalog;
     renderCatalogImage(element, {
       size: nebulaTier.getSize(),
       color: nebulaTier.getColor(supporter),
-      imageUrl: entry?.thumbnail_filename,
+      imageUrl: entry?.image,
       alt: entry?.name || 'Nebula',
       fallback: 'N',
       softEdge: true
