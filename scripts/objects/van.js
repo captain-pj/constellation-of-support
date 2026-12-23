@@ -1,4 +1,5 @@
 import { log } from '../utils/logger.js';
+import { reducedMotion } from '../utils/motion.js';
 
 export class Van {
   constructor(canvas, ctx, worldWidth, worldHeight) {
@@ -21,6 +22,7 @@ export class Van {
     this.lastBump = 0;
     this.rotation = 0; // For UFO abduction rotation effect
     this.isBeingAbducted = false; // Suppress bounce during abduction
+    this.opacity = 1; // Fades out during a reduced-motion abduction
     
     // Load SVG
     this.svgImage = new Image();
@@ -42,6 +44,10 @@ export class Van {
 
   update() {
     if (!this.isVisible || this.isBeingAbducted) return;
+    if (reducedMotion()) {
+      this.bounceOffset = 0; // parked: no road bumps
+      return;
+    }
     
     this.bumpTime += 0.01;
 
@@ -66,6 +72,7 @@ export class Van {
 
     // Set global composite operation to ensure van is on top
     this.ctx.globalCompositeOperation = 'source-over';
+    this.ctx.globalAlpha = this.opacity;
 
     // Hard-clip the canvas at this.y before any rotation so that no SVG
     // content — including the empty lower 33% of the van's viewBox — can

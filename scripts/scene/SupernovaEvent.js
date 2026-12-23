@@ -13,8 +13,7 @@
 // Positions are world coordinates (main.js applies the scroll transform).
 
 import { playSprite } from '../utils/SpriteAnimation.js';
-
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { reducedMotion } from '../utils/motion.js';
 
 export const TIMING = {
   SWELL: 450,
@@ -111,11 +110,11 @@ export function triggerSupernova(element, supporter, x, y, now = performance.now
   const isCurrent = () => event === thisEvent && !event.endingAt;
   const overlay = document.getElementById('supporters-overlay');
 
-  if (!prefersReducedMotion) {
+  if (!reducedMotion()) {
     element.classList.add('supernova-swell');
     overlay.classList.add('sky-dimmed');
   }
-  const explodeAt = prefersReducedMotion ? 0 : TIMING.SWELL;
+  const explodeAt = reducedMotion() ? 0 : TIMING.SWELL;
   setTimeout(() => {
     element.classList.remove('supernova-swell');
     if (isCurrent()) playSprite(element); // the explosion itself
@@ -140,7 +139,7 @@ export function endSupernova(element, now = performance.now()) {
  * Returns null when no shockwave is running.
  */
 export function getShockwave(now, scrollX, scrollY) {
-  if (!event || prefersReducedMotion) return null;
+  if (!event || reducedMotion()) return null;
   const t = (now - event.start - TIMING.SWELL) / TIMING.SHOCK;
   if (t <= 0 || t >= 1) return null;
   return { x: event.x - scrollX, y: event.y - scrollY, radius: event.maxRadius * easeOutCubic(t), band: GLINT_BAND };
@@ -203,12 +202,12 @@ const glintSupporters = (e, now) => {
 const drawRemnant = (ctx, e, now, opacity) => {
   const age = now - e.start - TIMING.SWELL;
   const grow = easeOutCubic(clamp01(age / TIMING.REMNANT_GROW));
-  const radius = REMNANT_RADIUS * (0.35 + 0.65 * grow) + (prefersReducedMotion ? 0 : age * 0.0015); // keeps expanding slowly
+  const radius = REMNANT_RADIUS * (0.35 + 0.65 * grow) + (reducedMotion() ? 0 : age * 0.0015); // keeps expanding slowly
   const alpha = opacity * grow;
   if (alpha <= 0) return;
 
   // Two copies of the gas, turning slowly in opposite directions, so it churns
-  const spin = prefersReducedMotion ? 0 : now * 0.00003;
+  const spin = reducedMotion() ? 0 : now * 0.00003;
   const size = (radius / REMNANT_RADIUS) * TEXTURE_SIZE * 1.1;
   ctx.save();
   ctx.translate(e.x, e.y);
@@ -287,13 +286,13 @@ const drawBeam = (ctx, e, dir, alpha) => {
 const flip = (v) => ({ x: -v.x, y: -v.y, z: -v.z });
 
 const drawPulsar = (ctx, e, now, opacity) => {
-  const spinAngle = prefersReducedMotion ? 2.2 : (now / PULSAR.PERIOD) * Math.PI * 2;
+  const spinAngle = reducedMotion() ? 2.2 : (now / PULSAR.PERIOD) * Math.PI * 2;
   const front = beamVector(spinAngle);
   const nearIsFront = front.z >= 0;
 
 
   // Motion trails: fainter copies of each beam at earlier angles, oldest first
-  const steps = prefersReducedMotion ? 0 : PULSAR.TRAIL;
+  const steps = reducedMotion() ? 0 : PULSAR.TRAIL;
   for (let i = steps; i >= 0; i--) {
     const v = beamVector(spinAngle - (i / Math.max(1, steps)) * PULSAR.TRAIL_SPAN);
     const fade = i === 0 ? 1 : 0.22 * (1 - i / (steps + 1));
@@ -306,7 +305,7 @@ const drawPulsar = (ctx, e, now, opacity) => {
 
   // Lighthouse pulse: brightest when a beam points most nearly at us
   const toward = Math.max(0, near.z);
-  const pulse = prefersReducedMotion ? 0.3 : Math.pow(toward, 3);
+  const pulse = reducedMotion() ? 0.3 : Math.pow(toward, 3);
   const glow = ctx.createRadialGradient(e.x, e.y, 0, e.x, e.y, 6 + pulse * 14);
   glow.addColorStop(0, `rgba(235, 247, 255, ${opacity})`);
   glow.addColorStop(0.3, `rgba(200, 230, 255, ${(0.35 + 0.5 * pulse) * opacity})`);
@@ -339,7 +338,7 @@ export function drawSupernova(ctx, now, view) {
     if (opacity <= 0) { event = null; return; }
   }
 
-  if (!prefersReducedMotion) {
+  if (!reducedMotion()) {
     // Dim: rises during the swell, eases off as the shockwave spreads
     const dimIn = clamp01(elapsed / TIMING.SWELL);
     const dimOut = clamp01((elapsed - TIMING.SWELL) / (TIMING.SHOCK * 0.6));

@@ -9,8 +9,7 @@
 // module draws everything around it: the orbiting companion, the gas stream,
 // and the flare (flash + expanding shells). Positions are world coordinates;
 // main.js has already applied the scroll transform. All timing is in ms.
-
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { reducedMotion } from '../utils/motion.js';
 
 const COMPANION_COLOR = '255, 140, 90';  // cool orange-red companion (RGB)
 const ORBIT_RADIUS = 38;                 // px from the white dwarf
@@ -102,7 +101,7 @@ const curvePoint = (x0, y0, x1, y1, x2, y2, t) => {
 
 // Gas stream: a soft curved arc from the companion onto the white dwarf, with a
 // few specks drifting slowly along it so the flow reads without flickering
-const drawStream = (ctx, s, cx, cy, intensity, now) => {
+const drawStream = (ctx, s, cx, cy, intensity, now, still) => {
   const dx = s.x - cx;
   const dy = s.y - cy;
   // Control point offset sideways, so the stream curves like it's spiralling in
@@ -123,7 +122,8 @@ const drawStream = (ctx, s, cx, cy, intensity, now) => {
   ctx.stroke();
 
   // Drifting specks; t^2 easing makes them speed up as they fall inward
-  for (let i = 0; i < STREAM_SPECKS; i++) {
+  // (left out with reduced motion: the arc alone shows the flow)
+  for (let i = 0; i < (still ? 0 : STREAM_SPECKS); i++) {
     const t = Math.pow(((now / STREAM_TRAVEL) + i / STREAM_SPECKS + s.phase) % 1, 2);
     const [px, py] = curvePoint(cx, cy, ctrlX, ctrlY, s.x, s.y, t);
     ctx.fillStyle = `rgba(255, 235, 210, ${0.8 * intensity * Math.sin(t * Math.PI)})`; // fade in and out
@@ -134,9 +134,9 @@ const drawStream = (ctx, s, cx, cy, intensity, now) => {
   ctx.restore();
 };
 
-const drawFlash = (ctx, s, t) => {
+const drawFlash = (ctx, s, t, still = false) => {
   const fade = 1 - t;
-  const radius = 20 + easeOutCubic(t) * 70;
+  const radius = still ? 60 : 20 + easeOutCubic(t) * 70; // still: brightens and fades in place
   const bloom = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, radius);
   bloom.addColorStop(0, `rgba(255, 255, 255, ${0.95 * fade})`);
   bloom.addColorStop(0.3, `rgba(${s.color}, ${0.6 * fade})`);
@@ -165,7 +165,7 @@ const drawShell = (ctx, s, t, maxRadius) => {
 export function drawNovaSystems(ctx, now, view) {
   for (const s of systems) {
     // Spontaneous flares: only on screen, never while pinned, never two at once
-    if (!prefersReducedMotion && s.flareStart === null && now >= s.nextSpontaneous) {
+    if (!reducedMotion() && s.flareStart === null && now >= s.nextSpontaneous) {
       if (isOnScreen(s, view) && !s.element.classList.contains('pinned') &&
           now - lastSpontaneous >= SPONTANEOUS_GAP) {
         flareNova(s.element, { now, buildup: FLARE.BUILDUP });
@@ -177,7 +177,9 @@ export function drawNovaSystems(ctx, now, view) {
     }
     if (!isNearView(s, view)) continue;
 
-    const angle = s.phase + (now / s.period) * Math.PI * 2;
+    // Reduced motion: the companion holds its place instead of orbiting
+    const still = reducedMotion();
+    const angle = s.phase + (still ? 0 : (now / s.period) * Math.PI * 2);
     const cx = s.x + Math.cos(angle) * ORBIT_RADIUS;
     const cy = s.y + Math.sin(angle) * ORBIT_RADIUS * ORBIT_TILT;
 
@@ -189,14 +191,16 @@ export function drawNovaSystems(ctx, now, view) {
       } else {
         const sinceFlash = elapsed - s.buildup;
         streamIntensity = 0.45 * Math.min(1, sinceFlash / FLARE.SHELL); // stream is blown away, then recovers
-        if (sinceFlash < FLARE.FLASH) drawFlash(ctx, s, sinceFlash / FLARE.FLASH);
-        drawShell(ctx, s, sinceFlash / FLARE.SHELL, FLARE.SHELL_RADIUS);
-        drawShell(ctx, s, (sinceFlash - 250) / FLARE.SHELL, FLARE.SHELL_RADIUS * 0.7);
+        if (sinceFlash < FLARE.FLASH) drawFlash(ctx, s, sinceFlash / FLARE.FLASH, still);
+        if (!still) { // reduced motion: a glow that fades, no expanding rings
+          drawShell(ctx, s, sinceFlash / FLARE.SHELL, FLARE.SHELL_RADIUS);
+          drawShell(ctx, s, (sinceFlash - 250) / FLARE.SHELL, FLARE.SHELL_RADIUS * 0.7);
+        }
         if (sinceFlash > FLARE.SHELL) s.flareStart = null;
       }
     }
 
-    drawStream(ctx, s, cx, cy, streamIntensity, now);
+    drawStream(ctx, s, cx, cy, streamIntensity, now, still);
     drawCompanion(ctx, cx, cy);
   }
 }

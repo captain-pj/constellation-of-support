@@ -1,6 +1,7 @@
 // Search functionality for finding supporters
 import { log, warn } from '../utils/logger.js';
 import { announce } from './announce.js';
+import { reducedMotion } from '../utils/motion.js';
 
 class Search {
   constructor() {
@@ -203,7 +204,7 @@ class Search {
     container.scrollTo({
       left: Math.max(0, targetScrollX),
       top: Math.max(0, targetScrollY),
-      behavior: 'smooth'
+      behavior: reducedMotion() ? 'auto' : 'smooth'
     });
 
     log(`🎯 Search: Centered on ${supporter.backer?.name || supporter.id}`);

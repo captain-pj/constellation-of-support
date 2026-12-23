@@ -3,6 +3,7 @@ import { CONFIG } from '../config/constants.js';
 import { appContext } from '../config/appContext.js';
 import { log } from '../utils/logger.js';
 import Tooltip from '../ui/Tooltip.js';
+import { reducedMotion } from '../utils/motion.js';
 
 // UFO Movement System
 const ufoMovementData = new Map();
@@ -34,7 +35,14 @@ const initializeUFOMovement = (supporter, element) => {
   const startX = centerX + Math.cos(startAngle) * hoverRadius;
   const startY = centerY + Math.sin(startAngle) * hoverRadius * 0.5; // Flatten the circle vertically
 
+  // Where it waits when the visitor has asked for reduced motion: its own spot
+  // in the sky (from supporters.json), rather than circling the shared center
+  const parkedX = Math.max(100, Math.min(CONFIG.CANVAS.WIDTH - 100, supporter.x));
+  const parkedY = Math.max(UFO_Y_MIN + 50, Math.min(UFO_Y_MAX, supporter.y));
+
   const movementData = {
+    parkedX,
+    parkedY,
     centerX: centerX,
     centerY: centerY,
     currentAngle: startAngle,
@@ -52,9 +60,10 @@ const initializeUFOMovement = (supporter, element) => {
   ufoMovementData.set(supporter.id, movementData);
 
   // Set initial position
-  element.style.left = `${startX}px`;
-  element.style.top = `${startY}px`;
-  element.dataset.adjustedY = startY;
+  const still = reducedMotion();
+  element.style.left = `${still ? parkedX : startX}px`;
+  element.style.top = `${still ? parkedY : startY}px`;
+  element.dataset.adjustedY = still ? parkedY : startY;
 
   log(`🛸 UFO ${supporter.id} hovering around (${centerX}, ${centerY}) with radius ${hoverRadius}px`);
 };
@@ -67,6 +76,19 @@ export const updateUFOPositions = (supporterElements, pinnedSupporter) => {
   // Update every 16ms (60fps) for smooth movement
   if (deltaTime < 16) return;
   lastUFOUpdateTime = currentTime;
+
+  // Reduced motion: each UFO waits at its own spot instead of circling
+  if (reducedMotion()) {
+    ufoMovementData.forEach((movementData, supporterId) => {
+      const element = supporterElements.get(supporterId);
+      if (!element || (pinnedSupporter && pinnedSupporter.id === supporterId)) return;
+      if (element.dataset.adjustedY === String(movementData.parkedY)) return; // already parked
+      element.style.left = `${movementData.parkedX}px`;
+      element.style.top = `${movementData.parkedY}px`;
+      element.dataset.adjustedY = movementData.parkedY;
+    });
+    return;
+  }
 
   ufoMovementData.forEach((movementData, supporterId) => {
     const element = supporterElements.get(supporterId);

@@ -14,6 +14,7 @@ import { log, error } from './utils/logger.js';
 import { resetSprite } from './utils/SpriteAnimation.js';
 import { flareNova } from './scene/NovaSystems.js';
 import { triggerSupernova, endSupernova } from './scene/SupernovaEvent.js';
+import { reducedMotion } from './utils/motion.js';
 
 // Database Manager - consolidates all database loading
 const DatabaseManager = {
@@ -343,7 +344,6 @@ const addSupporterEventListeners = (dot, supporter, adjustedY) => {
 // Set while a keyboard press is opening a supporter (see keydown above)
 let openedByKeyboard = false;
 
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Scroll the sky so the element sits in the middle of the screen
 const centerInView = (element) => {
@@ -354,7 +354,7 @@ const centerInView = (element) => {
   wrapper.scrollTo({
     left: x - wrapper.clientWidth / 2,
     top: y - wrapper.clientHeight / 2,
-    behavior: prefersReducedMotion ? 'auto' : 'smooth'
+    behavior: reducedMotion() ? 'auto' : 'smooth'
   });
 };
 

@@ -8,10 +8,11 @@
 //   absorb   the van is pulled in with a flash
 //   retract  the beam pulls back up into the ship
 //   exit     the saucer tilts and shoots off into the sky
+// With reduced motion the same story plays as fades: the saucer fades in
+// above the van, the beam fades on, the van fades away in it, the saucer fades out.
 // Positions are world coordinates; main.js applies the scroll transform.
 import { log } from '../utils/logger.js';
-
-const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { reducedMotion } from '../utils/motion.js';
 
 const PHASES = [
   ['enter', 2200],
@@ -48,6 +49,7 @@ export class CanvasUFO {
     this.x = worldWidth / 2;
     this.y = -this.height;
     this.tilt = 0;
+    this.alpha = 1; // saucer opacity (used for the reduced-motion fades)
 
     this.isVisible = false;
     this.isAbducting = false;
@@ -113,9 +115,15 @@ export class CanvasUFO {
     this.phaseT = t;
     this.now = now;
 
-    const bob = prefersReducedMotion ? 0 : Math.sin(now / 700) * 5;
-    const sway = prefersReducedMotion ? 0 : Math.sin(now / 1300) * 0.015;
+    if (reducedMotion()) {
+      this._updateStill(name, t);
+      return;
+    }
+
+    const bob = Math.sin(now / 700) * 5;
+    const sway = Math.sin(now / 1300) * 0.015;
     const van = this.van;
+    this.alpha = 1;
 
     switch (name) {
       case 'enter':
@@ -155,6 +163,22 @@ export class CanvasUFO {
     }
   }
 
+  // Reduced motion: nothing travels; things fade in and out where they are
+  _updateStill(name, t) {
+    const van = this.van;
+    this.y = this.hoverY;
+    this.tilt = 0;
+    switch (name) {
+      case 'enter': this.alpha = easeOutCubic(t); break;
+      case 'lift': this.alpha = 1; van.opacity = 1 - easeInOutSine(t); break;
+      case 'absorb':
+      case 'retract': this.alpha = 1; van.isVisible = false; break;
+      case 'exit': this.alpha = 1 - t; break;
+      case 'done': this._finish(); break;
+      default: this.alpha = 1;
+    }
+  }
+
   _finish() {
     log('🛸 Abduction sequence complete');
     this.isVisible = false;
@@ -174,6 +198,7 @@ export class CanvasUFO {
     if (!van) return;
     van.y = this._vanOriginalY ?? this.worldHeight;
     van.rotation = 0;
+    van.opacity = 1;
     van.bounceOffset = 0;
     van.bumpTime = 0;
     van.lastBump = 0;
@@ -185,6 +210,16 @@ export class CanvasUFO {
   // How much of the beam exists (0..1 of the way to the ground) and its brightness
   _beamState() {
     const { phase, phaseT: t } = this;
+    if (reducedMotion()) {
+      // The beam fades on and off instead of shooting down and pulling back
+      switch (phase) {
+        case 'fire': return { reach: 1, power: t };
+        case 'lift':
+        case 'absorb': return { reach: 1, power: 1 };
+        case 'retract': return { reach: 1, power: 1 - t };
+        default: return null;
+      }
+    }
     switch (phase) {
       case 'fire': return { reach: easeOutCubic(t), power: 1 };
       case 'lift': return { reach: 1, power: 1 };
@@ -198,6 +233,7 @@ export class CanvasUFO {
     if (!this.isVisible) return;
     const ctx = this.ctx;
     ctx.save();
+    ctx.globalAlpha = this.alpha;
     ctx.globalCompositeOperation = 'lighter'; // light adds up
     const beam = this._beamState();
     if (beam) this._drawBeam(ctx, beam);
@@ -224,7 +260,7 @@ export class CanvasUFO {
     if (g.bottom - g.top < 2) return;
     const x = this.x;
     const now = this.now;
-    const flicker = prefersReducedMotion ? 1 : 0.92 + 0.08 * Math.sin(now / 37) * Math.sin(now / 91);
+    const flicker = reducedMotion() ? 1 : 0.92 + 0.08 * Math.sin(now / 37) * Math.sin(now / 91);
 
     // 1. Volumetric cone: three nested layers, wide and faint to narrow and bright
     for (const [widthScale, alpha] of [[1.25, 0.10], [1.0, 0.16], [0.55, 0.20]]) {
@@ -244,7 +280,7 @@ export class CanvasUFO {
 
     // 2. Rings of light rippling along the beam (downward while it fires,
     //    upward while it lifts the van)
-    if (!prefersReducedMotion) {
+    if (!reducedMotion()) {
       const spacing = 90;
       const direction = this.phase === 'fire' ? 1 : -1;
       const shift = ((now * 0.12 * direction) % spacing + spacing) % spacing;
@@ -260,7 +296,7 @@ export class CanvasUFO {
     }
 
     // 3. Dust and specks drifting up toward the ship
-    if (!prefersReducedMotion) {
+    if (!reducedMotion()) {
       for (const s of this.specks) {
         const travel = ((now * s.speed) / g.fullLength + s.offset) % 1; // 0 = ground, 1 = ship
         const y = g.top + g.fullLength * (1 - travel);
@@ -288,7 +324,7 @@ export class CanvasUFO {
     // 5. Pool of light on the ground (only once the beam reaches it)
     if (g.bottom >= this.groundY - 1) {
       const landed = this.phase === 'lift' ? 1 : this.phase === 'absorb' ? 1 : this.phaseT;
-      const pulse = prefersReducedMotion ? 1 : 0.85 + 0.15 * Math.sin(now / 180);
+      const pulse = reducedMotion() ? 1 : 0.85 + 0.15 * Math.sin(now / 180);
       const rx = g.groundHalf * 1.6;
       const pool = ctx.createRadialGradient(x, this.groundY, 0, x, this.groundY, rx);
       pool.addColorStop(0, `rgba(${BEAM_COLOR}, ${0.45 * pulse * power * landed})`);
@@ -310,7 +346,7 @@ export class CanvasUFO {
     const { phase, phaseT: t, now } = this;
     let level = 0.35;
     if (phase === 'enter') level = 0.35 * t;
-    if (phase === 'charge') level = 0.35 + 0.65 * t * (prefersReducedMotion ? 1 : 0.8 + 0.2 * Math.sin(now / 60));
+    if (phase === 'charge') level = 0.35 + 0.65 * t * (reducedMotion() ? 1 : 0.8 + 0.2 * Math.sin(now / 60));
     if (phase === 'fire' || phase === 'lift') level = 1;
     if (phase === 'absorb') level = 1.6 - t * 0.6;
     if (phase === 'retract' || phase === 'exit') level = 1 - (phase === 'exit' ? t : 0.3 * t);
@@ -334,6 +370,7 @@ export class CanvasUFO {
   _drawSaucer(ctx) {
     if (!this.imageLoaded) return;
     ctx.save();
+    ctx.globalAlpha = this.alpha;
     ctx.translate(this.x, this.y);
     ctx.rotate(this.tilt);
     ctx.drawImage(this.image, -this.width / 2, -this.height / 2, this.width, this.height);

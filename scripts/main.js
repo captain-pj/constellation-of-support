@@ -27,6 +27,7 @@ import {
   updateUFOPositions,
   getSupporterElements,
 } from './supporters.js';
+import { reducedMotion } from './utils/motion.js';
 
 log('🚀 Starting script execution...');
 
@@ -113,7 +114,11 @@ const STAR_MARGIN = 4; // px: draw stars just outside the edge so none pop in
 
 function drawBackgroundStarsToOffscreen(scrollX, scrollY, now, shock) {
   bgStarCtx.clearRect(0, 0, viewW, viewH);
-  const parallaxStrength = 0.8;
+  const still = reducedMotion(); // reduced motion: steady stars, no twinkle
+  // Parallax: farther star layers slide at a different speed as you scroll,
+  // which gives depth but is a classic motion-sickness trigger. With reduced
+  // motion all layers move together with the sky, like one flat backdrop.
+  const parallaxStrength = still ? 0 : 0.8;
 
   backgroundStarLayers.forEach(({ backgroundStars, depth }) => {
     // Screen position = world position - parallax offset - scroll
@@ -129,8 +134,9 @@ function drawBackgroundStarsToOffscreen(scrollX, scrollY, now, shock) {
           y < -STAR_MARGIN || y > viewH + STAR_MARGIN) return;
 
       // Twinkling effect for background stars
-      const twinkle =
-        0.7 + 0.3 * Math.sin(now * 0.001 + backgroundStar.twinkle);
+      const twinkle = still
+        ? 0.85
+        : 0.7 + 0.3 * Math.sin(now * 0.001 + backgroundStar.twinkle);
       let radius = backgroundStar.radius * twinkle;
       let color = backgroundStar.color;
 
@@ -196,7 +202,9 @@ function animate() {
   // Redraw stars on the twinkle interval, right away if the view moved, and
   // every frame while a supernova shockwave passes (screen coordinates)
   const shock = getShockwave(currentTime, scrollX, scrollY - SAFARI_MOBILE_OFFSET_Y);
-  if (scrolled || shock || currentTime - lastBgStarDraw > BG_STAR_INTERVAL) {
+  // (With reduced motion the stars don't twinkle, so the interval redraw is skipped.)
+  const twinkleDue = !reducedMotion() && currentTime - lastBgStarDraw > BG_STAR_INTERVAL;
+  if (scrolled || shock || twinkleDue || lastBgStarDraw === 0) {
     drawBackgroundStarsToOffscreen(scrollX, scrollY, currentTime, shock);
     lastBgStarDraw = currentTime;
   }
@@ -224,8 +232,8 @@ function animate() {
   // Draw desert
   drawDesert(ctx, CANVAS_WIDTH, CANVAS_HEIGHT);
 
-  // Update desert scroll (automatic animation)
-  updateDesertScroll();
+  // Update desert scroll (automatic animation; parked with reduced motion)
+  if (!reducedMotion()) updateDesertScroll();
 
   // Update and draw van
   van.update();

@@ -258,8 +258,16 @@ canvas {
   100% { transform: translate(-50%, -50%) scale(1); filter: brightness(1); }
 }
 
+/* Reduced motion: the core brightens in place instead of swelling */
+@keyframes novaFlashStill {
+  0% { filter: brightness(1); }
+  12% { filter: brightness(3.5); }
+  100% { filter: brightness(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .supporter-dot.nova { animation: none; }
+  .supporter-dot.nova.nova-flash { animation: novaFlashStill 0.9s ease-out; }
 }
 
 /* Scaling for nebulae, galaxies, supernova (larger dot objects) */
@@ -999,5 +1007,33 @@ canvas {
 
   #intro-modal-close {
     align-self: flex-end;
+  }
+}
+/* ── Reduced motion (site-wide) ──────────────────────────────────────────
+   For visitors whose device is set to reduce motion: everything stays
+   visible and clickable, it just holds still. The canvas parts (background
+   stars, desert, van, comets, UFOs, novae, supernova, abduction) check the
+   same setting in scripts/utils/motion.js. */
+@media (prefers-reduced-motion: reduce) {
+  /* Stars: steady light instead of twinkling and spinning */
+  .supporter-dot.star {
+    animation: none;
+    opacity: 0.85;
+  }
+
+  /* Search highlight: a steady bright frame instead of a pulsing one */
+  .supporter-dot.search-highlight::after {
+    animation: none;
+  }
+
+  /* Thank-you screen: no pulsing title */
+  .supporter-takeover h1 {
+    animation: none;
+  }
+
+  /* Intro modal: appears without sliding */
+  .intro-modal,
+  .intro-modal-box {
+    animation: none;
   }
 }
