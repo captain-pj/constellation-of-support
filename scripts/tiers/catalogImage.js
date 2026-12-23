@@ -26,7 +26,6 @@ export function renderCatalogImage(element, { size, color, imageUrl, alt, fallba
   frame.className = softEdge ? 'catalog-frame soft-edge' : 'catalog-frame';
   frame.style.width = `${size}px`;
   frame.style.height = `${size}px`;
-  frame.style.fontSize = `${size * 0.4}px`; // sizes the fallback letter
 
   const img = document.createElement('img');
   img.className = 'catalog-img';
@@ -38,6 +37,7 @@ export function renderCatalogImage(element, { size, color, imageUrl, alt, fallba
   const letter = document.createElement('span');
   letter.className = 'catalog-fallback';
   letter.textContent = fallback;
+  letter.style.fontSize = `${size * 0.4}px`;
   letter.setAttribute('aria-hidden', 'true');
   img.addEventListener('error', () => {
     img.hidden = true;
