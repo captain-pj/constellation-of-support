@@ -8,6 +8,8 @@ Every supporter is an object in the sky, and the object depends on their level o
 
 **Live:** [constellationofsupport.netlify.app](https://constellationofsupport.netlify.app)
 
+Built by [Courtney Hoskins](https://www.courtneyhoskins.com), with AI pair-programming (Cursor, Claude Code).
+
 ## The sky
 
 | Tier | What you see | When you click it |
@@ -138,4 +140,4 @@ Netlify builds from `main` using [`netlify.toml`](netlify.toml): it runs `npm ru
 
 ## License
 
-© 2026 Little Oneironaut Productions. All rights reserved.
+The code is [MIT licensed](LICENSE): use it, learn from it, build on it. The artwork, images and supporter data are © 2026 Little Oneironaut Productions, all rights reserved, apart from the NASA/ESA imagery and Font Awesome icons, which keep their own terms. [`LICENSE`](LICENSE) has the details.
