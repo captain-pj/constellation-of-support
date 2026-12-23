@@ -39,9 +39,9 @@ const safeUrl = (url) => {
 const getSocialUrl = (handle, platform) => {
   if (!handle || !platform) return null;
 
-  const cleanHandle = encodeURIComponent(handle.replace('@', '').trim());
+  const cleanHandle = encodeURIComponent(String(handle).replace('@', '').trim());
 
-  switch (platform.toLowerCase()) {
+  switch (String(platform).toLowerCase()) {
     case 'instagram':
       return `https://instagram.com/${cleanHandle}`;
     case 'x':
@@ -85,7 +85,7 @@ const SOCIAL_ICONS = {
 };
 
 const getSocialIcon = (platform) =>
-  icon(SOCIAL_ICONS[platform?.toLowerCase()] || 'link', 'social-icon');
+  icon(SOCIAL_ICONS[String(platform).toLowerCase()] || 'link', 'social-icon');
 
 // Create tooltip content based on supporter type
 const createTooltipContent = (supporter, includeCloseButton = false) => {

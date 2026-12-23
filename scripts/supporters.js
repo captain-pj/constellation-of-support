@@ -364,8 +364,10 @@ const createSupporterElement = (supporter) => {
   const tierConfig = Utils.getTierConfig(supporter.backer?.tier);
   const tierRenderer = Utils.getTierRenderer(supporter.backer?.tier);
   
-      // Generate and assign color to supporter if not already present
-    if (!supporter.color) {
+    // Color: must be a plain #rrggbb hex. It ends up inside style attributes
+    // in the tier templates, so anything else (missing, or a hand-edited value
+    // that could break out of the attribute) is replaced with a generated color.
+    if (!/^#[0-9a-f]{6}$/i.test(supporter.color || '')) {
       supporter.color = Utils.generateSupporterColor(supporter);
     }
     

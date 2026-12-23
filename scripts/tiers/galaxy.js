@@ -66,18 +66,25 @@ export const galaxyTier = {
         text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
       ">
         <img src="${imageUrl}" 
-             alt="${galaxyName}" 
+             alt="" 
              style="
                width: 100%;
                height: 100%;
                object-fit: cover;
                border-radius: 50%;
              "
-             onerror="this.style.display='none'; this.nextSibling.style.display='flex';"
         />
         <span style="display: none;">G</span>
       </div>
     `;
+
+    // If the picture fails to load, show the "G" placeholder instead (handler
+    // added in JS rather than inline onerror="" so the CSP can block inline code)
+    const img = element.querySelector('img');
+    img?.addEventListener('error', () => {
+      img.style.display = 'none';
+      if (img.nextElementSibling) img.nextElementSibling.style.display = 'flex';
+    });
 
     // Store the color and glow element for later use
     element.dataset.galaxyColor = color;

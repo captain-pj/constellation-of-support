@@ -91,46 +91,6 @@
       </div>
     </div>
 
-    <script>
-      // Intro modal logic — runs before ES module to avoid any loading delay
-      (function () {
-        const STORAGE_KEY = 'constellation_hide_intro';
-        const modal = document.getElementById('intro-modal');
-        const closeBtn = document.getElementById('intro-modal-close');
-        const checkbox = document.getElementById('dont-show-again');
-        const helpBtn = document.getElementById('help-toggle');
-
-        function openModal() {
-          modal.classList.remove('hidden');
-        }
-
-        function closeModal() {
-          if (checkbox.checked) {
-            localStorage.setItem(STORAGE_KEY, 'true');
-          }
-          modal.classList.add('hidden');
-        }
-
-        closeBtn.addEventListener('click', closeModal);
-        helpBtn.addEventListener('click', openModal);
-
-        // Dismiss on backdrop click
-        modal.addEventListener('click', function (e) {
-          if (e.target === modal) closeModal();
-        });
-
-        // Dismiss with Escape key
-        document.addEventListener('keydown', function (e) {
-          if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
-        });
-
-        // Show on first visit (after a brief pause for the scene to start loading)
-        if (!localStorage.getItem(STORAGE_KEY)) {
-          setTimeout(openModal, 600);
-        }
-      })();
-    </script>
-
     <!-- App bundle built by esbuild from scripts/main.js (npm run build / npm run dev) -->
     <script type="module" src="dist/app.js"></script>
   </body>

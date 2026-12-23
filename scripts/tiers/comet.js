@@ -229,11 +229,16 @@ export const cometTier = {
                backface-visibility: hidden;
                will-change: transform;
              "
-             onerror="this.style.display='none';"
         />
       </div>
     `;
     
+    // If the picture is missing, hide the broken-image icon (handler added in JS
+    // rather than an inline onerror="" so the Content Security Policy can block inline code)
+    element.querySelector('.comet-image')?.addEventListener('error', (e) => {
+      e.target.style.display = 'none';
+    });
+
     // Add comet-specific glow functionality (no background, only box-shadow)
     const glowElement = element.querySelector('.comet-glow');
     createCometGlowFunctions(element, color, size, glowElement);

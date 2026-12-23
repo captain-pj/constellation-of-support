@@ -28,8 +28,12 @@ import {
   getSupporterElements,
 } from './supporters.js';
 import { reducedMotion } from './utils/motion.js';
+import { initIntroModal } from './ui/IntroModal.js';
 
 log('🚀 Starting script execution...');
+
+// The intro box doesn't depend on the scene, so wire it up right away
+initIntroModal();
 
 // Canvas setup
 const canvas = document.getElementById('starCanvas');

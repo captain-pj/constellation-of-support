@@ -2,11 +2,26 @@
   publish = "."
   command = "npm run build"  # esbuild bundles scripts/ into dist/app.js
 
+# Security headers for every page and file.
+# Content-Security-Policy is the browser-enforced allowlist of where code, styles,
+# fonts and images may come from. Even if a supporter's data ever slipped past
+# the escaping in the code, the browser would refuse to run injected scripts.
+#   script-src 'self'      only our own bundled JS: no inline <script>, no onclick="" attributes
+#   style-src              our CSS + Adobe Fonts (Typekit) CSS; 'unsafe-inline' because the
+#                          tier templates use style="" attributes
+#   font-src               Adobe Fonts
+#   img-src https: data:   supernova art and the NASA fallback image can come from other sites
+#   connect-src 'self'     fetch() only to our own JSON files
+#   frame-ancestors        which sites may embed this page in an iframe (Squarespace, our sites)
+# X-Frame-Options is left out on purpose: frame-ancestors replaces it, and "ALLOWALL"
+# was never a valid value.
 [[headers]]
   for = "/*"
   [headers.values]
-    X-Frame-Options = "ALLOWALL"
-    Content-Security-Policy = "frame-ancestors 'self' https://*.squarespace.com https://alienationmovie.com https://www.alienationmovie.com https://littleoneironaut.com https://www.littleoneironaut.com https://courtneyhoskins.com https://www.courtneyhoskins.com"
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net; font-src 'self' https://use.typekit.net; img-src 'self' data: https:; connect-src 'self'; media-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self' https://*.squarespace.com https://alienationmovie.com https://www.alienationmovie.com https://littleoneironaut.com https://www.littleoneironaut.com https://courtneyhoskins.com https://www.courtneyhoskins.com"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
 
 # supporters.json — short cache so new backers appear within minutes after a deploy
 [[headers]]
@@ -43,6 +58,76 @@
   for = "/*.webp"
   [headers.values]
     Cache-Control = "public, max-age=604800, immutable"
+
+# Files in the repo that aren't part of the site: answer with the 404 page instead
+# of publishing them (the admin page, import tools, docs, test page, build files).
+# These must come before the catch-all rule below; force = true makes them win
+# even though the files exist.
+[[redirects]]
+  from = "/admin.html"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/tools/*"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/test_comet.html"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/README.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/PROJECT_SPEC.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/OPTIMIZATION_AUDIT.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/deploy.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/scripts/config/README.md"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/package-lock.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/supporters-import-template.csv"
+  to = "/404.html"
+  status = 404
+  force = true
 
 [[redirects]]
   from = "/*"
