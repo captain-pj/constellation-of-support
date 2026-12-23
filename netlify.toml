@@ -76,12 +76,6 @@
   force = true
 
 [[redirects]]
-  from = "/test_comet.html"
-  to = "/404.html"
-  status = 404
-  force = true
-
-[[redirects]]
   from = "/README.md"
   to = "/404.html"
   status = 404

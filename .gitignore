@@ -49,8 +49,9 @@ jspm_packages/
 # dotenv environment variables file
 .env
 
-# IDE files
+# IDE / AI assistant files
 .vscode/
+.claude/
 .idea/
 *.swp
 *.swo
@@ -87,6 +88,7 @@ assets/images/thumbnails/comets/stars_and_mountains.png
 
 # Supporter import pipeline — keep exports and backups out of git
 supporters.json.backup
+supporters.json.before-*
 tools/exports/
 *.csv
 !supporters-import-template.csv
