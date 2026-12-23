@@ -4,7 +4,7 @@
 
 An interactive night sky made for the independent sci-fi film [Alienation](https://alienationmovie.com), to publicly thank the people who backed its development crowdfunding campaign on [Seed&Spark](https://seedandspark.com/fund/alienation#story).
 
-Every supporter is an object in the sky, and the object depends on their level of support: a star, a nebula, a galaxy, a comet, a nova, a supernova or a UFO. Nebulae and galaxies are real ones, paired with photos and descriptions from NASA and ESA. Click anything to see who it is, and some objects do a lot more than that.
+Every supporter is an object in the sky, and the object depends on their level of support: a star, a nebula, a galaxy, a comet, a nova, a supernova or a UFO. Nebulae and galaxies are real objects, paired with photos and descriptions from NASA and ESA. Click anything to see who it is, and some objects do a lot more than that.
 
 **Live:** [constellationofsupport.netlify.app](https://constellationofsupport.netlify.app)
 
