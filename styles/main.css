@@ -1147,3 +1147,19 @@ canvas {
     animation: none;
   }
 }
+
+/* Shown only when JavaScript is off */
+.noscript-message {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: 2rem;
+  text-align: center;
+  color: #cad7ff;
+  background: #000;
+  z-index: 10000;
+}
+.noscript-message a {
+  color: #9bb0ff;
+}

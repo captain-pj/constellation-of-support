@@ -3,7 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Alienation: Constellation of Support</title>
+    <title>Constellation of Support · Alienation</title>
+    <meta name="description" content="A map of the supporters making our story possible. Join your place in the stars!" />
+    <meta name="theme-color" content="#000000" />
+    <!-- The address search engines should treat as the real one (change when the
+         page moves to alienationmovie.com/constellation-of-support) -->
+    <link rel="canonical" href="https://constellationofsupport.netlify.app/" />
+
+    <!-- Link previews (Facebook, iMessage, Slack, LinkedIn, ...). Image paths must be full URLs. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Alienation" />
+    <meta property="og:title" content="Constellation of Support · Alienation" />
+    <meta property="og:description" content="A map of the supporters making our story possible. Join your place in the stars!" />
+    <meta property="og:url" content="https://constellationofsupport.netlify.app/" />
+    <meta property="og:image" content="https://constellationofsupport.netlify.app/assets/images/og-preview.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A flying saucer beams a van up from the desert under a night sky full of supporters' stars, galaxies and comets." />
+    <!-- X / Twitter reads the og: tags above; this asks for the large image card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image:alt" content="A flying saucer beams a van up from the desert under a night sky full of supporters' stars, galaxies and comets." />
+
     <!-- Start connecting to the font servers early (Typekit CSS + font files) -->
     <link rel="preconnect" href="https://use.typekit.net" crossorigin />
     <link rel="preconnect" href="https://p.typekit.net" crossorigin />
@@ -45,13 +65,21 @@
       </div>
       <!-- Supporter count — sits below the buttons -->
       <div id="supporter-count">
-        <span id="supporter-count-text">0 celestial objects!</span>
+        <!-- Filled in once the supporters have loaded (main.js) -->
+        <span id="supporter-count-text"></span>
         <a href="https://seedandspark.com/fund/alienation#story" target="_blank" rel="noopener noreferrer">Add yours!</a>
       </div>
     </div>
 
     <h1 class="visually-hidden">Constellation of Support: the supporters of the film Alienation</h1>
     <p class="visually-hidden">Each supporter is an object in the night sky. Press Tab to move between them from left to right, and Enter to open one.</p>
+
+    <noscript>
+      <p class="noscript-message">
+        The Constellation of Support is an interactive night sky and needs JavaScript.
+        <a href="https://seedandspark.com/fund/alienation#story">Learn about Alienation on Seed&amp;Spark</a>.
+      </p>
+    </noscript>
 
     <div id="canvas-wrapper">
       <canvas id="starCanvas" aria-hidden="true"></canvas>
