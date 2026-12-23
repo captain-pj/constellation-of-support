@@ -49,5 +49,8 @@ export function renderCatalogImage(element, { size, color, imageUrl, alt, fallba
   frame.append(img, letter);
   element.append(glow, frame);
 
-  createGlowFunctions(element, color, size, glow);
+  // The glow element is exactly the photo's size. A box-shadow only paints
+  // outside its element, so a glow element larger than the photo leaves an
+  // unlit band between the photo's edge and the glow (the dark ring).
+  createGlowFunctions(element, color, size, glow, { glowScale: 1 });
 }

@@ -6,8 +6,9 @@
  * - 3 args (element, color, size): glow is applied on the element itself (boxShadow + border). Used by supernova, ufo.
  * - 4 args (element, color, size, glowElement): glow is applied on a separate glowElement (radial-gradient + boxShadow).
  *   Attaches mouseenter/mouseleave on element to drive glow. Used by star, nebula, galaxy.
+ *   glowScale: how big the glow element grows, relative to size (default 1.2).
  */
-export function createGlowFunctions(element, color, size, glowElement) {
+export function createGlowFunctions(element, color, size, glowElement, { glowScale = 1.2 } = {}) {
   if (glowElement) {
     // Glow-element mode: radial gradient on a separate element, with hover listeners
     let isHovered = false;
@@ -16,8 +17,8 @@ export function createGlowFunctions(element, color, size, glowElement) {
       const r = parseInt(color.slice(1, 3), 16);
       const g = parseInt(color.slice(3, 5), 16);
       const b = parseInt(color.slice(5, 7), 16);
-      glowElement.style.width = `${size * 1.2}px`;
-      glowElement.style.height = `${size * 1.2}px`;
+      glowElement.style.width = `${size * glowScale}px`;
+      glowElement.style.height = `${size * glowScale}px`;
       glowElement.style.background = `radial-gradient(circle, rgba(${r}, ${g}, ${b}, 0.3) 0%, transparent 70%)`;
       glowElement.style.boxShadow = `0 0 30px rgba(${r}, ${g}, ${b}, 0.6)`;
       if (glowElement.dataset.animation) {
