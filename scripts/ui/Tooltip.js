@@ -1,10 +1,10 @@
 // Tooltip.js - Consolidated tooltip logic for all supporter types
 import { TOOLTIP_CONFIG, CANVAS_CONFIG } from '../config/constants.js';
 import { supporterLabel } from '../utils/labels.js';
+import { escapeHtml, safeUrl } from '../utils/sanitize.js';
 import { appContext } from '../config/appContext.js';
 import { icon } from './icons.js';
-import { resetSprite } from '../utils/SpriteAnimation.js';
-import { endSupernova } from '../scene/SupernovaEvent.js';
+import { tierFor } from '../tiers/index.js';
 
 // State
 let pinnedSupporter = null;
@@ -12,30 +12,7 @@ let pinnedSupporter = null;
 const tooltip = document.getElementById('tooltip');
 
 // Security: tooltip HTML is built from supporter-submitted form data, so every
-// value inserted into it must be escaped (text) or validated (URLs).
-const escapeHtml = (str) => {
-  if (str == null || str === '') return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-};
-
-// Only allow http(s) links (blocks javascript:, data:, etc.). Returns an
-// attribute-safe string, or null if the URL isn't allowed.
-const safeUrl = (url) => {
-  if (!url) return null;
-  try {
-    const parsed = new URL(String(url).trim());
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
-    return escapeHtml(parsed.href);
-  } catch {
-    return null;
-  }
-};
-
+// value inserted into it goes through escapeHtml (text) or safeUrl (links).
 // Social media utility functions
 const getSocialUrl = (handle, platform) => {
   if (!handle || !platform) return null;
@@ -91,7 +68,7 @@ const getSocialIcon = (platform) =>
 // Create tooltip content based on supporter type
 const createTooltipContent = (supporter, includeCloseButton = false) => {
   let tooltipContent = `
-    <strong class="supporter-name">${supporter.backer.tier === 'comet' ? 'Comet' : ''} ${escapeHtml(supporter.backer?.name || 'Unknown')}</strong>
+    <strong class="supporter-name">${tierFor(supporter).titlePrefix || ''} ${escapeHtml(supporter.backer?.name || 'Unknown')}</strong>
     <p class="supporter-tier">${escapeHtml(supporter.backer.tier || 'star')}</p>
   `;
 
@@ -118,59 +95,8 @@ const createTooltipContent = (supporter, includeCloseButton = false) => {
     `;
   }
 
-  // Nebula and galaxy: the real object this supporter is paired with
-  const tier = supporter.backer?.tier;
-  if ((tier === 'nebula' || tier === 'galaxy') && supporter.catalog) {
-    const { name, description = '', url } = supporter.catalog;
-    const pageUrl = safeUrl(url);
-    tooltipContent += `
-      <br><br>
-      <strong class="object-name">${escapeHtml(name)}</strong><br>
-      <p class="object-description">${escapeHtml(description.substring(0, 200))}...</p><br>
-      ${pageUrl ? `<a href="${pageUrl}" target="_blank" rel="noopener noreferrer" class="${tier}-link">View on NASA/ESA →</a>` : ''}
-    `;
-  }
-
-  // Add supernova-specific information: backer's uploaded art (image / audio / video)
-  // and an optional legacy/dedication message. Persistent post-burst display is a
-  // separate follow-up — for now we surface the upload here in the tooltip.
-  if (supporter.backer?.tier === 'supernova') {
-    const artUrl = safeUrl(supporter.backer.art_url);
-    if (artUrl) {
-      // Try to render images inline; for non-image media (audio/video) link out.
-      const isImage = /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(artUrl);
-      tooltipContent += `
-        <br><br>
-        <strong class="object-name">A seed for the universe</strong><br>
-        ${isImage
-          ? `<a href="${artUrl}" target="_blank" rel="noopener noreferrer"><img src="${artUrl}" alt="Artwork by ${escapeHtml(supporter.backer?.name || 'this supporter')}" class="supernova-art" /></a>`
-          : `<a href="${artUrl}" target="_blank" rel="noopener noreferrer" class="supernova-link">Open the work →</a>`}
-      `;
-    }
-  }
-
-  // Add comet-specific information: road-trip map link with the current stop name
-  if (tier === 'comet') {
-    // A supporter's own map link (from the import) wins over the catalog's
-    const mapUrl = safeUrl(supporter.backer?.map_url ?? supporter.catalog?.map_url);
-    const stopName = supporter.catalog?.road_trip_stop || 'a stop on the road';
-    tooltipContent += `
-      <br><br>
-      <p>Comets are travelers on a road trip through the cosmos. Here's where ${escapeHtml(supporter.backer?.name)} will meet Ash on her journey:</p>
-      ${mapUrl ? `<a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="comet-link">Where Ash is now: ${escapeHtml(stopName)} →</a>` : `<p class="comet-link">Where Ash is now: ${escapeHtml(stopName)}</p>`}
-    `;
-  }
-
-  // Nova message (the backer's "words of encouragement"). Rendered the same
-  // way the placeholder used to read, but pulls the actual transmission
-  // from the supporter's data.
-  if (supporter.backer.tier === 'nova' && supporter.backer.transmission) {
-    tooltipContent += `
-    <br><br>
-    <p class="object-description">A message from ${escapeHtml(supporter.backer?.name)}:</p><br>
-    <p class="object-description"><em>${escapeHtml(supporter.backer.transmission)}</em></p>
-    `;
-  }
+  // Whatever this supporter's tier adds (catalog object, comet road trip, art, message)
+  tooltipContent += tierFor(supporter).tooltip?.(supporter) || '';
 
   // Add close button if requested (handler attached via delegation)
   if (includeCloseButton) {
@@ -334,9 +260,8 @@ const closeTooltip = () => {
     const element = appContext.supporterElements?.get(pinnedSupporter.id);
     if (element) {
       element.classList.remove('pinned');
-      if (element.deactivateGlow) element.deactivateGlow();
-      resetSprite(element);
-      endSupernova(element); // remnant fades out
+      element.deactivateGlow?.();
+      tierFor(pinnedSupporter).onUnpin?.(element); // e.g. the supernova remnant fades out
     }
     hideTooltip();
     pinnedSupporter = null;

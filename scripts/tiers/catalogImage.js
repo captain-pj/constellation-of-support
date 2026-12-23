@@ -1,6 +1,7 @@
 // catalogImage.js — Shared look for tiers that show a real astronomical photo
 // from a catalog (nebula_database.json, galaxy_database.json): a round photo
 // with a soft colored glow behind it on hover / when pinned.
+// The structure is styled by the .catalog-* classes in styles/main.css.
 //
 //   renderCatalogImage(element, {
 //     size,         diameter in px
@@ -10,16 +11,14 @@
 //     fallback,     a letter shown if the photo fails to load ("G", "N")
 //     softEdge,     fade the photo out toward its edge (nebulae) instead of a crisp circle
 //   })
-//
-// The structure is styled by the .catalog-* classes in styles/main.css.
-import { createGlowFunctions } from '../utils/glowUtils.js';
+import { attachGlow } from '../utils/glow.js';
 
 export function renderCatalogImage(element, { size, color, imageUrl, alt, fallback, softEdge = false }) {
   element.replaceChildren();
 
-  // Glow behind the photo (grows on hover / pin; see glowUtils.js)
+  // Glow behind the photo (grows on hover / pin; see utils/glow.js)
   const glow = document.createElement('div');
-  glow.className = 'catalog-glow';
+  glow.className = 'glow-layer';
 
   // Round frame that crops the photo
   const frame = document.createElement('div');
@@ -49,8 +48,6 @@ export function renderCatalogImage(element, { size, color, imageUrl, alt, fallba
   frame.append(img, letter);
   element.append(glow, frame);
 
-  // The glow element is exactly the photo's size. A box-shadow only paints
-  // outside its element, so a glow element larger than the photo leaves an
-  // unlit band between the photo's edge and the glow (the dark ring).
-  createGlowFunctions(element, color, size, glow, { glowScale: 1 });
+  // Glow layer exactly the photo's size, so the halo starts right at its edge
+  attachGlow(element, glow, color, { size, scale: 1 });
 }

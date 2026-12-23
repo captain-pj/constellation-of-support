@@ -10,20 +10,17 @@
 // Supporters are paired by the number in their id: nebula-1 gets the first
 // nebula, nebula-2 the second, and so on, wrapping around if there are more
 // supporters than entries. So the pairing never changes between visits.
+// Which tiers have a catalog, and where it is, comes from each tier's `catalog`.
 import { log, error } from '../utils/logger.js';
-
-const CATALOG_FILES = {
-  nebula: './nebula_database.json',
-  galaxy: './galaxy_database.json',
-  comet: './comet_database.json'
-};
+import { TIERS } from '../tiers/index.js';
 
 const catalogs = {};
 
 // Load every catalog in parallel. A catalog that fails to load is left empty:
 // its supporters still appear, just without a paired object.
 export async function loadCatalogs() {
-  await Promise.all(Object.entries(CATALOG_FILES).map(async ([tier, file]) => {
+  const withCatalogs = TIERS.filter((tier) => tier.catalog).map((tier) => [tier.name, tier.catalog]);
+  await Promise.all(withCatalogs.map(async ([tier, file]) => {
     try {
       const response = await fetch(file);
       catalogs[tier] = await response.json();

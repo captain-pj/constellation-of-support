@@ -1,44 +1,58 @@
-// supernova.js — Supernova tier: bigger, brighter sprite plus a full-screen takeover.
-// Rendering, breathing, glow and the click animation live in SpriteAnimation.js.
-import { SUPPORTER_CONFIG } from '../config/constants.js';
+// Supernova tier: an exploding star (sprite sheet, utils/SpriteAnimation.js).
+// Clicking it sets off a whole-sky event (scene/SupernovaEvent.js), then the
+// full-screen thank-you takeover.
 import { appContext } from '../config/appContext.js';
-import { log } from '../utils/logger.js';
-import { renderSpriteTier, SUPERNOVA_SPRITE } from '../utils/SpriteAnimation.js';
-import { TIMING } from '../scene/SupernovaEvent.js';
+import { escapeHtml, safeUrl } from '../utils/sanitize.js';
+import { renderSpriteTier, resetSprite, SUPERNOVA_SPRITE } from '../utils/SpriteAnimation.js';
+import { triggerSupernova, endSupernova, TIMING } from '../scene/SupernovaEvent.js';
 
 export const supernovaTier = {
   name: 'supernova',
   displayName: 'Supernova',
-  getColor: (supporter) => supporter?.color || '#ffffff',
-  getSize: () => SUPPORTER_CONFIG.DEFAULT_SIZE * 4, // 120px — larger than nova (90px)
-  render: (element, supporter) => {
-    const color = supernovaTier.getColor(supporter);
+  level: 6,
+  size: 120,
+
+  render(element, supporter) {
     renderSpriteTier(element, supporter, {
       sprite: SUPERNOVA_SPRITE,
-      size: supernovaTier.getSize(),
+      size: supernovaTier.size,
       glowShadow: 'none' // the remnant nebula provides the glow (see SupernovaEvent.js)
     });
+  },
 
-    // Click also brings up the full-screen takeover, after the explosion has
-    // had time to play (the event itself and the tooltip are handled by the
-    // shared supporter click handler and scene/SupernovaEvent.js)
-    element.addEventListener('click', (e) => {
-      e.preventDefault();
+  onPin(element, supporter) {
+    triggerSupernova(element, supporter, supporter.x, parseFloat(element.dataset.adjustedY));
 
-      setTimeout(() => {
-        // Skip if the supernova was unpinned meanwhile (this click closed it,
-        // or the visitor clicked elsewhere during the explosion)
-        if (!element.classList.contains('pinned')) return;
-        if (appContext.supporterTakeover && !appContext.supporterTakeover.isCurrentlyActive()) {
-          const displayName = supporter.backer?.name || supporter.id || 'Anonymous Supporter';
-          log(`🌟 Supernova takeover: ${displayName}`);
-          appContext.supporterTakeover.show({
-            name: displayName,
-            color: color,
-            transmission: supporter.backer?.transmission || ''
-          });
-        }
-      }, TIMING.TAKEOVER_AT);
-    });
+    // Thank-you takeover once the explosion has had time to play, unless the
+    // visitor closed it or clicked elsewhere in the meantime
+    setTimeout(() => {
+      const takeover = appContext.supporterTakeover;
+      if (!element.classList.contains('pinned') || !takeover || takeover.isCurrentlyActive()) return;
+      takeover.show({
+        name: supporter.backer?.name || 'Anonymous Supporter',
+        color: supporter.color,
+        transmission: supporter.backer?.transmission || ''
+      });
+    }, TIMING.TAKEOVER_AT);
+  },
+
+  // Back to the first frame, and let the remnant fade out
+  onUnpin(element) {
+    resetSprite(element);
+    endSupernova(element);
+  },
+
+  // The supporter's uploaded art: shown inline if it's an image, linked otherwise
+  tooltip(supporter) {
+    const artUrl = safeUrl(supporter.backer?.art_url);
+    if (!artUrl) return '';
+    const isImage = /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(artUrl);
+    return `
+        <br><br>
+        <strong class="object-name">A seed for the universe</strong><br>
+        ${isImage
+          ? `<a href="${artUrl}" target="_blank" rel="noopener noreferrer"><img src="${artUrl}" alt="Artwork by ${escapeHtml(supporter.backer?.name || 'this supporter')}" class="supernova-art" /></a>`
+          : `<a href="${artUrl}" target="_blank" rel="noopener noreferrer" class="supernova-link">Open the work →</a>`}
+      `;
   }
 };

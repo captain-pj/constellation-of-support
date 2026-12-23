@@ -1,402 +1,239 @@
-// Simple supporters module - just load and render as HTML elements
-import { tierConfigs } from './config/constants.js';
-import { starTier } from './tiers/star.js';
-import { nebulaTier } from './tiers/nebula.js';
-import { galaxyTier } from './tiers/galaxy.js';
-import { novaTier } from './tiers/nova.js';
-import { supernovaTier } from './tiers/supernova.js';
-import { cometTier, cometMovement } from './tiers/comet.js';
-import { ufoTier, ufoMovement } from './tiers/ufo.js';
-import Tooltip from './ui/Tooltip.js';
-import { CONFIG } from './config/constants.js';
+// supporters.js — Loads the supporters and turns each one into an object in the sky.
+//
+// Everything that's the same for every tier lives here: sizing and placing the
+// element, keyboard access and labels, hover, click/tap/Enter to pin, the
+// tooltip, and the frame-by-frame movement. What makes each tier different
+// (its look, glow, tooltip extras, movement, click effects) comes from its
+// tier object in scripts/tiers/ (see tiers/index.js for the shape).
+import { CONFIG, SUPPORTER_COLORS } from './config/constants.js';
 import { appContext } from './config/appContext.js';
+import { TIERS, tierFor } from './tiers/index.js';
+import { loadCatalogs, catalogEntryFor } from './data/catalogs.js';
+import Tooltip from './ui/Tooltip.js';
 import { log, error } from './utils/logger.js';
-import { resetSprite } from './utils/SpriteAnimation.js';
-import { flareNova } from './scene/NovaSystems.js';
-import { triggerSupernova, endSupernova } from './scene/SupernovaEvent.js';
 import { reducedMotion } from './utils/motion.js';
 import { supporterLabel } from './utils/labels.js';
-import { loadCatalogs, catalogEntryFor } from './data/catalogs.js';
-
-// Enhanced supporter data structure
-let enhancedSupporters = [];
-
-// Pair each nebula, galaxy and comet supporter with its real object (data/catalogs.js)
-const enhanceSupporterData = (supporters) =>
-  supporters.map(supporter => {
-    const catalog = catalogEntryFor(supporter);
-    return catalog ? { ...supporter, catalog } : supporter;
-  });
 
 let supporters = [];
 let pinnedSupporter = null;
-let supporterElements = new Map(); // Store created elements
+const supporterElements = new Map(); // supporter id → element
+const supportersById = new Map();
 
 // Expose via appContext for Tooltip and other modules
 appContext.supporterElements = supporterElements;
 
-// Tier mapping for rendering
-const tierRenderers = {
-  star: starTier,
-  nebula: nebulaTier,
-  galaxy: galaxyTier,
-  nova: novaTier,
-  supernova: supernovaTier,
-  comet: cometTier,
-  ufo: ufoTier
+const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+// ── Supporter data ──────────────────────────────────────────────────────
+
+// A number from the supporter's id, so random-looking choices are the same on every visit
+const seedFor = (supporter) =>
+  supporter?.id
+    ? supporter.id.toString().split('').reduce((sum, ch) => sum + ch.charCodeAt(0), 0)
+    : (supporter?.x || 0) + (supporter?.y || 0) * 1000;
+
+// Color must be a plain #rrggbb hex. It ends up inside style attributes, so
+// anything else (missing, or a hand-edited value that could break out of the
+// attribute) is replaced with one of the supporter colors.
+const validColor = (supporter) =>
+  /^#[0-9a-f]{6}$/i.test(supporter.color || '')
+    ? supporter.color
+    : SUPPORTER_COLORS[seedFor(supporter) % SUPPORTER_COLORS.length];
+
+// Supporters placed in the desert get moved up into the sky (same spot every visit)
+const skyY = (supporter) => {
+  if (supporter.y < CONFIG.CANVAS.DESERT_START_Y) return supporter.y;
+  const { SKY_AREA_HEIGHT, SKY_UPPER_BOUND, SKY_LOWER_BOUND } = CONFIG.CANVAS;
+  return (seedFor(supporter) % (SKY_AREA_HEIGHT * SKY_UPPER_BOUND)) + SKY_AREA_HEIGHT * SKY_LOWER_BOUND;
 };
 
-// Utility functions
-const Utils = {
-  // Generate consistent color for a supporter based on ID or position
-  generateSupporterColor(supporter) {
-    const colors = [
-      '#ffffff', // White
-      '#87ceeb', // Sky blue
-      '#ffd700', // Gold
-      '#ffa500', // Orange
-      '#ff6347', // Tomato red
-      '#98fb98', // Pale green
-      '#dda0dd', // Plum
-      '#f0e68c', // Khaki
-      '#ff69b4', // Hot pink
-      '#00ced1', // Dark turquoise
-      '#ff1493', // Deep pink
-      '#00ff7f', // Spring green
-      '#ff4500', // Orange red
-      '#9370db', // Medium purple
-      '#20b2aa'  // Light sea green
-    ];
-    
-    // Use supporter ID or position to generate consistent color
-    let seed = 0;
-    if (supporter && supporter.id) {
-      // Use supporter ID if available
-      seed = supporter.id.toString().split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    } else if (supporter && (supporter.x !== undefined || supporter.y !== undefined)) {
-      // Use position as fallback
-      seed = (supporter.x || 0) + (supporter.y || 0) * 1000;
-    } else {
-      // Fallback to a default
-      seed = 42;
-    }
-    
-    return colors[seed % colors.length];
-  },
-
-  // Get tier configuration for a supporter
-  getTierConfig(tierName) {
-    const tier = tierName?.toLowerCase() || 'star';
-    return tierConfigs[tier] || tierConfigs.star;
-  },
-
-  // Get tier renderer for a supporter
-  getTierRenderer(tierName) {
-    const tier = tierName?.toLowerCase() || 'star';
-    return tierRenderers[tier] || tierRenderers.star;
-  },
-
-  // Generate seed from supporter data
-  generateSeed(supporter) {
-    if (supporter && supporter.id) {
-      return supporter.id.toString().split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    } else if (supporter && (supporter.x !== undefined || supporter.y !== undefined)) {
-      return (supporter.x || 0) + (supporter.y || 0) * 1000;
-    }
-    return 42;
-  }
-};
-
-// Load supporters from JSON
+// Load supporters.json and the catalogs at the same time, then build the sky
 export const loadSupporters = async () => {
   try {
-    // Load supporters and the catalogs of real objects at the same time
-    const [supportersResponse] = await Promise.all([
-      fetch('./supporters.json'),
-      loadCatalogs()
-    ]);
-    
-    const data = await supportersResponse.json();
-    supporters = data;
+    const [response] = await Promise.all([fetch('./supporters.json'), loadCatalogs()]);
+    const data = await response.json();
+
+    supporters = data.map((supporter) => {
+      const catalog = catalogEntryFor(supporter);
+      return { ...supporter, color: validColor(supporter), ...(catalog && { catalog }) };
+    });
     log(`✅ Loaded ${supporters.length} supporters`);
-    
-    // Pair supporters with their catalog objects
-    enhancedSupporters = enhanceSupporterData(supporters);
-    
-    // Create HTML elements once when supporters are loaded
+
     createSupporterElements();
-    
-    return enhancedSupporters;
+    return supporters;
   } catch (err) {
     error('❌ Failed to load supporters:', err);
     supporters = [];
-    enhancedSupporters = [];
-    return enhancedSupporters;
+    return supporters;
   }
 };
 
-// Detect touch-capable devices
-const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+// ── Building the elements ───────────────────────────────────────────────
 
-// Add event listeners to a supporter element
-const addSupporterEventListeners = (dot, supporter, adjustedY) => {
-  // Shared handler for both click and tap
-  const handleActivation = (e) => {
-    // Skip default click behavior for UFOs - they have their own special handling
-    if (supporter.backer?.tier === 'ufo') {
-      return; // Let the UFO's own click handler take over
-    }
+const createSupporterElement = (supporter) => {
+  const tier = tierFor(supporter);
+  const element = document.createElement('div');
+  const y = skyY(supporter);
 
-    e.stopPropagation();
+  element.className = `supporter-dot ${tier.name}`;
+  element.dataset.supporterId = supporter.id;
+  element.dataset.supporterColor = supporter.color;
+  element.dataset.adjustedY = y;
+  element.style.left = `${supporter.x}px`;
+  element.style.top = `${y}px`;
+  element.style.width = `${tier.size}px`;
+  element.style.height = `${tier.size}px`;
+  element.style.transform = 'translate(-50%, -50%)';
 
-    if (pinnedSupporter === supporter) {
-      // Clicking the pinned supporter again closes its tooltip
-      appContext.closeTooltip?.();
-    } else {
-      // Pin the new supporter
-      pinnedSupporter = supporter;
+  // Reachable and understandable without a mouse or sight: Tab focuses it, and a
+  // screen reader reads e.g. "Jane Doe, Galaxy: Andromeda Galaxy, button". (A
+  // button's label replaces what's inside it, so the catalog name has to be here.)
+  element.tabIndex = 0;
+  element.setAttribute('role', 'button');
+  element.setAttribute('aria-label', supporterLabel(supporter));
 
-      // Unpin every other supporter (and return any sprite to its first frame)
-      supporterElements.forEach((element, id) => {
-        if (id !== supporter.id) {
-          element.classList.remove('pinned');
-          if (element.deactivateGlow) {
-            element.deactivateGlow();
-          }
-          resetSprite(element);
-          endSupernova(element);
-        }
-      });
-
-      // Add pinned class and activate glow for the selected supporter
-      dot.classList.add('pinned');
-      if (dot.activateGlow) {
-        dot.activateGlow();
-      }
-
-      // A supernova sets off its whole-sky event; a nova flares
-      if (supporter.backer?.tier === 'supernova') triggerSupernova(dot, supporter, supporter.x, adjustedY);
-      if (supporter.backer?.tier === 'nova') flareNova(dot);
-
-      // Show pinned tooltip; from the keyboard, move focus into it so its
-      // links and close button come next with Tab
-      Tooltip.showPinnedTooltip(supporter, adjustedY);
-      if (openedByKeyboard) Tooltip.focusTooltip(dot);
-    }
-  };
-
-  // Click handler (works on both desktop and touch, but touch uses touchend below)
-  dot.addEventListener('click', handleActivation);
-
-  // Keyboard: Enter or Space opens it, like a button. Going through click()
-  // means UFOs still get their own click handler.
-  dot.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    e.preventDefault(); // Space would otherwise scroll the page
-    openedByKeyboard = true;
-    dot.click();
-    openedByKeyboard = false;
-  });
-
-  // Bring a keyboard-focused supporter to the middle of the screen
-  dot.addEventListener('focus', () => {
-    if (!dot.matches(':focus-visible')) return; // mouse clicks don't recenter
-    centerInView(dot);
-  });
-
-  // ── Touch-specific handling ──
-  // UFOs manage their own touch events in ufo.js, so skip them here.
-  if (isTouchDevice && supporter.backer?.tier !== 'ufo') {
-    let touchStartTime = 0;
-    let touchStartX = 0;
-    let touchStartY = 0;
-    const TAP_THRESHOLD = 10; // px — max movement for a "tap"
-
-    dot.addEventListener('touchstart', (e) => {
-      touchStartTime = performance.now();
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-    }, { passive: true });
-
-    dot.addEventListener('touchend', (e) => {
-      const dt = performance.now() - touchStartTime;
-      const dx = Math.abs(e.changedTouches[0].clientX - touchStartX);
-      const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
-
-      // Only treat as tap if quick and no significant finger movement (ignore drags)
-      if (dt < 300 && dx < TAP_THRESHOLD && dy < TAP_THRESHOLD) {
-        e.preventDefault(); // Prevent delayed click/ghost tap
-        handleActivation(e);
-      }
-    });
-  }
-
-  // Add mouseover events for desktop tooltip preview with debouncing
-  // (skip on touch devices — they use tap-to-pin only)
-  if (!isTouchDevice) {
-    let hoverTimeout;
-
-    dot.addEventListener('mouseenter', (e) => {
-      if (hoverTimeout) clearTimeout(hoverTimeout);
-      if (!pinnedSupporter) {
-        if (dot.activateGlow) dot.activateGlow();
-        hoverTimeout = setTimeout(() => Tooltip.showHoverTooltip(supporter, adjustedY, dot), 50);
-      }
-    });
-
-    dot.addEventListener('mouseleave', (e) => {
-      if (hoverTimeout) {
-        clearTimeout(hoverTimeout);
-        hoverTimeout = null;
-      }
-      if (!pinnedSupporter) {
-        Tooltip.hideTooltip();
-        if (dot.deactivateGlow) dot.deactivateGlow();
-        dot.classList.remove('pinned');
-      }
-    });
-  }
+  tier.render(element, supporter);
+  tier.movement?.initialize(supporter, element, y);
+  addEventListeners(element, supporter, tier);
+  return element;
 };
 
-// Set while a keyboard press is opening a supporter (see keydown above)
-let openedByKeyboard = false;
+// Build every element once, left to right so Tab moves across the sky in reading order
+const createSupporterElements = () => {
+  const overlay = document.getElementById('supporters-overlay');
+  if (!overlay || supporterElements.size > 0) return;
 
+  [...supporters]
+    .sort((a, b) => a.x - b.x)
+    .forEach((supporter) => {
+      const element = createSupporterElement(supporter);
+      overlay.appendChild(element);
+      supporterElements.set(supporter.id, element);
+      supportersById.set(supporter.id, supporter);
+    });
+};
+
+// ── Pinning (click, tap or Enter) ───────────────────────────────────────
+
+// Pin a supporter: light it up, run its tier's effect, open its tooltip
+const pin = (element, supporter, { keyboard = false } = {}) => {
+  pinnedSupporter = supporter;
+
+  // Close whichever supporter was open before
+  supporterElements.forEach((other, id) => {
+    if (id === supporter.id) return;
+    other.classList.remove('pinned');
+    other.deactivateGlow?.();
+    tierFor(supportersById.get(id)).onUnpin?.(other);
+  });
+
+  element.classList.add('pinned');
+  element.activateGlow?.();
+  tierFor(supporter).onPin?.(element, supporter);
+
+  Tooltip.showPinnedTooltip(supporter, parseFloat(element.dataset.adjustedY));
+  // From the keyboard, move focus into the tooltip so its links and close button come next
+  if (keyboard) Tooltip.focusTooltip(element);
+};
+
+const activate = (element, supporter, tier, { keyboard = false } = {}) => {
+  // Some tiers do their own thing first (the UFO's abduction), then pin
+  if (tier.onActivate) {
+    tier.onActivate(element, supporter, { keyboard, pin: () => pin(element, supporter, { keyboard }) });
+    return;
+  }
+  if (pinnedSupporter === supporter) {
+    appContext.closeTooltip?.(); // clicking the open one again closes it
+  } else {
+    pin(element, supporter, { keyboard });
+  }
+};
 
 // Scroll the sky so the element sits in the middle of the screen
 const centerInView = (element) => {
   const wrapper = document.getElementById('canvas-wrapper');
   if (!wrapper) return;
-  const x = parseFloat(element.style.left) || 0;
-  const y = parseFloat(element.style.top) || 0;
   wrapper.scrollTo({
-    left: x - wrapper.clientWidth / 2,
-    top: y - wrapper.clientHeight / 2,
+    left: (parseFloat(element.style.left) || 0) - wrapper.clientWidth / 2,
+    top: (parseFloat(element.style.top) || 0) - wrapper.clientHeight / 2,
     behavior: reducedMotion() ? 'auto' : 'smooth'
   });
 };
 
-// Create a single supporter element
-const createSupporterElement = (supporter) => {
-  const dot = document.createElement('div');
-  const tierConfig = Utils.getTierConfig(supporter.backer?.tier);
-  const tierRenderer = Utils.getTierRenderer(supporter.backer?.tier);
-  
-    // Color: must be a plain #rrggbb hex. It ends up inside style attributes
-    // in the tier templates, so anything else (missing, or a hand-edited value
-    // that could break out of the attribute) is replaced with a generated color.
-    if (!/^#[0-9a-f]{6}$/i.test(supporter.color || '')) {
-      supporter.color = Utils.generateSupporterColor(supporter);
-    }
-    
-    dot.className = `supporter-dot ${tierConfig.name}`;
+const addEventListeners = (element, supporter, tier) => {
+  element.addEventListener('click', (e) => {
+    e.stopPropagation();
+    activate(element, supporter, tier);
+  });
 
-    // Make it reachable and understandable without a mouse or sight:
-    // Tab focuses it, and a screen reader reads e.g. "Jane Doe, Galaxy: Andromeda
-    // Galaxy, button". (A button's label replaces what's inside it, so the photo's
-    // alt text alone wouldn't be heard; the catalog name has to be in the label.)
-    dot.tabIndex = 0;
-    dot.setAttribute('role', 'button');
-    dot.setAttribute('aria-label', supporterLabel(supporter));
-    dot.style.transform = `translate(-50%, -50%)`;
-    dot.style.left = `${supporter.x}px`;
-    dot.dataset.supporterId = supporter.id; // Add data attribute for tooltip integration
-    
-    // Constrain supporter to sky area only
-    let adjustedY = supporter.y;
-    if (supporter.y >= CONFIG.CANVAS.DESERT_START_Y) {
-      // If supporter is in desert area, move it up to the sky
-      // Use deterministic positioning based on supporter ID or position
-      const seed = Utils.generateSeed(supporter);
-      
-      // Generate consistent position in upper 80% of sky
-      adjustedY = (seed % (CONFIG.CANVAS.SKY_AREA_HEIGHT * CONFIG.CANVAS.SKY_UPPER_BOUND)) + (CONFIG.CANVAS.SKY_AREA_HEIGHT * CONFIG.CANVAS.SKY_LOWER_BOUND);
-    }
-  
-  dot.style.top = `${adjustedY}px`;
-  
-  // Store the adjusted Y position and color on the element for later use
-  dot.dataset.adjustedY = adjustedY;
-  dot.dataset.supporterColor = supporter.color;
-  dot.dataset.supporterId = supporter.id;
-  
-  // Initialize comet movement if this is a comet
-  if (supporter.backer?.tier === 'comet') {
-    log(`☄️ Found comet supporter: ${supporter.id} at (${supporter.x}, ${adjustedY})`);
-    cometMovement.initialize(supporter, dot, adjustedY);
-  }
-  
-  // Initialize UFO movement if this is a UFO
-  if (supporter.backer?.tier === 'ufo') {
-    log(`🛸 Found UFO supporter: ${supporter.id} at (${supporter.x}, ${adjustedY})`);
-    ufoMovement.initialize(supporter, dot);
-  }
-  
-  // Use the tier's render function to style the element
-  tierRenderer.render(dot, supporter);
-  
-  
-  // Add event listeners
-  addSupporterEventListeners(dot, supporter, adjustedY);
-  
-  return dot;
-};
+  // Keyboard: Enter or Space, like a button
+  element.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault(); // Space would otherwise scroll the page
+    e.stopPropagation();
+    activate(element, supporter, tier, { keyboard: true });
+  });
 
-// Create HTML elements for all supporters (called once)
-const createSupporterElements = () => {
-  const overlay = document.getElementById('supporters-overlay');
-  if (!overlay) return;
-  
-  // Don't recreate if elements already exist
-  if (supporterElements.size > 0) return;
-  
-  // Clear existing elements
-  overlay.innerHTML = '';
-  supporterElements.clear();
-  
-  // Add them left to right, so Tab moves across the sky in reading order
-  const leftToRight = [...enhancedSupporters].sort((a, b) => a.x - b.x);
-  leftToRight.forEach(supporter => {
-    const dot = createSupporterElement(supporter);
-    if (dot) {
-      overlay.appendChild(dot);
-      supporterElements.set(supporter.id, dot);
+  // Bring a keyboard-focused supporter to the middle of the screen
+  element.addEventListener('focus', () => {
+    if (element.matches(':focus-visible')) centerInView(element); // not on mouse clicks
+  });
+
+  if (isTouchDevice) {
+    // A quick tap with almost no finger movement opens it; drags pan the sky instead
+    let start = null;
+    element.addEventListener('touchstart', (e) => {
+      start = { time: performance.now(), x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { passive: true });
+    element.addEventListener('touchend', (e) => {
+      if (!start) return;
+      const quick = performance.now() - start.time < 300;
+      const still = Math.abs(e.changedTouches[0].clientX - start.x) < 10 &&
+                    Math.abs(e.changedTouches[0].clientY - start.y) < 10;
+      if (quick && still) {
+        e.preventDefault(); // no delayed click / ghost tap afterwards
+        e.stopPropagation();
+        activate(element, supporter, tier);
+      }
+    });
+    return; // touch devices use tap-to-open only, no hover preview
+  }
+
+  // Desktop hover: glow, and a tooltip preview while nothing is pinned
+  let hoverTimeout = null;
+  element.addEventListener('mouseenter', () => {
+    if (!element.classList.contains('pinned')) element.activateGlow?.();
+    if (!pinnedSupporter) {
+      clearTimeout(hoverTimeout);
+      hoverTimeout = setTimeout(
+        () => Tooltip.showHoverTooltip(supporter, parseFloat(element.dataset.adjustedY), element),
+        50
+      );
     }
+  });
+  element.addEventListener('mouseleave', () => {
+    clearTimeout(hoverTimeout);
+    if (!element.classList.contains('pinned')) element.deactivateGlow?.();
+    if (!pinnedSupporter) Tooltip.hideTooltip();
   });
 };
 
-// Supporters are fixed in the world; only a pinned tooltip needs to follow its supporter
-export const renderSupportersAsHTML = () => {
-  // Only update tooltip position if there's a pinned supporter
+// ── Every frame ─────────────────────────────────────────────────────────
+
+// Move the tiers that move (comets, UFOs), and keep a pinned tooltip next to its supporter
+export const updateSupporters = () => {
+  TIERS.forEach((tier) => tier.movement?.update(supporterElements, pinnedSupporter));
   if (pinnedSupporter) {
     const element = supporterElements.get(pinnedSupporter.id);
-    if (element) {
-      updateTooltipPosition(element);
-    }
+    if (element) Tooltip.updateTooltipPosition(element);
   }
 };
 
-// Update tooltip position for pinned supporter
-const updateTooltipPosition = (element) => {
-  Tooltip.updateTooltipPosition(element);
+// Called by Tooltip when it closes or pins
+export const updatePinnedSupporterState = (supporter) => {
+  pinnedSupporter = supporter;
 };
-
-// Function to update pinned supporter state (called from Tooltip module)
-export const updatePinnedSupporterState = (newPinnedSupporter) => {
-  pinnedSupporter = newPinnedSupporter;
-  log('🎯 Supporters: Pinned supporter state updated to:', newPinnedSupporter?.id || 'null');
-};
-
-// Expose via appContext for Tooltip
 appContext.updatePinnedSupporterState = updatePinnedSupporterState;
 
-// Called every frame: move comets and UFOs (logic lives in tiers/comet.js and tiers/ufo.js)
-export const updateCometPositions = () => {
-  cometMovement.update(supporterElements, pinnedSupporter, updateTooltipPosition);
-};
-
-export const updateUFOPositions = () => {
-  ufoMovement.update(supporterElements, pinnedSupporter);
-};
-
-// Export supporter elements for search functionality
-export const getSupporterElements = () => supporterElements; 
+// For search
+export const getSupporterElements = () => supporterElements;

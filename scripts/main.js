@@ -22,9 +22,7 @@ import { drawNovaSystems } from './scene/NovaSystems.js';
 import { drawSupernova, getShockwave } from './scene/SupernovaEvent.js';
 import {
   loadSupporters,
-  renderSupportersAsHTML,
-  updateCometPositions,
-  updateUFOPositions,
+  updateSupporters,
   getSupporterElements,
 } from './supporters.js';
 import { reducedMotion } from './utils/motion.js';
@@ -224,14 +222,8 @@ function animate() {
   drawSupernova(ctx, currentTime, view);
   drawNovaSystems(ctx, currentTime, view);
 
-  // Update comet positions (throttled internally; uses internal state)
-  updateCometPositions();
-
-  // Update UFO positions
-  updateUFOPositions();
-
-  // Only update supporters if needed (for pinned tooltips)
-  renderSupportersAsHTML();
+  // Move comets and UFOs, and keep a pinned tooltip next to its supporter
+  updateSupporters();
 
   // Draw desert
   drawDesert(ctx, CANVAS_WIDTH, CANVAS_HEIGHT);

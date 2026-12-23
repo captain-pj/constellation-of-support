@@ -127,11 +127,9 @@ canvas {
   z-index: 100;
 }
 
-/* Supporter dot base styles */
+/* Supporter base styles (each element is sized to its tier in supporters.js) */
 .supporter-dot {
   position: absolute;
-  width: 16px;
-  height: 16px;
   border-radius: 50%;
   cursor: pointer;
   pointer-events: auto;
@@ -172,6 +170,35 @@ canvas {
   }
 }
 
+/* Star shape (scripts/tiers/star.js): a bright core and four spikes, sized
+   relative to the 20px star and colored by --star-color */
+.star-core,
+.star-spike {
+  position: absolute;
+  background: var(--star-color);
+  box-shadow: 0 0 8px var(--star-color);
+}
+
+.star-core {
+  top: 50%;
+  left: 50%;
+  width: 30%;
+  height: 30%;
+  border-radius: 50%;
+  filter: saturate(0.5) brightness(1.1);
+  transform: translate(-50%, -50%);
+}
+
+.star-spike {
+  width: 60%;
+  height: 60%;
+  filter: saturate(0.2) brightness(1.2);
+}
+.spike-top    { top: 0;    left: 50%; transform: translateX(-50%); clip-path: polygon(50% 0%, 60% 100%, 40% 100%); }
+.spike-bottom { bottom: 0; left: 50%; transform: translateX(-50%); clip-path: polygon(50% 100%, 60% 0%, 40% 0%); }
+.spike-left   { top: 50%;  left: 0;   transform: translateY(-50%); clip-path: polygon(0% 50%, 100% 60%, 100% 40%); }
+.spike-right  { top: 50%;  right: 0;  transform: translateY(-50%); clip-path: polygon(100% 50%, 0% 60%, 0% 40%); }
+
 /* Scaling for stars (smaller objects) */
 .supporter-dot.star:hover {
   transform: translate(-50%, -50%) scale(var(--hover-scale-stars, 2.5)) !important;
@@ -190,6 +217,34 @@ canvas {
   object-fit: contain;
   pointer-events: none;  /* clicks pass through to parent element */
   user-select: none;
+}
+
+/* Comet (scripts/tiers/comet.js): a round frame that crops the picture and
+   carries the glow halo; the picture is rotated to point along its path */
+.comet-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 50%;
+  overflow: hidden;
+  transform: translate(-50%, -50%);
+  transition: all 0.3s ease;
+}
+
+.comet-image {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  image-rendering: crisp-edges;
+  backface-visibility: hidden;
+}
+
+.comet-image[hidden] {
+  display: none;
 }
 
 /* Scaling for comets (bigger scaling for top-tier) */
@@ -477,8 +532,8 @@ canvas {
 
 /* Adjust canvas wrapper to account for nav */
 /* Tooltip styling */
-/* ── Catalog photos (galaxy and nebula tiers, scripts/tiers/catalogImage.js) ── */
-.catalog-glow {
+/* Glow layer behind a supporter (stars, galaxies, nebulae; see scripts/utils/glow.js) */
+.glow-layer {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -491,6 +546,7 @@ canvas {
   z-index: -1;
 }
 
+/* ── Catalog photos (galaxy and nebula tiers, scripts/tiers/catalogImage.js) ── */
 .catalog-frame {
   position: absolute;
   top: 50%;

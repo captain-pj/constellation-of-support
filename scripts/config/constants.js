@@ -1,18 +1,7 @@
 // Configuration constants shared across modules (single source of truth)
 
 export const CONFIG = {
-  // Tier hierarchy: Seed & Spark donation levels, low → high.
-  // Each tier should be slightly more enticing (more interactivity, animation, complexity).
-  TIERS: {
-    ORDER: ['star', 'nebula', 'galaxy', 'comet', 'nova', 'supernova', 'ufo'],
-    star: { level: 1, displayName: 'Star' },
-    nebula: { level: 2, displayName: 'Nebula' },
-    galaxy: { level: 3, displayName: 'Galaxy' },
-    comet: { level: 4, displayName: 'Comet' },
-    nova: { level: 5, displayName: 'Nova' },
-    supernova: { level: 6, displayName: 'Supernova' },
-    ufo: { level: 7, displayName: 'UFO' }
-  },
+  // (Tiers — their names, levels and sizes — live in scripts/tiers/.)
 
   // World (scrollable sky) size and layout
   CANVAS: {
@@ -29,26 +18,15 @@ export const CONFIG = {
     OFFSET_X: 75,         // horizontal offset from supporter
     OFFSET_Y: 70,         // vertical offset from supporter
     MAX_WIDTH: 250        // tooltip width
-  },
-
-  // Supporter sizing
-  SUPPORTER: {
-    DEFAULT_SIZE: 30      // default size in pixels
   }
 };
-
-// Derived from CONFIG.TIERS — single source of truth for tier names/displayNames.
-// Use for lookups that need { name, displayName } (e.g. CSS class name).
-export const tierConfigs = Object.fromEntries(
-  CONFIG.TIERS.ORDER.map((k) => [k, { name: k, displayName: CONFIG.TIERS[k].displayName }])
-);
 
 // Shortcuts for modules that only need one section
 export const CANVAS_CONFIG = CONFIG.CANVAS;
 export const TOOLTIP_CONFIG = CONFIG.TOOLTIP;
-export const SUPPORTER_CONFIG = CONFIG.SUPPORTER;
 
-// Supporter color name mapping (moved here to break circular import comet↔supporters)
+// The 15 supporter colors, and their names (comet pictures are named after them:
+// comet_skyblue.png, ...). Supporters without a valid color get one from this list.
 const SUPPORTER_COLOR_NAMES = {
   '#ffffff': 'white',
   '#87ceeb': 'skyblue',
@@ -66,6 +44,8 @@ const SUPPORTER_COLOR_NAMES = {
   '#9370db': 'mediumpurple',
   '#20b2aa': 'lightseagreen'
 };
+
+export const SUPPORTER_COLORS = Object.keys(SUPPORTER_COLOR_NAMES);
 
 export const getColorName = (hexColor) => {
   return SUPPORTER_COLOR_NAMES[hexColor?.toLowerCase()] || 'white';
