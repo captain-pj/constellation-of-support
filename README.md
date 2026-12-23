@@ -1,169 +1,141 @@
 # Constellation of Support
 
-An interactive starfield visualization that displays your supporters as celestial objects. Each supporter becomes a star, nebula, galaxy, or other cosmic entity in a beautiful animated space scene.
+![A flying saucer beams a van up from the desert under a night sky full of supporters' stars, galaxies and comets.](assets/images/og-preview.jpg)
 
-## Features
+An interactive night sky made for the independent sci-fi film [Alienation](https://alienationmovie.com), to publicly thank the people who backed its development crowdfunding campaign on [Seed&Spark](https://seedandspark.com/fund/alienation#story).
 
-- **Interactive Starfield**: Navigate through a vast space with parallax scrolling
-- **Supporter Visualization**: Each supporter is represented as a unique celestial object
-- **Social Media Integration**: Click on stars to see supporter details and social links
-- **Dynamic Objects**: Comets and UFOs traverse the starfield
-- **Desert Parallax**: Beautiful desert floor with multiple layers
-- **Responsive Design**: Works on desktop and mobile devices
+Every supporter is an object in the sky, and the object depends on their level of support: a star, a nebula, a galaxy, a comet, a nova, a supernova or a UFO. Nebulae and galaxies are real ones, paired with photos and descriptions from NASA and ESA. Click anything to see who it is, and some objects do a lot more than that.
 
-## Live Demo
+**Live:** [constellationofsupport.netlify.app](https://constellationofsupport.netlify.app)
 
-Visit the live site: [Your Netlify URL will go here]
+## The sky
 
-## Local Development
+| Tier | What you see | When you click it |
+|---|---|---|
+| Star | A four-pointed star in the supporter's color | Their name and social link |
+| Nebula | A real nebula photo, fading out at the edges | The nebula's name, a description and a NASA/ESA link |
+| Galaxy | A real galaxy photo | Same, for the galaxy |
+| Comet | A comet drifting across the sky, head first | Where the supporter meets Ash on the film's road trip |
+| Nova | A white dwarf with an orbiting companion star, pulling a stream of gas from it | The dwarf flares, throwing off expanding shells; novae also flare on their own every so often |
+| Supernova | An exploding star | A whole-sky event: the sky dims, a shockwave crosses the screen and makes every supporter it passes glint, and a nebula remnant with a spinning pulsar is left behind, then a full-screen thank-you |
+| UFO | A small saucer hovering over the desert | A big UFO swoops in and abducts the van with its tractor beam, then a full-screen thank-you |
 
-### Prerequisites
+You can drag the sky to pan around (or swipe on a phone), search for a name or a tier, and pinch to zoom.
 
-- A modern web browser
-- Local development server (optional, for testing)
+## How it's built
 
-### Setup
+Plain JavaScript modules with no framework, bundled by [esbuild](https://esbuild.github.io), and hosted on Netlify.
 
-1. Clone the repository:
+The scene is three layers:
 
-   ```bash
-   git clone [your-repo-url]
-   cd constellation-of-support
-   ```
+- **A background canvas** for the starfield, the desert and the big effects (novae, the supernova event). It's drawn at the size of the screen, not the size of the sky: the sky is 5000 × 2000 px, and drawing all of it every frame was what made the page crawl on phones (about 3 fps before this change, about 18 fps after).
+- **Supporters as DOM elements** in a layer that scrolls with the sky. Each one is a real, focusable element, so mouse, touch, keyboard and screen readers all work on the same thing.
+- **A top canvas** for the UFO abduction, which has to fly over the supporters.
 
-2. Start a local server:
+### Tiers
 
-   ```bash
-   # Using Python 3
-   python -m http.server 8000
+Every tier is a small object with the same shape, in [`scripts/tiers/`](scripts/tiers/index.js). For example:
 
-   # Using Node.js
-   npx serve .
+```js
+export const nebulaTier = {
+  name: 'nebula',
+  displayName: 'Nebula',
+  level: 2,
+  size: 30,
+  catalog: './nebula_database.json',  // pair each supporter with a real nebula
 
-   # Using PHP
-   php -S localhost:8000
-   ```
+  render(element, supporter) {
+    renderCatalogImage(element, {
+      size: nebulaTier.size,
+      color: supporter.color,
+      imageUrl: supporter.catalog?.image,
+      alt: supporter.catalog?.name || 'Nebula',
+      fallback: 'N',
+      softEdge: true
+    });
+  },
 
-3. Open your browser and navigate to `http://localhost:8000`
+  tooltip: (supporter) => catalogTooltip(supporter, 'nebula')
+};
+```
 
-## Project Structure
+Tiers that need more add only what they need: `movement` (comets, UFOs), `onPin` / `onUnpin` (the nova flare, the supernova event), or `onActivate` (the UFO, which plays its abduction before it opens). Everything that's the same for every tier is in [`supporters.js`](scripts/supporters.js): sizing and placing each element, keyboard access and labels, hover, click/tap/Enter to open, tooltips and the movement each frame. Adding a tier means writing one file and listing it in `tiers/index.js`.
+
+### Motion
+
+Animation is based on time, not frame counts, so it plays at the same speed on a 60 Hz phone and a 120 Hz laptop. The big effects are drawn on the canvas with additive blending. The supernova's pulsar is a 3D lighthouse projected to 2D, spinning faster when it points toward you.
+
+## Accessibility
+
+- **Keyboard:** Tab moves through the supporters from left to right (each one is brought to the middle of the screen as it's focused), and Enter or Space opens it. Focus moves into the tooltip, so its links and close button come next. Escape closes it and puts you back where you were.
+- **Screen readers:** each supporter is announced by name, tier and, for nebulae, galaxies and comets, the real object it's paired with ("Jane Doe, Galaxy: Andromeda Galaxy"). Search results and the thank-you screen are read out.
+- **Reduced motion:** with the system's reduce-motion setting on, star parallax and twinkling stop, the UFOs and the van park, novae hold still, and the abduction plays as fades. Comets keep their slow drift. The setting is read live, so it takes effect without a reload.
+- **Zoom:** pinch-zoom works on phones, and tooltips stay inside the zoomed-in view.
+
+## Security and privacy
+
+Supporter names, handles and messages come from a public crowdfunding form, so the site treats them as untrusted:
+
+- Everything inserted into HTML is escaped, links are limited to `http(s)`, and supporter colors must be plain hex values ([`utils/sanitize.js`](scripts/utils/sanitize.js)).
+- A Content Security Policy ([`netlify.toml`](netlify.toml)) only allows the site's own scripts. Even if something got past the escaping, the browser wouldn't run it.
+- `supporters.json` contains only what the site shows: display names, tiers and public social handles. Form exports, emails and photo links stay out of the repo (see `.gitignore`).
+- Internal files (the admin page, import tools, docs) are in the repo but answer with a 404 on the live site.
+
+## Running it locally
+
+You'll need [Node.js](https://nodejs.org).
+
+```bash
+npm install
+npm run dev     # builds on every change and serves at http://localhost:3000
+npm run build   # minified build in dist/, which is what Netlify runs
+```
+
+Logging is only switched on at `localhost`.
+
+## Managing supporters
+
+Supporters live in `supporters.json`, and the nebula, galaxy and comet catalogs in `*_database.json`. Scripts in [`tools/`](tools/) handle the data. Each script's usage is documented at the top of its file.
+
+| Script | What it's for |
+|---|---|
+| `import-seedspark.js` | Import the Seed&Spark backer export (CSV) and spread out the positions |
+| `import-supporters.js` | Import form responses (CSV) for a tier, filling any reserved spots first |
+| `add-supporter.js` | Add one supporter by name and tier |
+| `reserve-supporter.js` / `reserve-batch.js` | Hold spots in the sky for backers who haven't sent their details yet |
+
+`admin.html` (local only: open it with `npm run dev`) is a small editor for the three catalogs.
+
+## Project structure
 
 ```
-constellation-of-support/
-├── index.html              # Main application file
-├── styles/
-│   └── main.css           # Application styles
-├── scripts/
-│   ├── ui/
-│   │   └── Tooltip.js     # Tooltip functionality
-│   ├── scene/
-│   │   ├── BackgroundStars.js
-│   │   └── DesertScene.js
-│   └── supporters/
-│       └── Stars.js       # Star rendering logic
-├── assets/
-│   └── images/
-│       ├── desert_*.png   # Desert parallax images
-│       └── thumbnails/    # Nebula thumbnails
-├── supporters.json        # Supporter data
-├── nebula_database.json   # Nebula information
-└── galaxy_database.json   # Galaxy information
+index.html            the page
+styles/main.css       all styles
+scripts/
+  main.js             starts everything; the animation loop
+  supporters.js       builds and runs the supporter elements (shared by all tiers)
+  tiers/              one file per tier, plus shared pieces (catalog photo, tooltip)
+  movement/           how comets and UFOs move
+  data/catalogs.js    loads the real-object catalogs and pairs supporters with them
+  scene/              background stars, desert, nova systems, supernova event
+  objects/            the abducting UFO and the van
+  ui/                 tooltip, search, thank-you screen, intro box, screen-reader announcements, icons
+  utils/              glow, motion setting, labels, sanitizing, drag/touch input, sprites, logging
+  config/             shared constants
+assets/images/        artwork, desert layers, nebula/galaxy/comet pictures
+tools/                supporter import scripts
 ```
 
 ## Deployment
 
-### Netlify (Recommended)
+Netlify builds from `main` using [`netlify.toml`](netlify.toml): it runs `npm run build` and publishes the folder. The same file sets the security headers, the 404 rules for internal files and the list of sites allowed to embed the page.
 
-1. **Connect to GitHub**:
+## Credits
 
-   - Push your code to a GitHub repository
-   - Connect your repository to Netlify
-
-2. **Deploy Settings**:
-
-   - Build command: (leave empty)
-   - Publish directory: `.` (root directory)
-   - The `netlify.toml` file is already configured
-
-3. **Custom Domain** (Optional):
-   - Add your custom domain in Netlify settings
-   - Configure DNS records as instructed
-
-### Manual Deployment
-
-1. Upload all files to your web server
-2. Ensure your server supports static file hosting
-3. Configure proper MIME types for JSON files
-
-## Configuration
-
-### Adding Supporters
-
-Edit `supporters.json` to add new supporters:
-
-```json
-{
-  "id": "supporter-18",
-  "x": 2500,
-  "y": 1200,
-  "backer": {
-    "name": "New Supporter",
-    "tier": "star",
-    "socialhandle": "@newsupporter",
-    "socialplatform": "instagram"
-  }
-}
-```
-
-### Supported Social Platforms
-
-- Instagram
-- X (Twitter)
-- YouTube
-- TikTok
-- LinkedIn
-- Facebook
-- Bluesky
-- Snapchat
-- Twitch
-- Discord
-
-### Supporter Tiers
-
-- **Star**: Small, twinkling stars
-- **Nova**: Medium stars with nebula images
-- **Supernova**: Large, bright stars
-- **Nebula**: Stars with nebula image overlays
-- **Galaxy**: Stars with galaxy image overlays
-- **Comet**: Moving objects that traverse the screen
-- **UFO**: Flying objects with light effects
-
-## Performance
-
-- Optimized for 60fps animation
-- Efficient culling for off-screen objects
-- Lazy loading of nebula and galaxy images
-- Responsive design for various screen sizes
-
-## Browser Support
-
-- Chrome 60+
-- Firefox 55+
-- Safari 12+
-- Edge 79+
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
+- Nebula and galaxy images and descriptions: [NASA](https://images.nasa.gov) and [ESA](https://www.esa.int)
+- Icons: [Font Awesome Free](https://fontawesome.com) (CC BY 4.0), inlined as SVG
+- Fonts: [Adobe Fonts](https://fonts.adobe.com)
 
 ## License
 
-[Your chosen license]
-
-## Support
-
-For questions or issues, please open an issue on GitHub or contact [your contact information].
+© 2026 Little Oneironaut Productions. All rights reserved.
