@@ -1,5 +1,6 @@
 // Tooltip.js - Consolidated tooltip logic for all supporter types
-import { TOOLTIP_CONFIG, CANVAS_CONFIG, tierConfigs } from '../config/constants.js';
+import { TOOLTIP_CONFIG, CANVAS_CONFIG } from '../config/constants.js';
+import { supporterLabel } from '../utils/labels.js';
 import { appContext } from '../config/appContext.js';
 import { icon } from './icons.js';
 import { resetSprite } from '../utils/SpriteAnimation.js';
@@ -151,7 +152,7 @@ const createTooltipContent = (supporter, includeCloseButton = false) => {
         <br><br>
         <strong class="object-name">A seed for the universe</strong><br>
         ${isImage
-          ? `<a href="${artUrl}" target="_blank" rel="noopener noreferrer"><img src="${artUrl}" alt="${escapeHtml(supporter.backer?.name || 'supernova art')}" class="supernova-art" /></a>`
+          ? `<a href="${artUrl}" target="_blank" rel="noopener noreferrer"><img src="${artUrl}" alt="Artwork by ${escapeHtml(supporter.backer?.name || 'this supporter')}" class="supernova-art" /></a>`
           : `<a href="${artUrl}" target="_blank" rel="noopener noreferrer" class="supernova-link">Open the work →</a>`}
       `;
     }
@@ -291,7 +292,7 @@ const showPinnedTooltip = (supporter, adjustedY) => {
   applyTooltipColor(supporter.color || '#ffffff');
   positionTooltip(supporter, adjustedY);
   tooltip.innerHTML = createTooltipContent(supporter, true);
-  tooltip.setAttribute('aria-label', `${supporter.backer?.name || 'Anonymous'}, ${tierConfigs[supporter.backer?.tier]?.displayName || 'Supporter'}`);
+  tooltip.setAttribute('aria-label', supporterLabel(supporter));
 };
 
 // The supporter that opened the tooltip from the keyboard; focus returns there on close

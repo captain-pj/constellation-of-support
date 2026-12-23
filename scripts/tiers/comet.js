@@ -212,7 +212,7 @@ export const cometTier = {
       ">
         <!-- Comet image with optimal transparent PNG settings -->
         <img src="${imageUrl}" 
-             alt=""
+             alt="Comet"
              class="comet-image"
              style="
                position: absolute;

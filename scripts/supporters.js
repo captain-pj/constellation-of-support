@@ -15,6 +15,7 @@ import { resetSprite } from './utils/SpriteAnimation.js';
 import { flareNova } from './scene/NovaSystems.js';
 import { triggerSupernova, endSupernova } from './scene/SupernovaEvent.js';
 import { reducedMotion } from './utils/motion.js';
+import { supporterLabel } from './utils/labels.js';
 
 // Database Manager - consolidates all database loading
 const DatabaseManager = {
@@ -374,10 +375,12 @@ const createSupporterElement = (supporter) => {
     dot.className = `supporter-dot ${tierConfig.name}`;
 
     // Make it reachable and understandable without a mouse or sight:
-    // Tab focuses it, and a screen reader reads e.g. "Jane Doe, Supernova, button"
+    // Tab focuses it, and a screen reader reads e.g. "Jane Doe, Galaxy: Andromeda
+    // Galaxy, button". (A button's label replaces what's inside it, so the photo's
+    // alt text alone wouldn't be heard; the catalog name has to be in the label.)
     dot.tabIndex = 0;
     dot.setAttribute('role', 'button');
-    dot.setAttribute('aria-label', `${supporter.backer?.name || 'Anonymous'}, ${tierConfig.displayName}`);
+    dot.setAttribute('aria-label', supporterLabel(supporter));
     dot.style.transform = `translate(-50%, -50%)`;
     dot.style.left = `${supporter.x}px`;
     dot.dataset.supporterId = supporter.id; // Add data attribute for tooltip integration
