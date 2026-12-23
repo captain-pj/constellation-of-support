@@ -180,7 +180,6 @@ export const cometTier = {
     // Use the color name directly in filename
     const selectedVariation = `comet_${colorName}.png`;
     const imageUrl = `./assets/images/thumbnails/comets/${selectedVariation}`;
-    const cometName = supporter.backer?.name || `Comet ${supporter.id}`;
     
     log(`☄️ Comet ${supporter.id}: Using ${selectedVariation} for color ${color} (${colorName})`);
     
@@ -213,7 +212,7 @@ export const cometTier = {
       ">
         <!-- Comet image with optimal transparent PNG settings -->
         <img src="${imageUrl}" 
-             alt="${cometName}"
+             alt=""
              class="comet-image"
              style="
                position: absolute;
