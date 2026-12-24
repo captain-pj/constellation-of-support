@@ -16,7 +16,7 @@
 }
 
 body {
-    font-family: Arial, sans-serif;
+    font-family: 'museo-sans', Arial, sans-serif; /* Adobe Fonts kit in index.html */
     background: #000;
     color: #fff;
     overflow: hidden;
@@ -418,6 +418,7 @@ canvas {
   background: transparent;
   border: none;
   color: white;
+  font-family: inherit; /* form fields don't inherit the page font by default */
   font-size: 16px;
   padding: 10px 15px;
   flex: 1;
