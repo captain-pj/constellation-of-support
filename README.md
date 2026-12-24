@@ -4,11 +4,11 @@
 
 An interactive night sky made for the independent sci-fi film [Alienation](https://alienationmovie.com), to publicly thank the people who backed its development crowdfunding campaign on [Seed&Spark](https://seedandspark.com/fund/alienation#story).
 
-Every supporter is an object in the sky, and the object depends on their level of support: a star, a nebula, a galaxy, a comet, a nova, a supernova or a UFO. Nebulae and galaxies are real ones, paired with photos and descriptions from NASA and ESA. Click anything to see who it is, and some objects do a lot more than that.
+Every supporter is an object in the sky, and the object depends on their level of support: a star, a nebula, a galaxy, a comet, a nova, a supernova or a UFO. Nebulae and galaxies are real objects, paired with photos and descriptions from NASA and ESA. Users can click anything to see who it the supporter is, and some objects do a lot more than that with animations and more.
 
 **Live:** [constellationofsupport.netlify.app](https://constellationofsupport.netlify.app)
 
-Built by [Courtney Hoskins](https://www.courtneyhoskins.com), with AI pair-programming (Cursor, Claude Code).
+Built by [Courtney Hoskins](https://www.courtneyhoskins.com), a staff level software engineer with AI pair-programming tools (Cursor, Claude Code).
 
 ## The sky
 
@@ -16,9 +16,9 @@ Built by [Courtney Hoskins](https://www.courtneyhoskins.com), with AI pair-progr
 |---|---|---|
 | Star | A four-pointed star in the supporter's color | Their name and social link |
 | Nebula | A real nebula photo, fading out at the edges | The nebula's name, a description and a NASA/ESA link |
-| Galaxy | A real galaxy photo | Same, for the galaxy |
-| Comet | A comet drifting across the sky, head first | Where the supporter meets Ash on the film's road trip |
-| Nova | A white dwarf with an orbiting companion star, pulling a stream of gas from it | The dwarf flares, throwing off expanding shells; novae also flare on their own every so often |
+| Galaxy | A real galaxy photo | The galaxy's name, a description and a NASA/ESA link |
+| Comet | A comet drifting across the sky, head first | Where the supporter meets Ash on the film's road trip, a link to a location from the story on google maps |
+| Nova | A white dwarf with an orbiting companion star, pulling a stream of gas from it | The dwarf flares, throwing off expanding shells; novae also flare on their own at intervals |
 | Supernova | An exploding star | A whole-sky event: the sky dims, a shockwave crosses the screen and makes every supporter it passes glint, and a nebula remnant with a spinning pulsar is left behind, then a full-screen thank-you |
 | UFO | A small saucer hovering over the desert | A big UFO swoops in and abducts the van with its tractor beam, then a full-screen thank-you |
 
@@ -30,7 +30,7 @@ Plain JavaScript modules with no framework, bundled by [esbuild](https://esbuild
 
 The scene is three layers:
 
-- **A background canvas** for the starfield, the desert and the big effects (novae, the supernova event). It's drawn at the size of the screen, not the size of the sky: the sky is 5000 × 2000 px, and drawing all of it every frame was what made the page crawl on phones (about 3 fps before this change, about 18 fps after).
+- **A background canvas** for the starfield, the desert and the big effects (novae, the supernova event). It's drawn at the size of the screen, not the size of the sky: the sky is 5000 × 2000 px to allow space for growth, but drawing all of it every frame made the page crawl on phones (about 3 fps before a change, about 18 fps after).
 - **Supporters as DOM elements** in a layer that scrolls with the sky. Each one is a real, focusable element, so mouse, touch, keyboard and screen readers all work on the same thing.
 - **A top canvas** for the UFO abduction, which has to fly over the supporters.
 
